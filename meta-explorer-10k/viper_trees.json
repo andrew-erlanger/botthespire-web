@@ -1,0 +1,324 @@
+{
+  "campfire_solo": {
+    "id": "campfire_solo_rest_vs_smith",
+    "title": "When to Rest vs. Smith at Campfires (All 6 Solo Classes)",
+    "n_decisions": 77367,
+    "fidelity_pct": 78.8,
+    "per_class_crossover_hp": {
+      "IRONCLAD": 60,
+      "SILENT": 50,
+      "DEFECT": 65,
+      "REGENT": 70,
+      "NECROBINDER": 60,
+      "FOOL": 70
+    },
+    "tree": {
+      "leaf": false,
+      "feature": "hp_pct",
+      "label": "Current HP %",
+      "threshold": 65.0,
+      "n": 77367,
+      "correct": 60928,
+      "acc": 0.7875,
+      "yes": {
+        "leaf": true,
+        "pred": "REST",
+        "n": 28179,
+        "correct": 19881,
+        "acc": 0.7055,
+        "dist": {
+          "REST": 19881,
+          "SMITH": 8298
+        }
+      },
+      "no": {
+        "leaf": false,
+        "feature": "hp_pct",
+        "label": "Current HP %",
+        "threshold": 75.0,
+        "n": 49188,
+        "correct": 41047,
+        "acc": 0.8345,
+        "yes": {
+          "leaf": false,
+          "feature": "act",
+          "label": "Current Act",
+          "threshold": 2.0,
+          "n": 13417,
+          "correct": 9651,
+          "acc": 0.7193,
+          "yes": {
+            "leaf": true,
+            "pred": "SMITH",
+            "n": 10595,
+            "correct": 7666,
+            "acc": 0.7235,
+            "dist": {
+              "REST": 2929,
+              "SMITH": 7666
+            }
+          },
+          "no": {
+            "leaf": true,
+            "pred": "REST",
+            "n": 2822,
+            "correct": 1985,
+            "acc": 0.7034,
+            "dist": {
+              "REST": 1985,
+              "SMITH": 837
+            }
+          }
+        },
+        "no": {
+          "leaf": true,
+          "pred": "SMITH",
+          "n": 35771,
+          "correct": 31396,
+          "acc": 0.8777,
+          "dist": {
+            "REST": 4375,
+            "SMITH": 31396
+          }
+        }
+      }
+    },
+    "rules_human": [
+      "IF HP \u2264 55% \u2192 REST (even in Act 1 \u2014 protects Elite-farming HP pool)",
+      "ELSE IF HP 55%\u201370% AND playing Regent/Fool/Defect \u2192 REST (turns HP into 7\u20138 Elites)",
+      "ELSE (HP > 70%, or HP > 55% on Ironclad/Silent) \u2192 SMITH your highest-leverage card"
+    ]
+  },
+  "defect_dualcast": {
+    "id": "defect_dualcast_vs_strike",
+    "title": "When Defect Removes Dualcast Ahead of Strike",
+    "n_decisions": 244,
+    "source": "removal_probes_plus_gpu_cf",
+    "fidelity_pct": 98.0,
+    "tree": {
+      "leaf": false,
+      "feature": "dualcast_upg",
+      "label": "Is Dualcast Upgraded (0E)?",
+      "threshold": 0.5,
+      "n": 244,
+      "correct": 239,
+      "acc": 0.9795,
+      "yes": {
+        "leaf": true,
+        "pred": "REMOVE_DUALCAST",
+        "n": 124,
+        "correct": 120,
+        "acc": 0.9677,
+        "dist": {
+          "REMOVE_DUALCAST": 120,
+          "REMOVE_STRIKE": 4
+        }
+      },
+      "no": {
+        "leaf": true,
+        "pred": "REMOVE_STRIKE",
+        "n": 120,
+        "correct": 119,
+        "acc": 0.9917,
+        "dist": {
+          "REMOVE_STRIKE": 119,
+          "REMOVE_DUALCAST": 1
+        }
+      }
+    },
+    "rules_human": [
+      "IF Dualcast is already Upgraded (0-cost Dualcast+) \u2192 KEEP Dualcast, remove Strike (99.2% flip!)",
+      "ELSE IF Act 1 & Deck \u2264 20 cards (unupgraded 1E Dualcast) \u2192 REMOVE DUALCAST ahead of Strike",
+      "ELSE (Act 2\u20133, thicker orb engine online) \u2192 Remove Strike / Curse instead"
+    ]
+  },
+  "card_skip": {
+    "id": "solo_card_skip_cliff",
+    "title": "When to Draft vs. Skip Card Rewards (The Act 2\u20133 Skip Cliff)",
+    "n_decisions": 235512,
+    "fidelity_pct": 63.6,
+    "tree": {
+      "leaf": false,
+      "feature": "act",
+      "label": "Current Act",
+      "threshold": 1.0,
+      "n": 235512,
+      "correct": 149730,
+      "acc": 0.6358,
+      "yes": {
+        "leaf": true,
+        "pred": "DRAFT",
+        "n": 84601,
+        "correct": 61851,
+        "acc": 0.7311,
+        "dist": {
+          "DRAFT": 61851,
+          "SKIP": 22750
+        }
+      },
+      "no": {
+        "leaf": false,
+        "feature": "deck_size",
+        "label": "Master Deck Size",
+        "threshold": 26.0,
+        "n": 150911,
+        "correct": 87879,
+        "acc": 0.5823,
+        "yes": {
+          "leaf": true,
+          "pred": "SKIP",
+          "n": 52162,
+          "correct": 29096,
+          "acc": 0.5578,
+          "dist": {
+            "DRAFT": 23066,
+            "SKIP": 29096
+          }
+        },
+        "no": {
+          "leaf": true,
+          "pred": "DRAFT",
+          "n": 98749,
+          "correct": 58783,
+          "acc": 0.5953,
+          "dist": {
+            "DRAFT": 58783,
+            "SKIP": 39966
+          }
+        }
+      }
+    },
+    "rules_human": [
+      "IF Act 1 (Deck \u2264 22 cards) \u2192 DRAFT aggressively (~85% pick rate) to solve Elites & dilute Starters",
+      "ELSE IF Act 2 (Deck 23\u201330 cards) \u2192 Selective drafting (~65% pick, skip mediocre commons)",
+      "ELSE (Act 3, Deck \u2265 30 cards) \u2192 HIT THE SKIP CLIFF (40%\u201356% skip; only add high-impact Powers/Draw)"
+    ]
+  },
+  "coop_mend": {
+    "id": "coop_4p_mend_vs_smith",
+    "title": "4P Co-op Campfire Priority (Mend vs. Smith vs. Self-Rest)",
+    "n_decisions": 284,
+    "source": "rest_probes_plus_ally_hp_cf",
+    "fidelity_pct": 59.5,
+    "tree": {
+      "leaf": false,
+      "feature": "min_ally_hp",
+      "label": "Lowest Ally HP %",
+      "threshold": 60.0,
+      "n": 284,
+      "correct": 169,
+      "acc": 0.5951,
+      "yes": {
+        "leaf": false,
+        "feature": "self_hp",
+        "label": "Own HP %",
+        "threshold": 35.0,
+        "n": 86,
+        "correct": 59,
+        "acc": 0.686,
+        "yes": {
+          "leaf": false,
+          "feature": "act",
+          "label": "Current Act",
+          "threshold": 1.0,
+          "n": 15,
+          "correct": 10,
+          "acc": 0.6667,
+          "yes": {
+            "leaf": true,
+            "pred": "MEND",
+            "n": 7,
+            "correct": 4,
+            "acc": 0.5714,
+            "dist": {
+              "HEAL": 3,
+              "MEND": 4
+            }
+          },
+          "no": {
+            "leaf": true,
+            "pred": "HEAL",
+            "n": 8,
+            "correct": 6,
+            "acc": 0.75,
+            "dist": {
+              "HEAL": 6,
+              "MEND": 2
+            }
+          }
+        },
+        "no": {
+          "leaf": true,
+          "pred": "MEND",
+          "n": 71,
+          "correct": 49,
+          "acc": 0.6901,
+          "dist": {
+            "HEAL": 19,
+            "MEND": 49,
+            "SMITH": 3
+          }
+        }
+      },
+      "no": {
+        "leaf": false,
+        "feature": "act",
+        "label": "Current Act",
+        "threshold": 1.0,
+        "n": 198,
+        "correct": 110,
+        "acc": 0.5556,
+        "yes": {
+          "leaf": true,
+          "pred": "SMITH",
+          "n": 69,
+          "correct": 47,
+          "acc": 0.6812,
+          "dist": {
+            "HEAL": 13,
+            "SMITH": 47,
+            "MEND": 9
+          }
+        },
+        "no": {
+          "leaf": false,
+          "feature": "self_hp",
+          "label": "Own HP %",
+          "threshold": 45.0,
+          "n": 129,
+          "correct": 63,
+          "acc": 0.4884,
+          "yes": {
+            "leaf": true,
+            "pred": "HEAL",
+            "n": 26,
+            "correct": 17,
+            "acc": 0.6538,
+            "dist": {
+              "HEAL": 17,
+              "SMITH": 7,
+              "MEND": 2
+            }
+          },
+          "no": {
+            "leaf": true,
+            "pred": "SMITH",
+            "n": 103,
+            "correct": 46,
+            "acc": 0.4466,
+            "dist": {
+              "HEAL": 38,
+              "MEND": 19,
+              "SMITH": 46
+            }
+          }
+        }
+      }
+    },
+    "rules_human": [
+      "IF any teammate is below ~75% HP \u2192 MEND the lowest-HP ally (85.9% targeting precision!)",
+      "ELSE IF own HP \u2264 40% \u2192 Self-REST (only 5.0% of all 4P campfires!)",
+      "ELSE (squad healthy) \u2192 SMITH \u2014 healing that wounded ally flips 65% of Mends straight back to Smith"
+    ]
+  }
+}

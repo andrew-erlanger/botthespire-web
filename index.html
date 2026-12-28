@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can You Outplay a 92% A10 Bot? — BotTheSpire 10-Move Gauntlet</title>
+<meta name="description" content="10 real Slay the Spire 2 decisions tested across up to 100,000 blind Ascension 10 games and paired Parallel-Universe A/B simulations. Take the 10-Move Gauntlet.">
+<link rel="canonical" href="https://botthespire.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BotTheSpire">
+<meta property="og:url" content="https://botthespire.com/">
+<meta property="og:title" content="Can You Outplay a 92% A10 Bot? — BotTheSpire 10-Move Gauntlet">
+<meta property="og:description" content="10 real Slay the Spire 2 decisions tested across up to 100,000 blind Ascension 10 games and paired Parallel-Universe A/B simulations. Take the 10-Move Gauntlet.">
+<meta property="og:image" content="https://botthespire.com/og-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Can You Outplay a 92% A10 Bot? — BotTheSpire 10-Move Gauntlet">
+<meta name="twitter:description" content="10 real Slay the Spire 2 decisions tested across up to 100,000 blind Ascension 10 games and paired Parallel-Universe A/B simulations. Take the 10-Move Gauntlet.">
+<meta name="twitter:image" content="https://botthespire.com/og-preview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080a0f;
+    --bg-deep: #06080c;
+    --bg-elev: #0f131e;
+    --bg-card: #131826;
+    --bg-hover: #1a2235;
+    --border: rgba(232, 168, 73, 0.16);
+    --border-cool: #243047;
+    --border-strong: rgba(232, 168, 73, 0.36);
+    --text: #ece9e1;
+    --text-dim: #9ba6ba;
+    --text-muted: #697489;
+    --gold: #e8a849;
+    --gold-bright: #f7c976;
+    --cyan: #5cc8ff;
+    --crimson: #e5484d;
+    --crimson-soft: #ff7b80;
+    --emerald: #34d399;
+    --purple: #c084fc;
+    --teal: #2dd4bf;
+    --pink: #f472b6;
+    --radius: 14px;
+    --serif: "Cinzel", Georgia, "Palatino Linotype", "Book Antiqua", serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 14.5px; line-height: 1.52;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background:
+      radial-gradient(1000px 520px at 50% -10%, rgba(232, 168, 73, 0.11), transparent 62%),
+      radial-gradient(760px 440px at 12% 18%, rgba(92, 200, 255, 0.07), transparent 60%),
+      radial-gradient(760px 440px at 88% 22%, rgba(229, 72, 77, 0.08), transparent 60%),
+      linear-gradient(180deg, #0b0e17 0%, #07090e 100%);
+  }
+  a { color: var(--gold-bright); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 0 22px; }
+
+  /* TOP 3-MODE BAR */
+  .topbar {
+    position: sticky; top: 0; z-index: 80;
+    background: rgba(8, 10, 15, 0.88); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1260px; margin: 0 auto; padding: 10px 22px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand-mark {
+    display: inline-flex; align-items: center; gap: 9px; cursor: pointer;
+    font-family: var(--serif); font-weight: 800; font-size: 15.5px; letter-spacing: 0.06em;
+    color: var(--gold-bright);
+  }
+  .brand-domain {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em;
+    color: var(--text-dim); background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    padding: 2px 7px; border-radius: 999px;
+  }
+  .mode-tabs {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(15, 19, 30, 0.92); border: 1px solid var(--border);
+    padding: 3px; border-radius: 10px;
+  }
+  .mode-tab {
+    border: none; background: transparent; color: var(--text-dim);
+    padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.16s ease; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .mode-tab:hover { color: #fff; background: rgba(255,255,255,0.04); }
+  .mode-tab.active {
+    background: linear-gradient(135deg, rgba(232,168,73,0.22), rgba(232,168,73,0.10));
+    color: var(--gold-bright); box-shadow: inset 0 0 0 1px rgba(232,168,73,0.45);
+  }
+  .btn-steam-mini {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px;
+    font-size: 12px; font-weight: 750; color: #161108;
+    background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+    box-shadow: 0 2px 12px rgba(232,168,73,0.24); transition: transform 0.14s, filter 0.14s;
+  }
+  .btn-steam-mini:hover { transform: translateY(-1px); filter: brightness(1.06); text-decoration: none; }
+
+  .mode-panel { display: none; }
+  .mode-panel.active { display: block; animation: fadeIn 0.24s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(4px); }
+  }
+  @keyframes stampSlam {
+    0% { opacity: 0; transform: scale(1.65) rotate(-5deg); }
+    65% { opacity: 1; transform: scale(0.95) rotate(-1deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  /* =====================================================================
+     MODE 1: THE 10-MOVE GAUNTLET (OBSIDIAN & EMBER-GOLD SPIRE)
+     ===================================================================== */
+  .gauntlet-stage {
+    min-height: calc(100vh - 130px);
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 36px 22px 54px;
+  }
+
+  /* Screen 1: Entry Title Card */
+  .entry-shell {
+    max-width: 860px; margin: 0 auto; text-align: center;
+    padding: 44px 28px 40px;
+    background: radial-gradient(640px 300px at 50% 0%, rgba(232,168,73,0.12), transparent 70%),
+                linear-gradient(180deg, rgba(19,24,38,0.86) 0%, rgba(11,14,22,0.92) 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.62), inset 0 1px 0 rgba(247,201,118,0.22);
+    position: relative; overflow: hidden;
+  }
+  .entry-crest {
+    width: 64px; height: 64px; margin: 0 auto 18px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,168,73,0.25) 0%, rgba(232,168,73,0.03) 72%);
+    border: 1px solid rgba(232,168,73,0.45);
+    box-shadow: 0 0 32px rgba(232,168,73,0.22);
+    font-size: 28px;
+  }
+  .entry-eyebrow {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 14px;
+  }
+  .entry-title {
+    margin: 0; font-family: var(--serif); font-weight: 900;
+    font-size: clamp(32px, 5.2vw, 56px); line-height: 1.07; letter-spacing: 0.02em;
+    color: #fff; text-shadow: 0 4px 28px rgba(0,0,0,0.65);
+  }
+  .entry-title .gold-accent {
+    background: linear-gradient(180deg, #ffe2a8 0%, #e8a849 62%, #c97d22 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .entry-sub {
+    margin: 18px auto 0; max-width: 610px; font-size: 16.5px; color: #c4ccdc; line-height: 1.6;
+  }
+  .entry-sub strong { color: #fff; }
+  .entry-cta-wrap {
+    margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .btn-gauntlet {
+    font-family: var(--serif); font-size: 18px; font-weight: 800; letter-spacing: 0.09em;
+    color: #161006; padding: 16px 38px; border-radius: 12px; border: 1px solid #ffe09e;
+    background: linear-gradient(180deg, #fae09e 0%, #e8a849 52%, #c88022 100%);
+    box-shadow: 0 8px 34px rgba(232,168,73,0.38), inset 0 1px 0 rgba(255,255,255,0.55);
+    cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  }
+  .btn-gauntlet:hover {
+    transform: translateY(-2px) scale(1.015);
+    box-shadow: 0 12px 44px rgba(232,168,73,0.54); filter: brightness(1.05);
+  }
+  .entry-secondary {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; font-size: 13.5px; color: var(--text-dim);
+  }
+  .entry-secondary button {
+    background: none; border: none; color: var(--text-dim); font-size: 13.5px; font-weight: 600;
+    cursor: pointer; padding: 4px 2px; border-bottom: 1px dashed rgba(155,166,186,0.35);
+    transition: color 0.14s, border-color 0.14s;
+  }
+  .entry-secondary button:hover { color: var(--gold-bright); border-color: var(--gold); }
+
+  .whisper-bar {
+    margin-top: 34px; padding-top: 20px; border-top: 1px solid rgba(232,168,73,0.14);
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 28px;
+    font-family: var(--mono); font-size: 12px; color: var(--text-dim);
+  }
+  .whisper-item strong { color: #fff; font-size: 14px; display: block; margin-bottom: 2px; }
+
+  /* Round Stage */
+  .round-shell { max-width: 1060px; margin: 0 auto; width: 100%; }
+  .pips-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .pips-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .pip {
+    width: 30px; height: 9px; border-radius: 999px; background: #1d2436;
+    border: 1px solid rgba(255,255,255,0.08); cursor: pointer; transition: all 0.18s;
+  }
+  .pip.current { background: var(--gold); border-color: #ffe2a8; box-shadow: 0 0 12px rgba(232,168,73,0.55); width: 40px; }
+  .pip.win { background: var(--emerald); border-color: rgba(52,211,153,0.6); }
+  .pip.loss { background: var(--crimson); border-color: rgba(229,72,77,0.6); }
+  .round-score {
+    font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--gold-bright);
+    background: rgba(232,168,73,0.10); border: 1px solid var(--border-strong);
+    padding: 4px 12px; border-radius: 999px;
+  }
+
+  .arena-card {
+    background: linear-gradient(180deg, rgba(20,26,41,0.94) 0%, rgba(12,16,25,0.96) 100%);
+    border: 1px solid var(--border-strong); border-radius: 18px; padding: 26px 28px;
+    box-shadow: 0 20px 64px rgba(0,0,0,0.52);
+  }
+  .arena-card.shake { animation: shakeX 0.36s ease; }
+
+  .ctx-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px;
+  }
+  .ctx-chip {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+    padding: 4px 10px; border-radius: 7px; background: rgba(8,10,15,0.78);
+    border: 1px solid rgba(255,255,255,0.11); color: #d6dce8;
+  }
+  .ctx-chip.cls { font-family: var(--sans); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; }
+
+  .round-prompt {
+    margin: 0; font-family: var(--serif); font-size: clamp(21px, 2.8vw, 30px);
+    font-weight: 800; color: #fff; line-height: 1.22; letter-spacing: 0.01em;
+  }
+  .round-subprompt {
+    margin: 7px 0 22px; font-size: 14.5px; color: var(--text-dim); max-width: 780px;
+  }
+
+  /* Playable Fanned STS2 Cards */
+  .cards-fan {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
+    padding: 10px 4px 14px; perspective: 1000px;
+  }
+  .sts-card {
+    width: 182px; min-height: 222px; position: relative;
+    background: linear-gradient(165deg, #1b2438 0%, #101522 100%);
+    border: 2px solid var(--cc, #3d4f73); border-radius: 14px;
+    padding: 16px 14px 14px; cursor: pointer; text-align: left; color: var(--text);
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.12);
+    transition: transform 0.2s cubic-bezier(.22,.85,.35,1), box-shadow 0.2s, border-color 0.2s, opacity 0.22s;
+    transform: rotate(var(--rot, 0deg));
+  }
+  .sts-card.wide { width: 280px; min-height: 178px; }
+  .sts-card:hover:not(.locked) {
+    transform: translateY(-12px) scale(1.04) rotate(0deg);
+    border-color: var(--gold-bright);
+    box-shadow: 0 18px 40px rgba(232,168,73,0.28), 0 0 0 1px rgba(247,201,118,0.4);
+    z-index: 5;
+  }
+  .sts-card.locked { cursor: default; transform: rotate(0deg); }
+  .sts-card.dimmed { opacity: 0.36; filter: saturate(0.5); }
+  .sts-card.picked-wrong {
+    border-color: var(--crimson); opacity: 1;
+    box-shadow: 0 0 28px rgba(229,72,77,0.42);
+    background: linear-gradient(165deg, #2d141b 0%, #150c12 100%);
+  }
+  .sts-card.bot-best {
+    border-color: var(--gold-bright); opacity: 1;
+    box-shadow: 0 0 32px rgba(232,168,73,0.44);
+    background: linear-gradient(165deg, #2b2313 0%, #141824 100%);
+  }
+  .sts-orb {
+    position: absolute; top: -11px; left: -11px; width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe6a8, #c98121 75%);
+    border: 2px solid #2b1d08; color: #161006; font-family: var(--mono);
+    font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+  }
+  .sts-orb.icon-orb { font-size: 16px; background: radial-gradient(circle at 35% 30%, #38bdf8, #1d4ed8 80%); color: #fff; border-color: #0b1933; }
+  .sts-type {
+    font-family: var(--mono); font-size: 10px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.09em; color: var(--text-muted); margin-top: 6px; text-align: right;
+  }
+  .sts-art {
+    height: 46px; border-radius: 8px; margin: 8px 0 9px;
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(0,0,0,0.28));
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .sts-name {
+    font-family: var(--serif); font-size: 15px; font-weight: 800; color: #fff; line-height: 1.2;
+  }
+  .sts-desc {
+    margin-top: 6px; font-size: 12.2px; color: #c2cbd9; line-height: 1.4;
+  }
+  .sts-tag-bot {
+    margin-top: 10px; font-family: var(--mono); font-size: 10.5px; font-weight: 850;
+    padding: 3px 7px; border-radius: 5px; text-align: center;
+    background: rgba(232,168,73,0.22); color: var(--gold-bright); border: 1px solid rgba(232,168,73,0.5);
+  }
+  .sts-tag-you {
+    margin-top: 10px; font-family: var(--mono); font-size: 10.5px; font-weight: 850;
+    padding: 3px 7px; border-radius: 5px; text-align: center;
+    background: rgba(229,72,77,0.22); color: #fca5a5; border: 1px solid rgba(229,72,77,0.5);
+  }
+
+  /* Verdict Reveal Banner */
+  .reveal-wrap { margin-top: 22px; animation: fadeIn 0.28s ease; }
+  .verdict-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 16px 20px; border-radius: 13px; margin-bottom: 18px;
+  }
+  .verdict-banner.win {
+    background: linear-gradient(135deg, rgba(232,168,73,0.20), rgba(52,211,153,0.12));
+    border: 1px solid rgba(232,168,73,0.55);
+  }
+  .verdict-banner.loss {
+    background: linear-gradient(135deg, rgba(229,72,77,0.20), rgba(229,72,77,0.06));
+    border: 1px solid rgba(229,72,77,0.52);
+  }
+  .stamp {
+    font-family: var(--mono); font-size: 14px; font-weight: 900; letter-spacing: 0.08em;
+    padding: 6px 13px; border-radius: 8px; text-transform: uppercase;
+    animation: stampSlam 0.32s cubic-bezier(.2,.9,.3,1.1);
+  }
+  .stamp.gm { background: var(--gold); color: #161006; box-shadow: 0 4px 18px rgba(232,168,73,0.45); }
+  .stamp.mistake { background: var(--crimson); color: #fff; box-shadow: 0 4px 18px rgba(229,72,77,0.45); }
+  .verdict-headline {
+    font-family: var(--serif); font-size: clamp(18px, 2.2vw, 24px); font-weight: 800; color: #fff; margin: 0;
+  }
+  .next-bar {
+    margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+
+  /* Final Boss Wordle Score Card */
+  .final-shell {
+    max-width: 820px; margin: 0 auto; text-align: center;
+    padding: 38px 28px 34px;
+    background: radial-gradient(640px 260px at 50% 0%, rgba(232,168,73,0.16), transparent 70%),
+                linear-gradient(180deg, rgba(20,26,41,0.94) 0%, rgba(11,14,22,0.96) 100%);
+    border: 1px solid var(--border-strong); border-radius: 20px;
+    box-shadow: 0 26px 80px rgba(0,0,0,0.62);
+  }
+  .final-score-big {
+    font-family: var(--mono); font-size: clamp(44px, 7vw, 68px); font-weight: 900;
+    color: var(--gold-bright); line-height: 1; margin: 8px 0 6px;
+  }
+  .final-rank {
+    font-family: var(--serif); font-size: clamp(22px, 3vw, 32px); font-weight: 900;
+    color: #fff; margin: 0 0 10px;
+  }
+  .wordle-grid {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 20px 0 18px;
+  }
+  .wtile {
+    width: 44px; height: 44px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 900; cursor: pointer; position: relative;
+    transition: transform 0.14s;
+  }
+  .wtile:hover { transform: scale(1.1); }
+  .wtile.g { background: rgba(52,211,153,0.22); border: 2px solid var(--emerald); }
+  .wtile.r { background: rgba(229,72,77,0.22); border: 2px solid var(--crimson); }
+  .share-box {
+    max-width: 460px; margin: 0 auto 20px; padding: 13px 16px; border-radius: 10px;
+    background: rgba(8,10,15,0.82); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 13px; color: #e2e8f0; text-align: left; white-space: pre-line;
+  }
+  .final-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 22px; }
+  .conv-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;
+    padding-top: 20px; border-top: 1px solid var(--border);
+  }
+
+  /* =====================================================================
+     SHARED PARALLEL-UNIVERSE PROOF COMPONENTS (Gauntlet + All 10 Myths)
+     ===================================================================== */
+  .btn-cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 16px;
+    border-radius: 9px; font-size: 13.5px; font-weight: 750; cursor: pointer;
+    border: 1px solid var(--border-strong); background: var(--bg-card); color: #fff;
+    transition: transform 0.13s, border-color 0.13s, background 0.13s;
+  }
+  .btn-cta:hover { background: var(--bg-hover); border-color: var(--gold-bright); transform: translateY(-1px); text-decoration: none; }
+  .btn-cta.gold {
+    background: linear-gradient(135deg, #f7c976, #d98e2b); border: none; color: #161006;
+    box-shadow: 0 4px 18px rgba(232,168,73,0.30);
+  }
+  .btn-cta.cyan {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1); border: none; color: #fff;
+  }
+
+  .mc-body { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .mc-body { grid-template-columns: 1fr; } }
+
+  .ab-panel {
+    background: rgba(8,10,15,0.74); border: 1px solid var(--border-cool);
+    border-radius: 12px; padding: 15px 16px;
+  }
+  .ab-panel-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(36,48,71,0.75);
+  }
+  .ab-panel-head .abh-t { font-size: 11.5px; font-weight: 850; text-transform: uppercase; letter-spacing: 0.07em; color: var(--cyan); }
+  .ab-panel-head .abh-n { font-size: 11.5px; color: var(--text-muted); font-family: var(--mono); }
+
+  .ab-metric { margin-bottom: 13px; }
+  .ab-metric:last-child { margin-bottom: 0; }
+  .ab-m-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 700; color: #e2e8f0; margin-bottom: 5px; }
+  .ab-m-delta { font-family: var(--mono); font-size: 12px; font-weight: 800; padding: 1px 7px; border-radius: 5px; }
+  .ab-m-delta.bad { background: rgba(229,72,77,0.18); color: #fca5a5; }
+  .ab-m-delta.good { background: rgba(52,211,153,0.16); color: #6ee7b7; }
+  .ab-m-delta.neutral { background: rgba(148,163,184,0.15); color: #cbd5e1; }
+
+  .ab-bar-row { display: grid; grid-template-columns: 132px minmax(0, 1fr) 68px; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .ab-bar-lbl { font-size: 11.5px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ab-bar-track { height: 15px; background: rgba(255,255,255,0.05); border-radius: 5px; overflow: hidden; }
+  .ab-bar-fill { height: 100%; border-radius: 5px; transition: width 0.35s ease; }
+  .ab-bar-fill.wa { background: linear-gradient(90deg, #10b981, #34d399); }
+  .ab-bar-fill.wb { background: linear-gradient(90deg, #dc2626, #f87171); }
+  .ab-bar-fill.wb-warn { background: linear-gradient(90deg, #d97706, #fbbf24); }
+  .ab-bar-val { text-align: right; font-family: var(--mono); font-size: 12px; font-weight: 800; color: #fff; }
+
+  /* Dualcast Interactive Toggle */
+  .dc-toggle-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(92,200,255,0.08); border: 1px solid rgba(92,200,255,0.32);
+    border-radius: 11px; padding: 12px 14px; margin-bottom: 14px;
+  }
+  .dc-seg { display: inline-flex; background: #080b12; border: 1px solid var(--border-cool); border-radius: 8px; padding: 3px; gap: 3px; }
+  .dc-seg button {
+    border: none; background: transparent; color: var(--text-dim); font-size: 12px; font-weight: 800;
+    padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: all 0.15s;
+  }
+  .dc-seg button.active.cost1 { background: var(--crimson); color: #fff; }
+  .dc-seg button.active.cost0 { background: var(--emerald); color: #052e16; }
+  .tug-wrap { width: 100%; margin-top: 6px; }
+  .tug-labels { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; margin-bottom: 4px; }
+  .tug-track { height: 22px; border-radius: 8px; overflow: hidden; display: flex; background: #1e293b; border: 1px solid var(--border-cool); }
+  .tug-left { background: linear-gradient(90deg, #dc2626, #f97316); transition: width 0.35s ease; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #fff; overflow: hidden; }
+  .tug-right { background: linear-gradient(90deg, #10b981, #5cc8ff); transition: width 0.35s ease; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #042f2e; overflow: hidden; }
+
+  /* Matched Turn 1-2 Highlights Hand */
+  .hand-tape {
+    margin-top: 13px; background: rgba(9,12,20,0.86); border: 1px solid var(--border-cool);
+    border-radius: 11px; padding: 13px 15px;
+  }
+  .hand-tape-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .hand-worlds { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  @media (max-width: 720px) { .hand-worlds { grid-template-columns: 1fr; } }
+  .hw-box { background: var(--bg-elev); border: 1px solid var(--border-cool); border-radius: 9px; padding: 10px 12px; }
+  .hw-box.wa { border-top: 3px solid var(--emerald); }
+  .hw-box.wb { border-top: 3px solid var(--crimson); }
+  .hw-title { font-size: 11.5px; font-weight: 850; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 5px; display: flex; justify-content: space-between; }
+  .hw-cards { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+  .hcard { font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #1a2336; border: 1px solid #303f5e; color: #e2e8f0; }
+  .hcard.brick { background: rgba(229,72,77,0.24); border-color: var(--crimson); color: #fecaca; }
+  .hcard.played { border-color: rgba(52,211,153,0.45); color: #a7f3d0; }
+
+  .mc-right { display: flex; flex-direction: column; gap: 10px; }
+  .ctx-box { background: rgba(192,132,252,0.08); border: 1px solid rgba(192,132,252,0.32); border-radius: 10px; padding: 11px 13px; }
+  .ctx-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 850; text-transform: uppercase; letter-spacing: 0.05em; color: #d8b4fe; margin-bottom: 6px; }
+  .ctx-fid { font-family: var(--mono); font-size: 10.5px; background: rgba(192,132,252,0.2); padding: 2px 7px; border-radius: 999px; color: #f3e8ff; }
+  .ctx-rules { margin: 0; padding-left: 16px; font-size: 12.8px; color: #e2e8f0; }
+  .ctx-rules li { margin-bottom: 4px; }
+  .belief-box { background: var(--bg-elev); border: 1px solid var(--border-cool); border-radius: 10px; padding: 10px 13px; font-size: 12.8px; color: var(--text-dim); }
+  .belief-box strong { color: var(--gold); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 2px; }
+  .takeaway-box { background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(92,200,255,0.09)); border: 1px solid rgba(52,211,153,0.38); border-radius: 10px; padding: 11px 13px; font-size: 13.2px; font-weight: 700; color: #ecfdf5; }
+  .takeaway-box .tlbl { color: var(--emerald); text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.06em; display: block; margin-bottom: 2px; font-weight: 850; }
+  .rl-note { font-size: 12px; color: var(--text-dim); background: rgba(232,168,73,0.07); border-left: 3px solid var(--gold); padding: 7px 11px; border-radius: 0 7px 7px 0; }
+
+  details.receipts { margin-top: 12px; background: rgba(8,10,15,0.62); border: 1px solid var(--border-cool); border-radius: 9px; padding: 8px 13px; }
+  details.receipts summary { cursor: pointer; font-size: 12.5px; font-weight: 750; color: var(--text-dim); user-select: none; list-style: none; }
+  details.receipts summary:hover { color: #fff; }
+  details.receipts[open] summary { color: var(--cyan); margin-bottom: 9px; }
+  .receipts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 8px; font-family: var(--mono); font-size: 11.5px; color: #cbd5e1; }
+  .rc-cell { background: var(--bg-elev); border: 1px solid var(--border-cool); border-radius: 7px; padding: 8px 10px; }
+  .rc-cell .rk { color: var(--text-muted); font-size: 10px; text-transform: uppercase; display: block; margin-bottom: 2px; }
+
+  /* =====================================================================
+     MODE 2: ALL 10 MYTHS VIEW
+     ===================================================================== */
+  .myths-page { padding: 28px 0 54px; }
+  .stage-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+  .stage-head h2 { margin: 0; font-family: var(--serif); font-size: clamp(22px, 3vw, 32px); font-weight: 800; color: #fff; }
+  .stage-head p { margin: 5px 0 0; color: var(--text-dim); max-width: 740px; }
+  .myth-jump-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .mj-pill { background: var(--bg-elev); border: 1px solid var(--border-cool); color: var(--text-dim); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; cursor: pointer; }
+  .mj-pill:hover { border-color: var(--gold); color: #fff; }
+  .myths-stack { display: flex; flex-direction: column; gap: 20px; }
+  .mcard {
+    background: linear-gradient(180deg, #151c2d 0%, #101522 100%);
+    border: 1px solid var(--border-cool); border-left: 4px solid var(--mc, var(--gold));
+    border-radius: var(--radius); padding: 22px 24px;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.34);
+  }
+  .mcard.flash { box-shadow: 0 0 0 2px var(--gold-bright), 0 16px 40px rgba(232,168,73,0.28); }
+  .mcard.hidden { display: none; }
+  .mc-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .mc-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 7px; }
+  .mc-rank { font-family: var(--mono); font-size: 11.5px; font-weight: 850; color: var(--gold-bright); background: rgba(232,168,73,0.12); border: 1px solid var(--border-strong); padding: 2px 8px; border-radius: 6px; }
+  .mc-scope { font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .mc-verdict { font-size: 11px; font-weight: 850; padding: 3px 10px; border-radius: 999px; }
+  .v-busted { background: rgba(229,72,77,0.18); color: #fca5a5; border: 1px solid rgba(229,72,77,0.45); }
+  .v-shock { background: rgba(45,212,191,0.18); color: #99f6e4; border: 1px solid rgba(45,212,191,0.45); }
+  .mc-title { margin: 0; font-family: var(--serif); font-size: clamp(18px, 2.2vw, 23px); font-weight: 800; color: #fff; line-height: 1.24; }
+  .mc-subtitle { margin: 5px 0 0; font-size: 13.8px; color: var(--text-dim); max-width: 820px; }
+  .mc-actions { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+  .act-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; background: var(--bg-elev); border: 1px solid var(--border-cool); color: var(--text); }
+  .act-btn:hover { background: var(--bg-hover); border-color: var(--gold); color: #fff; }
+  .act-btn.png-btn { background: rgba(232,168,73,0.13); border-color: rgba(232,168,73,0.42); color: var(--gold-bright); }
+
+  /* =====================================================================
+     MODE 3: 100K EXPLORER
+     ===================================================================== */
+  .explorer-subbar {
+    background: rgba(15,19,30,0.92); border-bottom: 1px solid var(--border-cool); padding: 10px 0;
+  }
+  .nav-inner { max-width: 1260px; margin: 0 auto; padding: 0 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .class-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cpill { background: var(--bg-elev); border: 1px solid var(--border-cool); color: var(--text-dim); padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 650; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .cpill:hover { background: var(--bg-hover); color: #fff; }
+  .cpill.active { color: #fff; border-color: var(--c, var(--cyan)); background: color-mix(in srgb, var(--c, var(--cyan)) 22%, #111723); }
+  .cpill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--cyan)); }
+  .cpill .wr { font-family: var(--mono); font-size: 11px; opacity: 0.85; }
+
+  .gsearch-wrap { position: relative; min-width: 260px; flex: 0 1 340px; }
+  .gsearch { width: 100%; background: #0a0e17; border: 1px solid var(--border-cool); color: #fff; padding: 7px 34px 7px 12px; border-radius: 8px; font-size: 13px; outline: none; }
+  .gsearch:focus { border-color: var(--gold); }
+  .gsearch-kbd { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font-family: var(--mono); font-size: 11px; color: var(--text-muted); border: 1px solid var(--border-cool); border-radius: 4px; padding: 1px 5px; pointer-events: none; }
+  .gsearch-results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 400px; overflow-y: auto; background: #141b2b; border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: 0 18px 40px rgba(0,0,0,0.68); z-index: 100; display: none; }
+  .gsearch-results.open { display: block; }
+  .gs-row { padding: 8px 12px; border-bottom: 1px solid rgba(36,48,71,0.55); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .gs-row:hover, .gs-row.sel { background: var(--bg-hover); }
+  .gs-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .gs-title { font-weight: 650; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gs-meta { font-family: var(--mono); font-size: 11px; color: var(--text-dim); white-space: nowrap; }
+
+  .explorer-main { padding: 22px 0 56px; }
+  .section { margin-bottom: 22px; }
+  .card-box { background: var(--bg-card); border: 1px solid var(--border-cool); border-radius: var(--radius); padding: 17px 19px; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .card-head h2 { margin: 0; font-size: 16.5px; font-weight: 750; display: flex; align-items: center; gap: 8px; color: #fff; }
+  .card-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--text-dim); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 1050px) { .grid-2 { grid-template-columns: 1fr; } }
+  .kpi-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .kpi-chip { background: rgba(15,19,30,0.92); border: 1px solid var(--border-cool); border-radius: 8px; padding: 8px 13px; display: flex; flex-direction: column; min-width: 126px; }
+  .kpi-chip .kv { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+  .kpi-chip .kl { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 1px; }
+  .seg { display: inline-flex; background: var(--bg-elev); border: 1px solid var(--border-cool); border-radius: 8px; padding: 2px; gap: 2px; flex-wrap: wrap; }
+  .seg button { background: transparent; border: none; color: var(--text-dim); font-size: 12px; font-weight: 650; padding: 5px 10px; border-radius: 6px; cursor: pointer; }
+  .seg button:hover { color: #fff; }
+  .seg button.active { background: var(--bg-hover); color: #fff; box-shadow: inset 0 0 0 1px var(--border-strong); }
+  select.ctrl { background: var(--bg-elev); border: 1px solid var(--border-cool); color: #fff; padding: 5px 10px; border-radius: 7px; font-size: 12.5px; outline: none; }
+
+  .tbl-wrap { overflow-x: auto; }
+  table.dt { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  table.dt th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); padding: 8px 10px; border-bottom: 1px solid var(--border-cool); white-space: nowrap; }
+  table.dt th.num, table.dt td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.dt td { padding: 8px 10px; border-bottom: 1px solid rgba(36,48,71,0.55); vertical-align: middle; }
+  table.dt tr.clickable:hover { background: var(--bg-hover); cursor: pointer; }
+  table.dt tr.selected { background: rgba(92,200,255,0.14); }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .b-rare { background: rgba(251,191,36,0.15); color: #fcd34d; border: 1px solid rgba(251,191,36,0.3); }
+  .b-uncommon { background: rgba(92,200,255,0.15); color: #7dd3fc; border: 1px solid rgba(92,200,255,0.3); }
+  .b-common { background: rgba(148,163,184,0.14); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.25); }
+  .b-ancient { background: rgba(192,132,252,0.16); color: #d8b4fe; border: 1px solid rgba(192,132,252,0.35); }
+  .b-pos { background: rgba(52,211,153,0.15); color: var(--emerald); }
+  .b-neg { background: rgba(229,72,77,0.15); color: var(--crimson-soft); }
+  .b-flip { background: rgba(251,191,36,0.2); color: #fde68a; border: 1px solid rgba(251,191,36,0.45); }
+  .sf-Best { background: rgba(52,211,153,0.2); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.4); }
+  .sf-Equal { background: rgba(45,212,191,0.16); color: #5eead4; border: 1px solid rgba(45,212,191,0.35); }
+  .sf-Good { background: rgba(92,200,255,0.15); color: #7dd3fc; border: 1px solid rgba(92,200,255,0.35); }
+  .sf-Inaccuracy { background: rgba(251,191,36,0.16); color: #fcd34d; border: 1px solid rgba(251,191,36,0.35); }
+  .sf-Mistake { background: rgba(251,146,60,0.18); color: #fdba74; border: 1px solid rgba(251,146,60,0.35); }
+  .sf-Blunder { background: rgba(229,72,77,0.2); color: #fca5a5; border: 1px solid rgba(229,72,77,0.4); }
+
+  .explorer-grid { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 1050px) { .explorer-grid { grid-template-columns: 1fr; } }
+  .left-pane { background: var(--bg-card); border: 1px solid var(--border-cool); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; max-height: 1020px; }
+  .left-filters { padding: 12px; border-bottom: 1px solid var(--border-cool); display: flex; flex-direction: column; gap: 8px; background: var(--bg-elev); }
+  .left-list { overflow-y: auto; flex: 1; }
+  .card-row { padding: 9px 12px; border-bottom: 1px solid rgba(36,48,71,0.5); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-row:hover { background: var(--bg-hover); }
+  .card-row.selected { background: rgba(232,168,73,0.12); border-left: 3px solid var(--gold); padding-left: 9px; }
+  .cr-name { font-weight: 700; color: #fff; font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cr-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+  .cr-right { text-align: right; font-family: var(--mono); flex-shrink: 0; }
+  .cr-pr { font-size: 13.5px; font-weight: 800; color: #fff; }
+  .cr-lift { font-size: 11px; }
+
+  .dossier { display: flex; flex-direction: column; gap: 14px; }
+  .dossier-hero { background: var(--bg-card); border: 1px solid var(--border-cool); border-radius: var(--radius); padding: 16px 18px; }
+  .dossier-title { margin: 0; font-family: var(--serif); font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; color: #fff; }
+  .dossier-desc { margin: 7px 0 0; color: #cbd5e1; font-size: 13.5px; background: rgba(8,10,15,0.6); border: 1px solid rgba(36,48,71,0.75); padding: 8px 11px; border-radius: 8px; }
+  .stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-top: 12px; }
+  .stile { background: var(--bg-elev); border: 1px solid var(--border-cool); border-radius: 8px; padding: 9px 11px; }
+  .stile .sv { font-size: 18px; font-weight: 850; font-variant-numeric: tabular-nums; color: #fff; }
+  .stile .sl { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+  .stile .ss { font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .hbar-list { display: flex; flex-direction: column; gap: 7px; }
+  .hbar-row { display: grid; grid-template-columns: 155px minmax(0, 1fr) 86px; gap: 10px; align-items: center; font-size: 12.5px; }
+  .hbar-lbl { color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hbar-track { height: 18px; background: rgba(8,10,15,0.75); border: 1px solid rgba(36,48,71,0.75); border-radius: 5px; overflow: hidden; }
+  .hbar-fill { height: 100%; border-radius: 4px; }
+  .hbar-val { text-align: right; font-family: var(--mono); font-size: 12px; color: #fff; white-space: nowrap; }
+  .syn-list { display: flex; flex-direction: column; gap: 6px; }
+  .syn-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; background: var(--bg-elev); border: 1px solid rgba(36,48,71,0.7); border-radius: 7px; font-size: 12.5px; }
+  .syn-row.clickable:hover { border-color: var(--gold); cursor: pointer; background: var(--bg-hover); }
+  .verdict-box { background: linear-gradient(135deg, rgba(168,85,247,0.13) 0%, rgba(92,200,255,0.10) 100%); border: 1px solid rgba(192,132,252,0.4); border-radius: 9px; padding: 12px 14px; font-size: 13.5px; color: #f3e8ff; line-height: 1.5; margin-bottom: 12px; }
+  .snap-card { background: var(--bg-elev); border: 1px solid var(--border-cool); border-radius: 9px; padding: 14px; }
+  .snap-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px solid var(--border-cool); }
+  .snap-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .stag { font-family: var(--mono); font-size: 11.5px; padding: 3px 8px; border-radius: 6px; background: rgba(8,10,15,0.82); border: 1px solid var(--border-cool); color: #cbd5e1; }
+  .copy-btn { background: rgba(92,200,255,0.14); border: 1px solid rgba(92,200,255,0.35); color: var(--cyan); font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 5px; cursor: pointer; }
+  .snap-expl { background: rgba(8,10,15,0.65); border-left: 3px solid var(--purple); padding: 9px 12px; border-radius: 0 7px 7px 0; font-size: 13px; color: #e2e8f0; margin-bottom: 12px; }
+  .opt-row { display: grid; grid-template-columns: minmax(0, 1fr) 90px 84px; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 6px; margin-bottom: 4px; background: rgba(8,10,15,0.55); font-size: 12.5px; }
+  .opt-row.chosen { background: rgba(52,211,153,0.13); border: 1px solid rgba(52,211,153,0.35); }
+  .opt-bar-wrap { height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+  .opt-bar-fill { height: 100%; border-radius: 4px; }
+  .cf-row { display: grid; grid-template-columns: minmax(0, 1fr) 74px 146px; gap: 8px; align-items: center; padding: 5px 8px; border-radius: 6px; margin-bottom: 4px; background: rgba(8,10,15,0.55); font-size: 12px; }
+  .cf-row.flipped { background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.38); }
+  .deck-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .dchip { font-size: 11px; padding: 2px 7px; border-radius: 5px; background: rgba(21,29,45,0.92); border: 1px solid var(--border-cool); color: #cbd5e1; }
+  .dchip.upg { border-color: rgba(52,211,153,0.45); color: #a7f3d0; }
+
+  .svg-box { width: 100%; overflow-x: auto; }
+  svg.chart { width: 100%; height: auto; display: block; }
+  .chart-tip { position: fixed; pointer-events: none; z-index: 200; display: none; background: rgba(8,10,15,0.96); border: 1px solid var(--border-strong); color: #fff; padding: 8px 11px; border-radius: 8px; font-size: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.65); max-width: 280px; }
+
+  .toast { position: fixed; bottom: 22px; right: 22px; z-index: 260; background: var(--gold-bright); color: #161006; font-weight: 850; padding: 10px 16px; border-radius: 9px; box-shadow: 0 10px 28px rgba(0,0,0,0.55); opacity: 0; transform: translateY(10px); transition: all 0.2s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  footer { border-top: 1px solid var(--border); background: #07090e; padding: 22px 0 28px; color: var(--text-dim); font-size: 12.8px; }
+  footer details summary { cursor: pointer; font-weight: 800; color: var(--gold-bright); font-size: 13.5px; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+  .link-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border-cool); color: #fff; font-weight: 700; font-size: 12.5px; }
+  .link-pill:hover { border-color: var(--gold); text-decoration: none; }
+
+  .muted { color: var(--text-dim); }
+  .mono { font-family: var(--mono); }
+  .pos { color: var(--emerald); }
+  .neg { color: var(--crimson-soft); }
+  .loading-box { padding: 48px; text-align: center; color: var(--text-dim); font-size: 15px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-mark" onclick="window._setMode('gauntlet', true)">
+      <span>⚔️ BOT THE SPIRE</span>
+      <span class="brand-domain">botthespire.com</span>
+    </div>
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab active" id="tab-gauntlet" onclick="window._setMode('gauntlet')">⚔️ 10-Move Gauntlet</button>
+      <button class="mode-tab" id="tab-myths" onclick="window._setMode('myths')">🔥 All 10 Myths</button>
+      <button class="mode-tab" id="tab-explorer" onclick="window._setMode('explorer')"><span id="tab-explorer-lbl">🔬 10K Explorer</span></button>
+    </div>
+    <a class="btn-steam-mini" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864044787" target="_blank" rel="noopener">⬇ Free Steam Mod</a>
+  </div>
+</header>
+
+<!-- MODE 1: 10-MOVE GAUNTLET (DEFAULT LANDING EXPERIENCE) -->
+<section class="mode-panel active" id="panel-gauntlet">
+  <div class="gauntlet-stage" id="gauntlet-root">
+    <div class="loading-box">Igniting the Spire…</div>
+  </div>
+</section>
+
+<!-- MODE 2: ALL 10 MYTHS DIRECT SCROLL VIEW -->
+<section class="mode-panel" id="panel-myths">
+  <div class="wrap myths-page">
+    <div class="stage-head">
+      <div>
+        <h2>🔥 Top 10 Slay the Spire 2 Myths — Parallel-Universe Proof Cards</h2>
+        <p id="myths-sub">Every bar below comes from real full-game twin-world simulations on identical Ascension 10 seeds: <strong>World A (Bot Free)</strong> vs. <strong>World B (Following Human Dogma)</strong>.</p>
+      </div>
+      <div class="seg" id="myth-filter-seg">
+        <button class="active" onclick="window._filterMyths('ALL', this)">All 10</button>
+        <button onclick="window._filterMyths('MACRO', this)">Macro</button>
+        <button onclick="window._filterMyths('CLASS', this)">Class-Specific</button>
+        <button onclick="window._filterMyths('COOP', this)">4P Co-op</button>
+      </div>
+    </div>
+    <div class="myth-jump-strip" id="myth-jump-strip"></div>
+    <div class="myths-stack" id="myths-stack">
+      <div class="loading-box">Loading Parallel-Universe proofs…</div>
+    </div>
+  </div>
+</section>
+
+<!-- MODE 3: 10K / 100K INTERACTIVE EXPLORER -->
+<section class="mode-panel" id="panel-explorer">
+  <div class="explorer-subbar">
+    <div class="nav-inner">
+      <div class="class-pills" id="class-pills"></div>
+      <div class="gsearch-wrap">
+        <input type="text" id="gsearch" class="gsearch" placeholder="Search any card or relic (Dualcast, Accuracy, Claw)…" autocomplete="off">
+        <span class="gsearch-kbd">/</span>
+        <div class="gsearch-results" id="gsearch-results"></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap explorer-main" id="app-root">
+    <div class="loading-box">Loading Interactive Card &amp; Class Meta Explorer…</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <details>
+      <summary>🔬 Methodology, Prior-Art Credit &amp; RL Equilibrium Notes (Click to expand)</summary>
+      <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px">
+        <div>
+          <strong style="color:#fff">Honest Prior-Art Attribution</strong>
+          <p style="margin:6px 0 0">
+            All 6 Solo Class Specialist runs (Ironclad, Silent, Defect, Regent, Necrobinder, Fool) were simulated using unmodified upstream pretrained checkpoints from <strong><a href="https://github.com/YuuLuo/spirenet" target="_blank" rel="noopener">YuuLuo/spirenet v2.1</a> (MIT License)</strong>. All 4-Player Co-op runs across 4 diverse lineups were simulated using <strong>BotTheSpire</strong> (<code>IRONCLAD-COOP-exp3-v869</code>, trained on 1&times; RTX 4090). Measured consecutive blind A10 win streaks on these checkpoints reach <strong>75</strong> (Defect), <strong>56</strong> (Regent), <strong>45</strong> (Ironclad), <strong>42</strong> (Silent), and <strong>39</strong> (4P Co-op).
+          </p>
+        </div>
+        <div>
+          <strong style="color:#fff">Simulation Rigor &amp; RL Equilibrium Caveat</strong>
+          <p style="margin:6px 0 0">
+            Every game ran deterministically on unmodified STS2 Early Access engine assemblies (headless <code>SpireHost</code>, Ascension 10, fair-play <code>PublicInputsV2 + Calc3</code>, unmasked removals, EA <code>v0.114–v0.115</code> patch). Master deck sizes are cross-checked on 100% of non-combat frames (<code>0</code> mismatches). <strong>RL Equilibrium Note:</strong> Greedy <code>T = 0</code> RL policies optimize for ultra-consistent, low-variance A10 win rates (85%–92%) — some high-variance combo lines humans love can high-roll, even when RL proves disciplined tempo/defense wins far more consistently over thousands of blind seeds.
+          </p>
+        </div>
+      </div>
+      <p style="margin:12px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--text-muted)" id="footer-meta">Loading dataset receipts…</p>
+    </details>
+    <div class="footer-links">
+      <a class="link-pill" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864044787" target="_blank" rel="noopener">🎮 Steam Workshop Mod</a>
+      <a class="link-pill" href="https://www.youtube.com/watch?v=yngqc9YJM1Q" target="_blank" rel="noopener">▶️ 5-Min YouTube Demo</a>
+      <a class="link-pill" href="https://github.com/andrew-erlanger/BotTheSpire" target="_blank" rel="noopener">💻 Open-Source GitHub</a>
+      <a class="link-pill" href="https://github.com/YuuLuo/spirenet" target="_blank" rel="noopener">🙏 YuuLuo/spirenet (MIT)</a>
+    </div>
+  </div>
+</footer>
+
+<div class="chart-tip" id="chart-tip"></div>
+<div class="toast" id="toast">Done!</div>
+
+<script>
+(() => {
+  const DATA_BASE = "./meta-explorer-10k";
+  const CLASS_COLORS = {
+    MACRO: { color: "#e8a849", bg: "rgba(232,168,73,0.16)" },
+    IRONCLAD: { color: "#e5484d", bg: "rgba(229,72,77,0.16)" },
+    SILENT: { color: "#4caf50", bg: "rgba(76,175,80,0.16)" },
+    DEFECT: { color: "#5cc8ff", bg: "rgba(92,200,255,0.16)" },
+    REGENT: { color: "#f59e0b", bg: "rgba(245,158,11,0.16)" },
+    NECROBINDER: { color: "#c084fc", bg: "rgba(192,132,252,0.16)" },
+    FOOL: { color: "#f472b6", bg: "rgba(244,114,182,0.16)" },
+    COOP_4P: { color: "#2dd4bf", bg: "rgba(45,212,191,0.16)" },
+  };
+
+  const STATE = {
+    overview: null,
+    twin: null,
+    viper: null,
+    sliceCache: {},
+    mode: "gauntlet",         // "gauntlet" | "myths" | "explorer"
+    gauntletScreen: "entry",  // "entry" | "round" | "final"
+    roundIdx: 0,              // 0..9
+    answers: {},              // rank (1..10) -> { choiceId, correct }
+    justShook: false,
+    mythFilter: "ALL",
+    dualcastMode: "cost1",
+    dualcastHandIdx: 0,
+    // Explorer state
+    view: "OVERVIEW",
+    subTab: "cards",
+    selectedCard: null,
+    selectedAncient: null,
+    dossierFocus: "reward",
+    slicerMode: "act",
+    snapIdx: 0,
+    snapMode: "reward",
+    cardSearch: "",
+    cardRarity: "ALL",
+    cardFilter: "ALL",
+    cardSort: "pick_rate",
+    deckMode: "compare",
+    deckSlice: "DEFECT",
+    deckStage: "winloss",
+    cfSlice: "DEFECT",
+    cfAct: "all",
+    eliteSlice: "ALL_SOLO",
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtNum = (v) => (v == null) ? "—" : Number(v).toLocaleString();
+  const fmtP = (p) => (p == null) ? "—" : (p < 0.0001 ? "< 0.0001" : p < 0.01 ? p.toFixed(4) : p.toFixed(3));
+  const shortK = (n) => n >= 100000 ? "100K" : (n >= 1000 ? `${Math.round(n / 1000)}K` : String(n));
+
+  function showToast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+  }
+
+  const tipEl = $("chart-tip");
+  window._showTip = (ev, html) => {
+    tipEl.innerHTML = html; tipEl.style.display = "block";
+    tipEl.style.left = `${Math.max(8, Math.min(window.innerWidth - 295, ev.clientX + 14))}px`;
+    tipEl.style.top = `${Math.max(8, Math.min(window.innerHeight - 140, ev.clientY + 14))}px`;
+  };
+  window._hideTip = () => { tipEl.style.display = "none"; };
+
+  function setHash(h) { try { history.replaceState(null, "", `#${h}`); } catch (_) {} }
+
+  async function loadAll() {
+    const [ovRes, twRes, vpRes] = await Promise.all([
+      fetch(`${DATA_BASE}/overview.json`),
+      fetch(`${DATA_BASE}/twin_world_top10.json`).catch(() => null),
+      fetch(`${DATA_BASE}/viper_trees.json`).catch(() => null),
+    ]);
+    if (!ovRes.ok) throw new Error(`HTTP ${ovRes.status} loading overview.json`);
+    STATE.overview = await ovRes.json();
+    STATE.twin = (twRes && twRes.ok) ? await twRes.json() : null;
+    STATE.viper = (vpRes && vpRes.ok) ? await vpRes.json() : null;
+
+    hydrateGlobalChrome();
+    STATE._mythSpecs = buildMythSpecs();
+    renderAllMythsPage();
+    setupGlobalSearch();
+    renderNavPills();
+    renderOverview();
+    applyHashOrDefault();
+  }
+
+  async function loadSlice(sl) {
+    if (STATE.sliceCache[sl]) return STATE.sliceCache[sl];
+    const res = await fetch(`${DATA_BASE}/slice_${sl}.json`);
+    if (!res.ok) throw new Error(`HTTP ${res.status} loading slice_${sl}.json`);
+    const data = await res.json();
+    STATE.sliceCache[sl] = data;
+    return data;
+  }
+
+  function hydrateGlobalChrome() {
+    const ov = STATE.overview;
+    const kTag = shortK(ov.total_games);
+    const defWr = ov.slices.DEFECT ? Math.round(ov.slices.DEFECT.win_rate * 100) : 92;
+    $("tab-explorer-lbl").textContent = `🔬 ${kTag} Explorer`;
+    document.title = `Can You Outplay a ${defWr}% A10 Bot? — BotTheSpire ${kTag} Gauntlet`;
+    const decM = ov.total_decisions >= 1e6 ? `${(ov.total_decisions / 1e6).toFixed(1)}M` : fmtNum(ov.total_decisions);
+    $("footer-meta").textContent = `Dataset generated ${ov.generated_utc} · ${fmtNum(ov.total_games)} blind A10 games (${decM} decisions, ${fmtNum(ov.total_deck_checks)} verified deck checks, ${ov.total_deck_mismatches} mismatches) · ${fmtNum(ov.total_gpu_probes)} GPU causal probes.`;
+  }
+
+  window._setMode = (mode, resetEntry = false) => {
+    STATE.mode = mode;
+    ["gauntlet", "myths", "explorer"].forEach((m) => {
+      $(`tab-${m}`).classList.toggle("active", m === mode);
+      $(`panel-${m}`).classList.toggle("active", m === mode);
+    });
+    if (mode === "gauntlet") {
+      if (resetEntry) STATE.gauntletScreen = "entry";
+      renderGauntlet();
+      setHash(STATE.gauntletScreen === "round" ? `gauntlet/${STATE.roundIdx + 1}` : STATE.gauntletScreen === "final" ? "gauntlet/final" : "gauntlet");
+    } else if (mode === "myths") {
+      renderAllMythsPage();
+      if (!location.hash.startsWith("#myth/")) setHash("myths");
+    } else if (mode === "explorer") {
+      if (STATE.view === "OVERVIEW") { renderOverview(); setHash("explorer"); }
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  // =========================================================================
+  // TOP 10 MYTHS + PLAYABLE GAUNTLET ROUNDS (100% DATA-HYDRATED)
+  // =========================================================================
+  function buildMythSpecs() {
+    const ov = STATE.overview;
+    const tw = (STATE.twin && STATE.twin.myths) || {};
+    const vp = STATE.viper || {};
+
+    function barMetric(label, waVal, wbVal, unit, maxV, lowerIsBetter = false, digits = 1, waLbl = null, wbLbl = null) {
+      const diff = wbVal - waVal;
+      const bad = lowerIsBetter ? diff > 0.05 : diff < -0.05;
+      const good = lowerIsBetter ? diff < -0.05 : diff > 0.05;
+      const sign = diff > 0 ? "+" : "";
+      const fmtV = (v) => `${Number(v).toFixed(digits)}${unit}`;
+      return {
+        label, waVal, wbVal, maxV: Math.max(maxV, waVal, wbVal, 1),
+        waTxt: fmtV(waVal), wbTxt: fmtV(wbVal),
+        waLbl, wbLbl,
+        deltaTxt: `${sign}${diff.toFixed(digits)}${unit === "%" ? "pp" : unit}`,
+        deltaCls: bad ? "bad" : good ? "good" : "neutral",
+      };
+    }
+
+    const specs = [];
+
+    // 1. Defect Dualcast vs Strike
+    {
+      const m1 = tw.myth_1 || {};
+      const st = m1.triggered_only || m1.all_seeds || null;
+      const cf1 = m1.campfire1_force_dualcast_plus || null;
+      const defOv = ov.slices.DEFECT || {};
+      const dcRem = ((defOv.removals && defOv.removals.top_nonbasic) || []).find((x) => x.id === "DUALCAST");
+      const dcCnt = dcRem ? fmtNum(dcRem.count) : "405";
+      const bars = st ? [
+        barMetric("Dualcast Left Unplayed at End Turn", st.world_a.dualcast_unplayed_rate * 100, st.world_b.dualcast_unplayed_rate * 100, "%", 70, true, 1),
+        barMetric("Act 1 Removal A10 Win Rate", st.world_a_wr * 100, st.world_b_wr * 100, "%", 100, false, 1),
+        ...(cf1 ? [barMetric("Campfire 1 Force Dualcast+ Win Rate", cf1.world_a_wr * 100, cf1.world_b_wr * 100, "%", 100, false, 1, "Bot Free (Campfire 1)", "Force Dualcast+ (CF 1)")] : []),
+      ] : [];
+      const campDeltaStr = cf1 ? `Campfire 1 Force Dualcast+ test: ${(cf1.world_a_wr*100).toFixed(1)}% → ${(cf1.world_b_wr*100).toFixed(1)}% WR (${cf1.wr_delta_pp >= 0 ? "+" : ""}${cf1.wr_delta_pp.toFixed(1)}pp, n=${cf1.n_paired}).` : "";
+      specs.push({
+        rank: 1, key: "myth_1", group: "CLASS", scope: "DEFECT", scopeLabel: "Defect",
+        verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#1 Dualcast",
+        title: "“Always Remove Strike First on Defect — Upgrade Zap or Dualcast at Campfire 1”",
+        subtitle: `Our #1-ranked Defect bot (${(defOv.win_rate*100).toFixed(1)}% WR) deletes unupgraded Dualcast ${dcCnt}× in Act 1 BEFORE Strike — because 1E Dualcast sits dead in hand over half the time you draw it.`,
+        belief: "Conventional wisdom says Strikes are always Removal #1 and Campfire 1 is a coin flip between Zap+ and Dualcast+.",
+        takeaway: "Don’t protect unupgraded 1E Dualcast: if you aren’t upgrading it to 0E, removing it in Act 1 beats cutting Strike and keeps your hand clean for Block & Frost.",
+        rlNote: "RL Equilibrium: Because 1E Dualcast costs energy AND destroys your passive Lightning orb, a low-variance 92% bot prefers removing the dead draw over chasing burst turns.",
+        waLabel: "Bot Free (Cut Dualcast)", wbLabel: "Human Rule (Cut Strike)",
+        bars, viper: vp.defect_dualcast, statsObj: st,
+        extraReceipts: [campDeltaStr, `Dataset (${fmtNum(defOv.n)} Defect runs): Dualcast removed ${dcCnt}× in Act 1 while Strike was still in deck. Making Dualcast 0E (+) flips 119/120 (99.2%) removals back to Strike.`].filter(Boolean),
+        highlights: m1.highlights_hands || [],
+        inspect: { type: "card", slice: "DEFECT", card: "DUALCAST", focus: "removal" },
+        // Gauntlet interactive decision
+        gContext: ["Defect · A10", "Act 1 Shop · Floor 7", "HP 62/75", "14-Card Deck · Cracked Core", "75 Gold"],
+        gPrompt: "You have 75 gold at the Act 1 Shop. Pick ONE card to permanently remove from your deck.",
+        gSub: "Standard starter deck plus Cold Snap & Charge Battery. All cards unupgraded.",
+        gBotAnswer: "DUALCAST",
+        gBotHeadline: "The 92% Defect bot deletes DUALCAST.",
+        gOptions: [
+          { id: "STRIKE", cost: "1", type: "Attack", icon: "⚔️", name: "Strike", desc: "Deal 6 damage. Classic Act 1 removal target.", color: "#5cc8ff" },
+          { id: "DEFEND", cost: "1", type: "Skill", icon: "🛡️", name: "Defend", desc: "Gain 5 Block.", color: "#5cc8ff" },
+          { id: "ZAP", cost: "1", type: "Skill", icon: "⚡", name: "Zap", desc: "Channel 1 Lightning Orb.", color: "#5cc8ff" },
+          { id: "DUALCAST", cost: "1", type: "Skill", icon: "🌀", name: "Dualcast", desc: "Evoke your next Orb twice.", color: "#5cc8ff" },
+          { id: "COLD_SNAP", cost: "1", type: "Attack", icon: "❄️", name: "Cold Snap", desc: "Deal 6 damage. Channel 1 Frost Orb.", color: "#5cc8ff" },
+        ],
+      });
+    }
+
+    // 2. Campfire Always Smith
+    {
+      const m2 = tw.myth_2 || {};
+      const st = m2.all_seeds || null;
+      const reCf = (ov.slices.REGENT && ov.slices.REGENT.campfire && ov.slices.REGENT.campfire.pcts) || {};
+      const foCf = (ov.slices.FOOL && ov.slices.FOOL.campfire && ov.slices.FOOL.campfire.pcts) || {};
+      const deCf = (ov.slices.DEFECT && ov.slices.DEFECT.campfire && ov.slices.DEFECT.campfire.pcts) || {};
+      const bars = st ? [
+        barMetric("Full Run A10 Win Rate (Regent + Defect)", st.world_a_wr * 100, st.world_b_wr * 100, "%", 100, false, 1),
+        barMetric("Act 1+2 Elites Defeated", st.world_a.elites_act12_mean, st.world_b.elites_act12_mean, " Elites", 6.5, false, 2),
+        barMetric("Reached Act 3 Survival Rate", st.world_a.act2_survival * 100, st.world_b.act2_survival * 100, "%", 100, false, 1),
+      ] : [];
+      specs.push({
+        rank: 2, key: "myth_2", group: "MACRO", scope: "MACRO", scopeLabel: "Macro · Campfires",
+        verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#2 Rest vs Smith",
+        title: "“Always Smith at Campfires Unless You’re Below 35% HP”",
+        subtitle: `Superhuman bots Rest at ${reCf.HEAL || 48}% of Regent campfires, ${foCf.HEAL || 49}% of Fool campfires, and ${deCf.HEAL || 38}% of Defect campfires — turning HP directly into 7–8 Elites per win.`,
+        belief: "STS1 dogma treats Resting above 45% HP as a mistake (“upgrades prevent more damage than Resting heals”).",
+        takeaway: "Rest freely up to 65–70% HP on Regent, Fool, and Defect — you aren’t playing timidly, you’re fueling a 7–8 Elite farming path.",
+        rlNote: "RL Equilibrium: A10 elites hit hard enough that entering at 60% HP risks random draw-order wipes; bots treat Rest as an investment into extra relics.",
+        waLabel: "Bot Free (Rest to Farm)", wbLabel: "Force Smith (>45% HP)",
+        bars, viper: vp.campfire_solo, statsObj: st,
+        extraReceipts: m2.by_class ? [
+          `Regent: ${(m2.by_class.REGENT.world_a_wr*100).toFixed(1)}% → ${(m2.by_class.REGENT.world_b_wr*100).toFixed(1)}% (${m2.by_class.REGENT.wr_delta_pp}pp, p=${fmtP(m2.by_class.REGENT.mcnemar_p)}).`,
+          `Defect: ${(m2.by_class.DEFECT.world_a_wr*100).toFixed(1)}% → ${(m2.by_class.DEFECT.world_b_wr*100).toFixed(1)}% (${m2.by_class.DEFECT.wr_delta_pp}pp, p=${fmtP(m2.by_class.DEFECT.mcnemar_p)}).`,
+        ] : [],
+        inspect: { type: "slice", slice: "REGENT", subTab: "campfire" },
+        gContext: ["Regent · A10", "Act 1 Campfire · Floor 11", "HP 47/75 (63% HP)", "2 Elites + Boss Ahead"],
+        gPrompt: "You reach an Act 1 Rest Site at 63% HP with two Elites ahead. What’s the optimal play?",
+        gSub: "You have a strong unupgraded Attack/Skill ready to Smith, and you’re well above the classic 35% panic line.",
+        gBotAnswer: "REST",
+        gBotHeadline: "The 86% Regent bot clicks REST — even at 63% HP.",
+        gOptions: [
+          { id: "SMITH", cost: "🔨", isIcon: true, wide: true, type: "Campfire", icon: "⚒️", name: "Smith (Upgrade)", desc: "Upgrade a key card in your deck. Classic STS1 rule above 45% HP.", color: "#f59e0b" },
+          { id: "REST", cost: "🔥", isIcon: true, wide: true, type: "Campfire", icon: "❤️‍🔥", name: "Rest (Heal +30%)", desc: "Recover 22 HP to 69/75 and slam both Act 1 Elites safely.", color: "#34d399" },
+        ],
+      });
+    }
+
+    // 3. 20-Card Thin Deck
+    {
+      const m3 = tw.myth_3 || {};
+      const st = m3.all_seeds || null;
+      const deMed = ov.slices.DEFECT ? ov.slices.DEFECT.deck.win_final.median : 36;
+      const icMed = ov.slices.IRONCLAD ? ov.slices.IRONCLAD.deck.win_final.median : 31;
+      const bars = st ? [
+        barMetric("Full Run A10 Win Rate (Defect + Ironclad)", st.world_a_wr * 100, st.world_b_wr * 100, "%", 100, false, 1),
+        barMetric("Act 2–3 Hands With ≥2 Starters/Curses/Statuses", st.world_a.act23_hands_ge2_junk_rate * 100, st.world_b.act23_hands_ge2_junk_rate * 100, "%", 85, true, 1),
+        barMetric("Act 2–3 Elite Block per Turn", st.world_a.act23_elite_block_per_turn, st.world_b.act23_elite_block_per_turn, " Blk", 28, false, 1),
+      ] : [];
+      specs.push({
+        rank: 3, key: "myth_3", group: "MACRO", scope: "MACRO", scopeLabel: "Macro · Deck Size",
+        verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#3 Thin Decks",
+        title: "“Keep Your Deck Thin (~20 Cards) & Buy Removals Over Relics”",
+        subtitle: `Winning solo decks finish at 30–36 cards (Defect median ${deMed}, Ironclad ${icMed}). Capping your deck at 22 cards floods Act 2–3 hands with Starters & Statuses and craters your win rate.`,
+        belief: "Deckbuilder dogma insists thin 18–22 card decks are strictly cleaner, so players skip good cards early and spend shop gold on removals.",
+        takeaway: "Draft heavily through Act 1–2 (30–36 cards solo!) to dilute Starters & enemy Statuses, spend shop gold on Relics first, and save heavy Skipping for Act 3.",
+        waLabel: "Bot Free (30–36 Cards)", wbLabel: "Hard 22-Card Deck Cap",
+        bars, viper: vp.card_skip, statsObj: st,
+        extraReceipts: m3.by_class ? [
+          `Defect: ${(m3.by_class.DEFECT.world_a_wr*100).toFixed(1)}% → ${(m3.by_class.DEFECT.world_b_wr*100).toFixed(1)}% (${m3.by_class.DEFECT.wr_delta_pp}pp, p=${fmtP(m3.by_class.DEFECT.mcnemar_p)}).`,
+          `Ironclad: ${(m3.by_class.IRONCLAD.world_a_wr*100).toFixed(1)}% → ${(m3.by_class.IRONCLAD.world_b_wr*100).toFixed(1)}% (${m3.by_class.IRONCLAD.wr_delta_pp}pp, p=${fmtP(m3.by_class.IRONCLAD.mcnemar_p)}).`,
+        ] : [],
+        inspect: { type: "section", target: "deck-histogram-section" },
+        gContext: ["Defect / Ironclad · A10", "Early Act 2 · Floor 20", "Master Deck: 22 Cards", "3 Strikes + 4 Defends Still In Deck"],
+        gPrompt: "Your deck just hit 22 cards entering Act 2. A solid Block/Draw card is offered. Do you stay thin or keep growing?",
+        gSub: "Classic deckbuilder advice says to protect your 20–22 card cycle from here on out.",
+        gBotAnswer: "GROW",
+        gBotHeadline: "Winning A10 bots keep drafting to 30–36 cards — a 22-card cap craters WR.",
+        gOptions: [
+          { id: "THIN", cost: "22", isIcon: true, wide: true, type: "Strategy", icon: "✂️", name: "Stay Thin (Cap ~22)", desc: "Skip good utility cards to cycle your best cards faster, and buy Shop removals.", color: "#e5484d" },
+          { id: "GROW", cost: "34", isIcon: true, wide: true, type: "Strategy", icon: "📚", name: "Draft to 30–36 Cards", desc: "Keep drafting strong Block, Draw & Powers to dilute Starters and enemy Statuses.", color: "#5cc8ff" },
+        ],
+      });
+    }
+
+    // 4. Silent Shivs
+    {
+      const m4 = tw.myth_4 || {};
+      const st = m4.all_seeds || null;
+      const bars = st ? [
+        barMetric("Silent A10 Win Rate", st.world_a_wr * 100, st.world_b_wr * 100, "%", 100, false, 1),
+        barMetric("Act 2 HP Lost per Fight", st.world_a.hp_lost_act2_per_fight, st.world_b.hp_lost_act2_per_fight, " HP", 25, true, 1),
+        barMetric("Avg Turns to Win a Fight", st.world_a.turns_per_fight, st.world_b.turns_per_fight, " turns", 8, true, 2),
+      ] : [];
+      specs.push({
+        rank: 4, key: "myth_4", group: "CLASS", scope: "SILENT", scopeLabel: "Silent",
+        verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#4 Silent Shivs",
+        title: "“Silent Shivs (Blade Dance + Accuracy) Dominate A10”",
+        subtitle: "With Blade Dance exhausting in STS2, Silent bots pass Blade Dance ~99% of the time and Accuracy 99.8% — hitting ~90% WR instead with Poison, Block, Discard, and Well-Laid Plans.",
+        belief: "Reddit threads still rate Blade Dance + Accuracy as Silent’s go-to A10 damage engine.",
+        takeaway: "Stop forcing solo Shivs: draft Footwork, Afterimage, Noxious Fumes, Calculated Gamble, and Well-Laid Plans (plot twist: in 4P Co-op, Infinite Blades jumps to ~94%!).",
+        waLabel: "Bot Free (Poison/Block)", wbLabel: "Force Blade Dance + Acc",
+        bars,
+        contextRules: [
+          "IF playing Solo A10 Silent → Skip Blade Dance (~1% pick) & Accuracy (~0.2% pick)",
+          "IF offered Footwork / Afterimage / Noxious Fumes / Well-Laid Plans → Snap-pick (>80%)",
+          "4P CO-OP TWIST: Infinite Blades jumps from 9% solo → ~94% in 4-player squads!",
+        ],
+        statsObj: st,
+        inspect: { type: "card", slice: "SILENT", card: "ACCURACY", focus: "reward" },
+        gContext: ["Silent · A10", "Late Act 1 · Floor 14", "HP 56/70", "Neutralize + Backflip + Noxious Fumes"],
+        gPrompt: "Act 1 Card Reward on Silent. Pick ONE card to build your A10 run around.",
+        gSub: "Remember: Blade Dance Exhausts in STS2!",
+        gBotAnswer: "WLP",
+        gBotHeadline: "The 90% Silent bot snaps WELL-LAID PLANS (81%) — and rejects Blade Dance (1%) & Accuracy (0.2%).",
+        gOptions: [
+          { id: "BLADE_DANCE", cost: "1", type: "Skill", icon: "🗡️", name: "Blade Dance", desc: "Add 3 Shivs into your hand. Exhaust.", color: "#4caf50" },
+          { id: "ACCURACY", cost: "1", type: "Power", icon: "🎯", name: "Accuracy", desc: "Shivs deal +4 additional damage.", color: "#4caf50" },
+          { id: "WLP", cost: "1", type: "Power", icon: "📜", name: "Well-Laid Plans", desc: "At the end of your turn, Retain up to 1 card.", color: "#4caf50" },
+          { id: "SKIP", cost: "—", isIcon: true, type: "Alt", icon: "⏭️", name: "Skip Reward", desc: "Take nothing and keep your deck lean.", color: "#64748b" },
+        ],
+      });
+    }
+
+    // 5. Regent Sovereign Blade
+    {
+      const m5 = tw.myth_5 || {};
+      const st = m5.all_seeds || null;
+      const bars = st ? [
+        barMetric("Regent A10 Win Rate", st.world_a_wr * 100, st.world_b_wr * 100, "%", 100, false, 1),
+        barMetric("Avg HP Lost per Fight", st.world_a.hp_lost_per_fight, st.world_b.hp_lost_per_fight, " HP", 22, true, 1),
+        barMetric("Reached Act 3 Survival Rate", st.world_a.act2_survival * 100, st.world_b.act2_survival * 100, "%", 100, false, 1),
+      ] : [];
+      specs.push({
+        rank: 5, key: "myth_5", group: "CLASS", scope: "REGENT", scopeLabel: "Regent",
+        verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#5 Regent Blade",
+        title: "“Mastered Regent Loops Sovereign Blade (Conqueror / Heirloom Hammer / Summon Forth)”",
+        subtitle: "Dedicated Sovereign Blade payoffs sit near 0.0% pick rate across thousands of A10 Regent runs. Forcing the package taxes your HP every fight and drags down win rate.",
+        belief: "High-ascension Regent guides argue Forge becomes elite when you loop Sovereign Blade with Conqueror, Heirloom Hammer, and Summon Forth.",
+        takeaway: "Play Regent as a Star & Power tempo engine (Manifest Authority, Make It So, Big Bang, Arsenal) — only take Forge when stapled to draw or block.",
+        waLabel: "Bot Free (Star/Power)", wbLabel: "Force Sovereign Blade",
+        bars,
+        contextRules: [
+          "IF offered Conqueror / Heirloom Hammer / The Smith / Summon Forth → Skip (<1% pick)",
+          "IF offered Forge stapled to draw/block (Big Bang, Bulwark) → Draft freely",
+          "CORE ENGINE: Star & Power tempo + aggressive Rest-to-farm-Elites",
+        ],
+        statsObj: st,
+        inspect: { type: "card", slice: "REGENT", card: "CONQUEROR", focus: "reward" },
+        gContext: ["Regent · A10", "Early Act 2 · Floor 19", "HP 64/75", "18-Card Deck · Some Forge Cards"],
+        gPrompt: "Act 2 Regent Card Reward. Which engine card does the 86% A10 bot draft?",
+        gSub: "Three iconic Sovereign Blade loop pieces sit right next to a Star/Block tempo card.",
+        gBotAnswer: "MANIFEST",
+        gBotHeadline: "The 86% Regent bot snaps MANIFEST AUTHORITY (90%) — and zeroes out Conqueror & Heirloom Hammer (0.0%).",
+        gOptions: [
+          { id: "CONQUEROR", cost: "1", type: "Skill", icon: "👑", name: "Conqueror", desc: "Forge Sovereign Blade and amplify its hits.", color: "#f59e0b" },
+          { id: "SUMMON", cost: "1", type: "Skill", icon: "⚔️", name: "Summon Forth", desc: "Forge and pull Sovereign Blade to your hand.", color: "#f59e0b" },
+          { id: "HAMMER", cost: "2", type: "Attack", icon: "🔨", name: "Heirloom Hammer", desc: "Heavy Forge payoff that copies/scales Blade.", color: "#f59e0b" },
+          { id: "MANIFEST", cost: "1", type: "Skill", icon: "✨", name: "Manifest Authority", desc: "High-tempo Block + Star/Colorless utility engine.", color: "#f59e0b" },
+        ],
+      });
+    }
+
+    // 6. Necrobinder Pure Doom
+    {
+      const m6 = tw.myth_6 || {};
+      const st = m6.all_seeds || null;
+      const bars = st ? [
+        barMetric("Necrobinder A10 Win Rate", st.world_a_wr * 100, st.world_b_wr * 100, "%", 100, false, 1),
+        barMetric("Avg HP Lost per Fight", st.world_a.hp_lost_per_fight, st.world_b.hp_lost_per_fight, " HP", 24, true, 1),
+        barMetric("Avg Combat Length", st.world_a.turns_per_fight, st.world_b.turns_per_fight, " turns", 8, true, 2),
+      ] : [];
+      specs.push({
+        rank: 6, key: "myth_6", group: "CLASS", scope: "NECROBINDER", scopeLabel: "Necrobinder",
+        verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#6 Necro Doom",
+        title: "“Necrobinder Doom Shines Once You Hit End of Days, No Escape & Shroud”",
+        subtitle: "Because Doom triggers at the end of the enemy’s turn, you eat an extra wave of hits every fight. Forcing Doom collapses Necrobinder’s win rate by over 20 percentage points!",
+        belief: "Players think Doom is only weak without enablers — and shines once you draft End of Days, No Escape, Blight Strike, and Shroud.",
+        takeaway: "Skip pure Doom packages completely: draft Lethality, Defy, Neurosurge (+3E/Draw 2!), and Osty tempo so monsters die BEFORE they attack.",
+        waLabel: "Bot Free (Lethality/Defy)", wbLabel: "Force Pure Doom",
+        bars,
+        contextRules: [
+          "IF offered End of Days / No Escape / Blight Strike / Shroud → Skip (~0.0% pick)",
+          "EXCEPTION: Neurosurge (~71%) is drafted for +3 Energy / Draw 2, NOT for Doom",
+          "CORE ENGINE: Lethality (~89%) + Defy (~87%) + Osty frontload ends fights cleanly",
+        ],
+        statsObj: st,
+        inspect: { type: "card", slice: "NECROBINDER", card: "DEFY", focus: "reward" },
+        gContext: ["Necrobinder · A10", "Act 2 Hallway · Floor 22", "HP 54/66", "Osty Active · Mid-Run Build"],
+        gPrompt: "Pick ONE card for your Act 2 Necrobinder deck.",
+        gSub: "Three marquee Doom enablers are staring at you alongside Lethality.",
+        gBotAnswer: "LETHALITY",
+        gBotHeadline: "The 81% Necrobinder bot picks LETHALITY (89%) — forcing Doom crashes WR by >20pp!",
+        gOptions: [
+          { id: "END_OF_DAYS", cost: "3", type: "Skill", icon: "⏳", name: "End of Days", desc: "Apply massive Doom to all enemies.", color: "#c084fc" },
+          { id: "NO_ESCAPE", cost: "1", type: "Skill", icon: "💀", name: "No Escape", desc: "Scale Doom dramatically on a doomed target.", color: "#c084fc" },
+          { id: "SHROUD", cost: "1", type: "Power", icon: "🌫️", name: "Shroud", desc: "Whenever you apply Doom, gain Block.", color: "#c084fc" },
+          { id: "LETHALITY", cost: "1", type: "Power", icon: "🩸", name: "Lethality", desc: "Your first Attack each turn deals +50% damage.", color: "#c084fc" },
+        ],
+      });
+    }
+
+    // 7. Ironclad 4-Way Upset
+    {
+      const m7 = tw.myth_7 || {};
+      const st = m7.all_seeds || null;
+      const bars = st ? [
+        barMetric("Ironclad A10 Win Rate", st.world_a_wr * 100, st.world_b_wr * 100, "%", 100, false, 1),
+        barMetric("Act 1 Total HP Lost", st.world_a.hp_lost_act1_mean, st.world_b.hp_lost_act1_mean, " HP", 110, true, 1),
+        barMetric("Act 2 HP Lost per Fight", st.world_a.hp_lost_act2_per_fight, st.world_b.hp_lost_act2_per_fight, " HP", 25, true, 1),
+      ] : [];
+      const wwNote = st && st.world_b.whirlwind_turns > 0
+        ? `When forced into Whirlwind, ${(st.world_b.whirlwind_zero_block_rate*100).toFixed(1)}% of Whirlwind turns ended with 0 Block (${st.world_b.whirlwind_turns} turns)!` : "";
+      specs.push({
+        rank: 7, key: "myth_7", group: "CLASS", scope: "IRONCLAD", scopeLabel: "Ironclad",
+        verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#7 Ironclad",
+        title: "“Upgrade Bash First, Auto-Pick Whirlwind & Fiend Fire, Skip Demon Form”",
+        subtitle: "Four-way STS1 muscle-memory upset: Ironclad bots upgrade Bash only ~2% of the time, reject Whirlwind (~0%) & Fiend Fire (~1%), and snap-pick Demon Form (~66% solo, ~88% 4P!).",
+        belief: "STS1 instincts scream: Bash+ is Campfire #1, Whirlwind solves AoE, Fiend Fire carries Exhaust, and 3-cost Demon Form is too slow.",
+        takeaway: "Play STS2 Ironclad as a Plating & Block Bruiser (Crimson Mantle, Stone Armor, Demon Form) — save Campfire 1 for scaling cards, not Bash+.",
+        waLabel: "Bot Free (Block/Demon)", wbLabel: "Force Bash+ & Whirlwind",
+        bars,
+        contextRules: [
+          "IF at Act 1 Campfire 1 → Upgrade Crimson Mantle / Stone Armor / Uppercut over Bash (Bash+ only ~2%)",
+          "IF offered Whirlwind or Fiend Fire → Skip (Whirlwind drains all Energy & leaves 0 Block)",
+          "IF offered Demon Form → Draft freely (~66% solo pick, ~88% in 4P Co-op!)",
+        ],
+        statsObj: st, extraReceipts: [wwNote].filter(Boolean),
+        inspect: { type: "card", slice: "IRONCLAD", card: "WHIRLWIND", focus: "reward" },
+        gContext: ["Ironclad · A10", "Act 1 Campfire + Boss Reward", "HP 68/80", "Burning Blood"],
+        gPrompt: "Pick the winning Ironclad A10 gameplan in Slay the Spire 2.",
+        gSub: "Classic STS1 muscle memory vs. what actually wins ~89% of blind A10 runs.",
+        gBotAnswer: "BRUISER",
+        gBotHeadline: "The 88% Ironclad bot skips Bash+ & Whirlwind — and wins with Plating + Demon Form!",
+        gOptions: [
+          { id: "CLASSIC", cost: "X", isIcon: true, wide: true, type: "STS1 Plan", icon: "🌪️", name: "Bash+ & Whirlwind / Fiend Fire", desc: "Smith Bash+ at Campfire 1, grab Whirlwind for AoE & Fiend Fire for burst; skip slow 3E Demon Form.", color: "#e5484d" },
+          { id: "BRUISER", cost: "3", isIcon: true, wide: true, type: "STS2 Plan", icon: "😈", name: "Crimson Mantle+ & Demon Form", desc: "Skip Bash+ (2% upg) and Whirlwind (0%); build Plating/Block sustain + 3E Demon Form scaling.", color: "#f59e0b" },
+        ],
+      });
+    }
+
+    // 8. Defect Claw Is Law
+    {
+      const m8 = tw.myth_8 || {};
+      const st = m8.all_seeds || null;
+      const defOv = ov.slices.DEFECT || {};
+      const bars = st ? [
+        barMetric("Defect A10 Win Rate", st.world_a_wr * 100, st.world_b_wr * 100, "%", 100, false, 1),
+        barMetric("Act 2 HP Lost per Fight", st.world_a.hp_lost_act2_per_fight, st.world_b.hp_lost_act2_per_fight, " HP", 25, true, 1),
+        barMetric("Block per Energy Spent", st.world_a.block_per_energy, st.world_b.block_per_energy, " Blk/E", 10, false, 2),
+      ] : [];
+      specs.push({
+        rank: 8, key: "myth_8", group: "CLASS", scope: "DEFECT", scopeLabel: "Defect",
+        verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#8 Claw Is Law",
+        title: "“Defect Struggles in STS2 & Claw Is Law (Especially With All for One)”",
+        subtitle: `Defect is actually the #1 strongest class at ${(defOv.win_rate*100).toFixed(1)}% WR (75-win streak!) — and it LOVES All for One (~72%), FTL (~75%), and Go for the Eyes (~72%) while rejecting Claw at <1%!`,
+        belief: "Players assume All for One makes Claw real — and auto-pick Ball Lightning Act 1 out of STS1 habit.",
+        takeaway: "All for One is an S-tier utility engine for FTL, Go for the Eyes, and Zap+ — NOT Claw. Drafting Claw clogs draw slots and lowers Block per Energy.",
+        waLabel: "Bot Free (Frost + Utility)", wbLabel: "Force-Draft Claw (up to 3×)",
+        bars,
+        contextRules: [
+          "IF offered All for One / FTL / Go for the Eyes → Snap-pick (~72%–75%)",
+          "IF offered Claw (even WITH All for One!) → Skip (<1% pick)",
+          "WIN ENGINE: Frost + Focus (Echo Form, Defragment, Glacier, Chill) makes Defect #1 overall!",
+        ],
+        statsObj: st,
+        inspect: { type: "card", slice: "DEFECT", card: "CLAW", focus: "reward" },
+        gContext: ["Defect · A10", "Act 2 Hallway · Floor 21", "Deck ALREADY Has All for One!", "Frost Orbs Online"],
+        gPrompt: "You already own All for One! Which card does the #1-ranked Defect bot draft here?",
+        gSub: "Claw is staring right at you. Does the 92% bot obey the Law?",
+        gBotAnswer: "GFTE",
+        gBotHeadline: "Claw is NOT Law (<1% pick) — All for One is a 0-cost utility engine for Go for the Eyes & FTL!",
+        gOptions: [
+          { id: "CLAW", cost: "0", type: "Attack", icon: "🐾", name: "Claw", desc: "Deal 3 damage. Increase all Claw damage by 2 this combat.", color: "#5cc8ff" },
+          { id: "BALL", cost: "1", type: "Attack", icon: "⚡", name: "Ball Lightning", desc: "Deal 7 damage. Channel 1 Lightning Orb.", color: "#5cc8ff" },
+          { id: "GFTE", cost: "0", type: "Attack", icon: "👁️", name: "Go for the Eyes", desc: "Deal 3 damage. If enemy intends to attack, apply 1 Weak.", color: "#5cc8ff" },
+          { id: "SKIP", cost: "—", isIcon: true, type: "Alt", icon: "⏭️", name: "Skip Reward", desc: "Pass all three cards.", color: "#64748b" },
+        ],
+      });
+    }
+
+    // 9. Fool Nock + Heavy Shot + Punch of Joy
+    {
+      const m9 = tw.myth_9 || {};
+      const st = m9.all_seeds || null;
+      const foOv = ov.slices.FOOL || {};
+      const bars = st ? [
+        barMetric("Fool A10 Win Rate", st.world_a_wr * 100, st.world_b_wr * 100, "%", 100, false, 1),
+        barMetric("Avg HP Lost per Fight", st.world_a.hp_lost_per_fight, st.world_b.hp_lost_per_fight, " HP", 25, true, 1),
+        barMetric("Reached Act 3 Survival Rate", st.world_a.act2_survival * 100, st.world_b.act2_survival * 100, "%", 100, false, 1),
+      ] : [];
+      specs.push({
+        rank: 9, key: "myth_9", group: "CLASS", scope: "FOOL", scopeLabel: "Fool",
+        verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#9 Fool Loop",
+        title: "“Fool’s Core Loop Is Nock → Heavy Shot & Sadness → Punch of Joy”",
+        subtitle: `Fool IS the hardest class (${(foOv.win_rate*100).toFixed(1)}% WR), yet bots pick Nock, Heavy Shot, and Punch of Joy 0.0% of the time — winning instead with Cho, Ki, and Serrated Arrows.`,
+        belief: "Early Fool guides teach Nock → Heavy Shot as the signature arrow loop and recommend Punch of Joy to flip Sadness.",
+        takeaway: "Drop slow Nock / Heavy Shot / Sadness setup traps: build around Cho Limbs, Mythic Form, Hobbling Shot, Serrated Arrows, and Motif.",
+        waLabel: "Bot Free (Cho/Ki/Arrows)", wbLabel: "Force Nock/Heavy/Joy",
+        bars,
+        contextRules: [
+          "IF offered Nock / Heavy Shot / Punch of Joy → Skip (0.0% pick across thousands of offers)",
+          "IF offered Cho Limbs / Mythic Form / Hobbling Shot / Serrated Arrows → Snap-pick (~78%–88%)",
+          "ACT 3 WALL: Over half of Fool losses happen in Act 3 — prioritize clean scaling early!",
+        ],
+        statsObj: st,
+        inspect: { type: "card", slice: "FOOL", card: "NOCK", focus: "reward" },
+        gContext: ["Fool · A10", "Act 1 Hallway · Floor 9", "HP 52/66", "Early Build Direction"],
+        gPrompt: "Choose your Act 1 Fool build-around card.",
+        gSub: "Three cards praised by early Fool guides vs. the bot’s #1 most-drafted Fool staple.",
+        gBotAnswer: "CHO",
+        gBotHeadline: "Winning Fool bots snap CHO LIMBS (88%) — and pick Nock, Heavy Shot & Punch of Joy 0.0%!",
+        gOptions: [
+          { id: "NOCK", cost: "1", type: "Skill", icon: "🏹", name: "Nock", desc: "Prepare arrows / stack Aim for Heavy Shot.", color: "#f472b6" },
+          { id: "HEAVY", cost: "2", type: "Attack", icon: "🎯", name: "Heavy Shot", desc: "Big arrow payoff card consuming Aim setup.", color: "#f472b6" },
+          { id: "JOY", cost: "1", type: "Attack", icon: "🎭", name: "Punch of Joy", desc: "Convert Sadness stacks into damage upside.", color: "#f472b6" },
+          { id: "CHO", cost: "1", type: "Skill", icon: "🌀", name: "Cho Limbs", desc: "Fast Cho / Ki tempo engine — #1 Fool pick!", color: "#f472b6" },
+        ],
+      });
+    }
+
+    // 10. 4P Co-op Mend & Meta Inversion
+    {
+      const m10 = tw.myth_10 || {};
+      const st = m10.all_seeds || null;
+      const c4 = ov.slices.COOP_4P || {};
+      const cf4 = (c4.campfire && c4.campfire.pcts) || {};
+      const bars = st ? [
+        barMetric("4P Co-op A10 Win Rate", st.world_a_wr * 100, st.world_b_wr * 100, "%", 100, false, 1),
+        barMetric("Lowest Teammate HP% Entering Bosses", st.world_a.boss_entry_min_hp_pct * 100, st.world_b.boss_entry_min_hp_pct * 100, "%", 100, false, 1),
+        barMetric("Teammate Deaths per Boss Fight", st.world_a.boss_seat_deaths_per_boss, st.world_b.boss_seat_deaths_per_boss, " deaths", 1.0, true, 2),
+      ] : [];
+      specs.push({
+        rank: 10, key: "myth_10", group: "COOP", scope: "COOP_4P", scopeLabel: "4P Co-op",
+        verdict: "⚡ META INVERSION", verdictCls: "v-shock", shortNav: "#10 4P Mend",
+        title: "“4P Co-op Is Just Solo With Bigger HP Bars — Rest Yourself & Draft Solo S-Tiers”",
+        subtitle: `In 4P Co-op (${(c4.win_rate*100).toFixed(1)}% WR), Self-Rest drops to ${cf4.HEAL || 5}% while Mend takes over (${cf4.MEND || 24}%) — banning Mend crashes Boss entry HP floors and spikes squad deaths!`,
+        belief: "Co-op players routinely Self-Rest or greedily Smith while a teammate sits at half HP, and import solo tier lists without realizing how 4P flips card value.",
+        takeaway: "Mend your lowest-HP teammate so they stay alive and Smith, run leaner ~27-card decks, and snap-pick squad debuffs (Debilitate 100%, Piercing Wail 94%, Infinite Blades 94%).",
+        waLabel: "Bot Free 4P (Mend + Smith)", wbLabel: "Ban Mend (Self-Rest/Smith)",
+        bars, viper: vp.coop_mend, statsObj: st,
+        extraReceipts: [
+          st ? `Squad upgrades per run: World A ${st.world_a.upgrades_mean} vs World B ${st.world_b.upgrades_mean}.` : "",
+          "Violent 4P card inversions: Debilitate ~100%, Infinite Blades 9% → 94%, Piercing Wail 23% → 94%, while solo god Defragment drops 79% → 0%!",
+        ].filter(Boolean),
+        inspect: { type: "slice", slice: "COOP_4P", subTab: "campfire" },
+        gContext: ["4P Co-op · A10", "Act 2 Campfire · Boss Ahead", "Your HP: 66/80 (82%)", "Ally Defect HP: 39/75 (52%)"],
+        gPrompt: "Final Boss Round! You’re at 82% HP at a 4P Campfire, but your Defect teammate is hurt at 52% HP. What do you do?",
+        gSub: "You have an unupgraded Power in your own deck ready to Smith.",
+        gBotAnswer: "MEND",
+        gBotHeadline: "The 90% 4P Co-op bot clicks MEND on the lowest-HP ally (86% targeting precision)!",
+        gOptions: [
+          { id: "SMITH", cost: "🔨", isIcon: true, wide: true, type: "4P Campfire", icon: "⚒️", name: "Smith Own Card", desc: "Upgrade your own Power and let Defect Self-Rest.", color: "#f59e0b" },
+          { id: "MEND", cost: "💚", isIcon: true, wide: true, type: "4P Campfire", icon: "🤝", name: "Mend Wounded Ally", desc: "Heal your lowest-HP teammate so the squad enters the Boss healthy.", color: "#2dd4bf" },
+        ],
+      });
+    }
+
+    return specs;
+  }
+
+  // =========================================================================
+  // RENDER MODE 1: THE 10-MOVE GAUNTLET
+  // =========================================================================
+  function renderGauntlet() {
+    const root = $("gauntlet-root");
+    const ov = STATE.overview;
+    const specs = STATE._mythSpecs || [];
+    const kTag = shortK(ov.total_games);
+    const defWr = ov.slices.DEFECT ? Math.round(ov.slices.DEFECT.win_rate * 100) : 92;
+
+    if (STATE.gauntletScreen === "entry") {
+      let totalPairs = 0;
+      if (STATE.twin && STATE.twin.myths) {
+        for (const m of Object.values(STATE.twin.myths)) {
+          const st = m.triggered_only || m.all_seeds;
+          if (st) totalPairs += st.n_paired || 0;
+        }
+      }
+      root.innerHTML = `
+        <div class="entry-shell">
+          <div class="entry-crest">⚔️</div>
+          <div class="entry-eyebrow">Ascension 10 · All 6 Classes + 4P Co-op · BotTheSpire</div>
+          <h1 class="entry-title">CAN YOU OUTPLAY A <span class="gold-accent">${defWr}% A10 BOT</span>?</h1>
+          <p class="entry-sub">
+            <strong>10 real Slay the Spire 2 decisions.</strong> Tested across <strong>${fmtNum(ov.total_games)} blind games</strong> and paired Parallel-Universe simulations. Most players score under <strong>4/10</strong>.
+          </p>
+          <div class="entry-cta-wrap">
+            <button class="btn-gauntlet" id="btn-enter-gauntlet" onclick="window._startGauntlet()">⚔️ ENTER THE GAUNTLET</button>
+            <div class="entry-secondary">
+              <button onclick="window._setMode('myths')">Skip to All 10 Myths &rarr;</button>
+              <button onclick="window._setMode('explorer')">Explore All ${fmtNum(ov.total_games)} Games &rarr;</button>
+            </div>
+          </div>
+          <div class="whisper-bar">
+            <div class="whisper-item"><strong>${fmtNum(ov.total_games)}</strong>Blind A10 Games</div>
+            <div class="whisper-item"><strong>75-Win Streak</strong>Defect #1 Solo (92% WR)</div>
+            <div class="whisper-item"><strong>${totalPairs > 0 ? fmtNum(totalPairs) : "2,500+"} Pairs</strong>Twin-World A/B Seeds</div>
+            <div class="whisper-item"><strong>0 Errors</strong>Exact Deck Verification</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (STATE.gauntletScreen === "final") {
+      const score = specs.reduce((acc, m) => acc + (STATE.answers[m.rank]?.correct ? 1 : 0), 0);
+      const rankTitle = score <= 2 ? "Neow’s Victim"
+        : score <= 4 ? "Ascension 4 Tourist"
+        : score <= 6 ? "Spire Regular"
+        : score <= 8 ? "A10 Veteran"
+        : "Certified Grandmaster";
+      const emojiRow = specs.map((m) => (STATE.answers[m.rank]?.correct ? "🟩" : "🟥")).join("");
+      const shareText = `BOT THE SPIRE · ${kTag} GAUNTLET\nScore: ${score} / 10 — "${rankTitle}"\n${emojiRow}\nCan you beat the ${defWr}% bot? https://botthespire.com`;
+      STATE._lastShareText = shareText;
+      STATE._lastFinalScore = { score, rankTitle, emojiRow, kTag, defWr };
+
+      const tilesHtml = specs.map((m, i) => {
+        const ok = STATE.answers[m.rank]?.correct;
+        return `<div class="wtile ${ok ? "g" : "r"}" title="Round ${m.rank}: ${esc(m.shortNav)} — click to review" onclick="window._jumpRound(${i})">${ok ? "🟩" : "🟥"}</div>`;
+      }).join("");
+
+      root.innerHTML = `
+        <div class="final-shell">
+          <div class="entry-eyebrow">Gauntlet Complete · ${fmtNum(ov.total_games)} Blind A10 Games</div>
+          <div class="final-score-big">${score} / 10</div>
+          <h2 class="final-rank">“${esc(rankTitle)}”</h2>
+          <p class="muted" style="margin:0 auto;max-width:540px">Click any square below to revisit that decision’s Parallel-Universe proof, or copy your score grid to challenge your friends.</p>
+          <div class="wordle-grid">${tilesHtml}</div>
+          <div class="share-box" id="final-share-text">${esc(shareText)}</div>
+          <div class="final-actions">
+            <button class="btn-cta gold" onclick="window._copyScoreGrid()">📋 Copy Score Grid</button>
+            <button class="btn-cta" onclick="window._saveScoreCardPng()">📸 Save Score Card PNG</button>
+            <button class="btn-cta" onclick="window._replayGauntlet()">↻ Replay Gauntlet</button>
+          </div>
+          <div class="conv-grid">
+            <a class="btn-cta gold" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864044787" target="_blank" rel="noopener">⬇ Install Free Steam Mod</a>
+            <a class="btn-cta" href="https://www.youtube.com/watch?v=yngqc9YJM1Q" target="_blank" rel="noopener">▶ Watch 5-Min Demo</a>
+            <a class="btn-cta" href="https://github.com/andrew-erlanger/BotTheSpire" target="_blank" rel="noopener">🔍 Audit Open-Source Repo</a>
+            <button class="btn-cta cyan" onclick="window._setMode('explorer')">🔬 Explore All ${fmtNum(ov.total_games)} Games</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    // Round 1..10 Interactive Stage
+    const m = specs[STATE.roundIdx] || specs[0];
+    const cc = CLASS_COLORS[m.scope] || CLASS_COLORS.MACRO;
+    const ans = STATE.answers[m.rank] || null;
+    const scoreSoFar = Object.values(STATE.answers).filter((a) => a.correct).length;
+    const answeredCount = Object.keys(STATE.answers).length;
+
+    const pipsHtml = specs.map((sp, i) => {
+      const a = STATE.answers[sp.rank];
+      const cls = i === STATE.roundIdx ? "current" : (a ? (a.correct ? "win" : "loss") : "");
+      return `<div class="pip ${cls}" title="Round ${sp.rank}: ${esc(sp.shortNav)}" onclick="window._jumpRound(${i})"></div>`;
+    }).join("");
+
+    const opts = m.gOptions || [];
+    const mid = (opts.length - 1) / 2;
+    const cardsHtml = opts.map((o, idx) => {
+      const rot = ((idx - mid) * 2.4).toFixed(1);
+      const isBot = o.id === m.gBotAnswer;
+      const isPicked = ans && ans.choiceId === o.id;
+      let cls = "sts-card" + (o.wide ? " wide" : "");
+      if (ans) {
+        cls += " locked";
+        if (isBot) cls += " bot-best";
+        else if (isPicked) cls += " picked-wrong";
+        else cls += " dimmed";
+      }
+      const badge = ans
+        ? (isBot ? `<div class="sts-tag-bot">★ BOT CHOICE</div>` : (isPicked ? `<div class="sts-tag-you">✗ YOUR PICK</div>` : ""))
+        : "";
+      return `
+        <button class="${cls}" style="--cc:${o.color || cc.color};--rot:${rot}deg" ${ans ? "disabled" : ""} onclick="window._pickGauntlet('${o.id}')">
+          <div class="sts-orb ${o.isIcon ? "icon-orb" : ""}">${esc(o.cost)}</div>
+          <div>
+            <div class="sts-type">${esc(o.type)}</div>
+            <div class="sts-art">${o.icon}</div>
+            <div class="sts-name">${esc(o.name)}</div>
+            <div class="sts-desc">${esc(o.desc)}</div>
+          </div>
+          ${badge}
+        </button>
+      `;
+    }).join("");
+
+    let revealHtml = "";
+    if (ans) {
+      const isLast = STATE.roundIdx >= specs.length - 1;
+      const nextBtn = isLast
+        ? `<button class="btn-cta gold" onclick="window._finishGauntlet()">🏆 Reveal Final Score Card &rarr;</button>`
+        : `<button class="btn-cta gold" onclick="window._nextRound()">Next Decision (${STATE.roundIdx + 2}/10) &rarr;</button>`;
+      revealHtml = `
+        <div class="reveal-wrap">
+          <div class="verdict-banner ${ans.correct ? "win" : "loss"}">
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <span class="stamp ${ans.correct ? "gm" : "mistake"}">${ans.correct ? "★ GRANDMASTER" : "?? MISTAKE"}</span>
+              <div>
+                <h3 class="verdict-headline">${ans.correct ? "NAILED IT. " : "WRONG. "}${esc(m.gBotHeadline)}</h3>
+                <div style="font-size:13.5px;color:#d6dce8;margin-top:2px">${esc(m.subtitle)}</div>
+              </div>
+            </div>
+          </div>
+          ${renderProofBody(m)}
+          <div class="next-bar">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="act-btn png-btn" onclick="window._saveMythPng(${m.rank})">📸 Save Proof PNG</button>
+              <button class="act-btn" onclick="window._inspectMyth(${m.rank})">🔬 Inspect Raw Data</button>
+            </div>
+            ${nextBtn}
+          </div>
+        </div>
+      `;
+    }
+
+    root.innerHTML = `
+      <div class="round-shell">
+        <div class="pips-bar">
+          <div class="pips-row">
+            <span class="mono muted" style="font-size:12px;margin-right:4px">ROUND ${m.rank}/10</span>
+            ${pipsHtml}
+          </div>
+          <div class="round-score">Score: ${scoreSoFar} / ${answeredCount || 10}</div>
+        </div>
+
+        <div class="arena-card ${STATE.justShook ? "shake" : ""}">
+          <div class="ctx-strip">
+            <span class="ctx-chip cls" style="background:${cc.bg};color:${cc.color};border-color:${cc.color}55">${esc(m.scopeLabel)}</span>
+            ${(m.gContext || []).slice(1).map((c) => `<span class="ctx-chip">${esc(c)}</span>`).join("")}
+          </div>
+          <h2 class="round-prompt">${esc(m.gPrompt)}</h2>
+          <p class="round-subprompt">${esc(m.gSub)}</p>
+          <div class="cards-fan">${cardsHtml}</div>
+          ${revealHtml}
+        </div>
+      </div>
+    `;
+    STATE.justShook = false;
+  }
+
+  window._startGauntlet = () => {
+    STATE.gauntletScreen = "round"; STATE.roundIdx = 0;
+    setHash("gauntlet/1");
+    renderGauntlet();
+  };
+  window._jumpRound = (idx) => {
+    STATE.mode = "gauntlet"; STATE.gauntletScreen = "round"; STATE.roundIdx = Math.max(0, Math.min(9, idx));
+    ["gauntlet", "myths", "explorer"].forEach((m) => { $(`tab-${m}`).classList.toggle("active", m === "gauntlet"); $(`panel-${m}`).classList.toggle("active", m === "gauntlet"); });
+    setHash(`gauntlet/${STATE.roundIdx + 1}`);
+    renderGauntlet();
+  };
+  window._pickGauntlet = (choiceId) => {
+    const m = STATE._mythSpecs[STATE.roundIdx];
+    if (!m || STATE.answers[m.rank]) return;
+    const correct = choiceId === m.gBotAnswer;
+    STATE.answers[m.rank] = { choiceId, correct };
+    STATE.justShook = !correct;
+    renderGauntlet();
+  };
+  window._nextRound = () => {
+    if (STATE.roundIdx < 9) { STATE.roundIdx++; setHash(`gauntlet/${STATE.roundIdx + 1}`); renderGauntlet(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else window._finishGauntlet();
+  };
+  window._finishGauntlet = () => {
+    STATE.gauntletScreen = "final"; setHash("gauntlet/final"); renderGauntlet(); window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  window._replayGauntlet = () => {
+    STATE.answers = {}; STATE.roundIdx = 0; STATE.gauntletScreen = "round"; setHash("gauntlet/1"); renderGauntlet();
+  };
+  window._copyScoreGrid = async () => {
+    const txt = STATE._lastShareText || "";
+    try { await navigator.clipboard.writeText(txt); showToast("Copied Wordle score grid!"); }
+    catch (_) { showToast("Copy ready in box above"); }
+  };
+
+  window._saveScoreCardPng = () => {
+    const info = STATE._lastFinalScore || { score: 0, rankTitle: "Spire Challenger", emojiRow: "🟥🟥🟥🟥🟥🟥🟥🟥🟥🟥", kTag: "100K", defWr: 92 };
+    const specs = STATE._mythSpecs || [];
+    const W = 1200, H = 630;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#121725"); g.addColorStop(1, "#07090e");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#e8a849"; ctx.lineWidth = 4;
+    ctx.strokeRect(20, 20, W - 40, H - 40);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#e8a849"; ctx.font = "800 20px ui-monospace, monospace";
+    ctx.fillText(`BOT THE SPIRE  ·  ${info.kTag} BLIND A10 GAUNTLET`, W / 2, 86);
+
+    ctx.fillStyle = "#f7c976"; ctx.font = "900 108px ui-monospace, monospace";
+    ctx.fillText(`${info.score} / 10`, W / 2, 212);
+
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 44px Georgia, serif";
+    ctx.fillText(`“${info.rankTitle}”`, W / 2, 278);
+
+    // Draw 10 crisp vector tiles
+    const tileW = 68, gap = 14, totalW = 10 * tileW + 9 * gap, startX = (W - totalW) / 2;
+    specs.forEach((m, i) => {
+      const ok = STATE.answers[m.rank]?.correct;
+      const tx = startX + i * (tileW + gap), ty = 324;
+      ctx.fillStyle = ok ? "rgba(52,211,153,0.28)" : "rgba(229,72,77,0.28)";
+      ctx.strokeStyle = ok ? "#34d399" : "#e5484d";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(tx, ty, tileW, tileW, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = ok ? "#6ee7b7" : "#fca5a5";
+      ctx.font = "900 30px sans-serif";
+      ctx.fillText(ok ? "✓" : "✗", tx + tileW / 2, ty + 45);
+    });
+
+    ctx.fillStyle = "#c4ccdc"; ctx.font = "600 24px -apple-system, sans-serif";
+    ctx.fillText(`Can you outplay a ${info.defWr}% Ascension 10 bot?`, W / 2, 466);
+
+    ctx.fillStyle = "#f7c976"; ctx.font = "800 26px ui-monospace, monospace";
+    ctx.fillText("botthespire.com", W / 2, 514);
+
+    ctx.fillStyle = "#697489"; ctx.font = "600 15px ui-monospace, monospace";
+    ctx.fillText(`Tested across ${fmtNum(STATE.overview.total_games)} blind A10 games · YuuLuo/spirenet v2.1 (MIT) + BotTheSpire 4P · Steam Workshop #3864044787`, W / 2, H - 44);
+
+    try {
+      const a = document.createElement("a");
+      a.download = `botthespire-gauntlet-${info.score}-of-10.png`;
+      a.href = cv.toDataURL("image/png");
+      a.click();
+      showToast("Saved high-res Score Card PNG!");
+    } catch (_) { showToast("Score Card rendered"); }
+  };
+
+  // =========================================================================
+  // SHARED PROOF BODY RENDERER (Used in both Gauntlet Reveal & All 10 Myths)
+  // =========================================================================
+  function renderProofBody(m) {
+    const st = m.statsObj;
+
+    let specialHtml = "";
+    if (m.rank === 1) {
+      const isCost1 = STATE.dualcastMode === "cost1";
+      const leftPct = isCost1 ? 92 : 1, rightPct = 100 - leftPct;
+      specialHtml = `
+        <div class="dc-toggle-bar">
+          <div>
+            <div style="font-size:12px;font-weight:850;color:#fff">⚡ Interactive Flip Test: What if Dualcast costs 0 Energy?</div>
+            <div style="font-size:12px;color:var(--text-dim)">${isCost1 ? "Unupgraded 1E Dualcast is deleted ahead of Strike — the 92% bot wants it out of your Act 1 hand." : "Pre-upgraded 0E Dualcast+ flips 99.2% (119/120) of decisions straight back to keeping Dualcast & cutting Strike!"}</div>
+          </div>
+          <div class="dc-seg">
+            <button class="${isCost1 ? "active cost1" : ""}" onclick="window._setDualcastMode('cost1')">1E Dualcast</button>
+            <button class="${!isCost1 ? "active cost0" : ""}" onclick="window._setDualcastMode('cost0')">0E Dualcast+</button>
+          </div>
+          <div class="tug-wrap">
+            <div class="tug-labels"><span style="color:#fca5a5">✂️ Remove Dualcast First</span><span style="color:#6ee7b7">✂️ Keep Dualcast · Remove Strike</span></div>
+            <div class="tug-track">
+              <div class="tug-left" style="width:${leftPct}%">${leftPct >= 15 ? `Remove Dualcast (${leftPct}%)` : ""}</div>
+              <div class="tug-right" style="width:${rightPct}%">${rightPct >= 15 ? `Keep Dualcast+ (${rightPct}%)` : ""}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    let abHtml = "";
+    if (m.bars && m.bars.length) {
+      const rows = m.bars.map((b) => {
+        const wA = Math.min(100, Math.max(4, (b.waVal / b.maxV) * 100));
+        const wB = Math.min(100, Math.max(4, (b.wbVal / b.maxV) * 100));
+        const lblA = b.waLbl || m.waLabel, lblB = b.wbLbl || m.wbLabel;
+        return `<div class="ab-metric"><div class="ab-m-head"><span>${esc(b.label)}</span><span class="ab-m-delta ${b.deltaCls}">${esc(b.deltaTxt)}</span></div>` +
+          `<div class="ab-bar-row"><div class="ab-bar-lbl" title="${esc(lblA)}">${esc(lblA)}</div><div class="ab-bar-track"><div class="ab-bar-fill wa" style="width:${wA.toFixed(1)}%"></div></div><div class="ab-bar-val">${esc(b.waTxt)}</div></div>` +
+          `<div class="ab-bar-row"><div class="ab-bar-lbl" title="${esc(lblB)}">${esc(lblB)}</div><div class="ab-bar-track"><div class="ab-bar-fill ${b.deltaCls === "bad" ? "wb" : "wb-warn"}" style="width:${wB.toFixed(1)}%"></div></div><div class="ab-bar-val">${esc(b.wbTxt)}</div></div></div>`;
+      }).join("");
+      abHtml = `<div class="ab-panel"><div class="ab-panel-head"><span class="abh-t">🧪 Parallel-Universe Twin-World Test</span><span class="abh-n">${st ? `${fmtNum(st.n_paired)} exact matched seeds` : "Matched seeds"}</span></div>${rows}</div>`;
+    }
+
+    let highlightsHtml = "";
+    if (m.rank === 1 && m.highlights && m.highlights.length) {
+      const idx = Math.min(m.highlights.length - 1, Math.max(0, STATE.dualcastHandIdx));
+      const h = m.highlights[idx];
+      const renderHand = (cards, playedList, isB) => {
+        const pset = new Set(playedList || []);
+        return (cards || []).map((c) => {
+          const isDc = c.startsWith("Dualcast"), wasPlayed = [...pset].some((p) => c.startsWith(p));
+          const cls = (isB && isDc && !wasPlayed) ? "brick" : (wasPlayed ? "played" : "");
+          const cleanC = c.replace(" (-1E)", " (Unplayable)");
+          return `<span class="hcard ${cls}">${esc(cleanC)}${(isB && isDc && !wasPlayed) ? " 💀 UNPLAYED" : ""}</span>`;
+        }).join("");
+      };
+      highlightsHtml = `
+        <div class="hand-tape">
+          <div class="hand-tape-head">
+            <div>
+              <strong style="color:#fff;font-size:13px">📼 Real Matched Turn ${h.turn} Hand on Tape (Same Seed, Same Floor!)</strong>
+              <div style="font-size:11.8px;color:var(--text-dim)">Seed <span class="mono" style="color:#fff">${esc(h.seed)}</span> · Fl ${h.floor} (${esc(h.room)}: ${esc((h.enemies || []).join(", "))}) · Incoming <strong style="color:var(--crimson-soft)">${h.incoming_dmg} dmg</strong></div>
+            </div>
+            ${m.highlights.length > 1 ? `<div style="display:flex;gap:4px">${m.highlights.map((_, hi) => `<button class="act-btn ${hi === idx ? "png-btn" : ""}" onclick="window._setDcHand(${hi})">Tape #${hi + 1}</button>`).join("")}</div>` : ""}
+          </div>
+          <div class="hand-worlds">
+            <div class="hw-box wa">
+              <div class="hw-title"><span style="color:var(--emerald)">✓ World A: Cut Dualcast</span><span class="mono">Fight HP Lost: ${h.world_a.fight_hp_lost}</span></div>
+              <div style="font-size:11.5px;color:var(--text-dim)">HP ${h.world_a.hp}/${h.world_a.max_hp} · Orbs: ${esc((h.world_a.orbs || []).join(", ") || "None")} · Block: <strong>${h.world_a.end_block}</strong></div>
+              <div class="hw-cards">${renderHand(h.world_a.hand, h.world_a.played, false)}</div>
+            </div>
+            <div class="hw-box wb">
+              <div class="hw-title"><span style="color:var(--crimson-soft)">✗ World B: Kept Dualcast</span><span class="mono">Fight HP Lost: ${h.world_b.fight_hp_lost}</span></div>
+              <div style="font-size:11.5px;color:var(--text-dim)">HP ${h.world_b.hp}/${h.world_b.max_hp} · Orbs: ${esc((h.world_b.orbs || []).join(", ") || "None")} · Block: <strong>${h.world_b.end_block}</strong></div>
+              <div class="hw-cards">${renderHand(h.world_b.hand, h.world_b.played, true)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const rules = (m.viper && m.viper.rules_human) || m.contextRules || [];
+    const fidBadge = m.viper ? `<span class="ctx-fid">${m.viper.fidelity_pct}% agreement (${fmtNum(m.viper.n_decisions)} decisions)</span>` : `<span class="ctx-fid">Deck-Context Rule</span>`;
+    let receiptsInner = "";
+    if (st) {
+      receiptsInner = `
+        <div class="receipts-grid">
+          <div class="rc-cell"><span class="rk">Paired Seeds</span>n = ${fmtNum(st.n_paired)} (triggered: ${fmtNum(st.world_b.triggered_runs)})</div>
+          <div class="rc-cell"><span class="rk">World A WR (95% Wilson CI)</span>${st.world_a_wins}/${st.n_paired} = ${(st.world_a_wr*100).toFixed(2)}% [${(st.world_a_ci95[0]*100).toFixed(1)}–${(st.world_a_ci95[1]*100).toFixed(1)}%]</div>
+          <div class="rc-cell"><span class="rk">World B WR (95% Wilson CI)</span>${st.world_b_wins}/${st.n_paired} = ${(st.world_b_wr*100).toFixed(2)}% [${(st.world_b_ci95[0]*100).toFixed(1)}–${(st.world_b_ci95[1]*100).toFixed(1)}%]</div>
+          <div class="rc-cell"><span class="rk">Delta &amp; Exact McNemar p</span>${st.wr_delta_pp >= 0 ? "+" : ""}${st.wr_delta_pp.toFixed(2)}pp [${st.wr_delta_ci95_pp[0]}, ${st.wr_delta_ci95_pp[1]}] · p = ${fmtP(st.mcnemar_p)}</div>
+          <div class="rc-cell"><span class="rk">Discordant Seed Pairs</span>A-only: ${st.discordant.a_only_win} · B-only: ${st.discordant.b_only_win} · Both: ${st.discordant.both_win}</div>
+          <div class="rc-cell"><span class="rk">Combat Output (A → B)</span>Dmg/E: ${st.world_a.dmg_per_energy}→${st.world_b.dmg_per_energy} · Blk/E: ${st.world_a.block_per_energy}→${st.world_b.block_per_energy}</div>
+        </div>
+      `;
+    }
+    const extraNotes = (m.extraReceipts || []).map((t) => `<p style="margin:7px 0 0;font-size:12px;color:var(--text-dim)">${esc(t)}</p>`).join("");
+
+    return `
+      ${specialHtml}
+      <div class="mc-body">
+        <div>${abHtml}${highlightsHtml}</div>
+        <div class="mc-right">
+          <div class="belief-box"><strong>🗣️ What Players Usually Believe</strong>${esc(m.belief)}</div>
+          <div class="ctx-box"><div class="ctx-head"><span>🌳 When This Holds</span>${fidBadge}</div><ul class="ctx-rules">${rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>
+          <div class="takeaway-box"><span class="tlbl">🎯 Player Takeaway</span>${esc(m.takeaway)}</div>
+          ${m.rlNote ? `<div class="rl-note">${esc(m.rlNote)}</div>` : ""}
+        </div>
+      </div>
+      <details class="receipts">
+        <summary>🔬 Show the Receipts (Exact Stats, McNemar p-Value &amp; Confidence Intervals)</summary>
+        ${receiptsInner}${extraNotes}
+      </details>
+    `;
+  }
+
+  window._setDualcastMode = (mode) => {
+    STATE.dualcastMode = mode;
+    if (STATE.mode === "gauntlet") renderGauntlet();
+    renderAllMythsPage();
+  };
+  window._setDcHand = (idx) => {
+    STATE.dualcastHandIdx = idx;
+    if (STATE.mode === "gauntlet") renderGauntlet();
+    renderAllMythsPage();
+  };
+
+  // =========================================================================
+  // RENDER MODE 2: ALL 10 MYTHS
+  // =========================================================================
+  function renderAllMythsPage() {
+    const specs = STATE._mythSpecs || [];
+    $("myth-jump-strip").innerHTML = specs.map((m) => `<button class="mj-pill" onclick="window._jumpMyth(${m.rank})">${esc(m.shortNav)}</button>`).join("");
+    $("myths-stack").innerHTML = specs.map((m) => {
+      const cc = CLASS_COLORS[m.scope] || CLASS_COLORS.MACRO;
+      return `
+        <article class="mcard" id="myth-${m.rank}" data-group="${m.group}" style="--mc:${cc.color}">
+          <div class="mc-top">
+            <div style="flex:1;min-width:260px">
+              <div class="mc-badges">
+                <span class="mc-rank">MYTH #${m.rank}</span>
+                <span class="mc-scope" style="background:${cc.bg};color:${cc.color};border:1px solid ${cc.color}55">${esc(m.scopeLabel)}</span>
+                <span class="mc-verdict ${m.verdictCls}">${esc(m.verdict)}</span>
+              </div>
+              <h3 class="mc-title">${esc(m.title)}</h3>
+              <p class="mc-subtitle">${esc(m.subtitle)}</p>
+            </div>
+            <div class="mc-actions">
+              <button class="act-btn png-btn" onclick="window._saveMythPng(${m.rank})">📸 Save Card PNG</button>
+              <button class="act-btn" onclick="window._copyMythLink(${m.rank})">🔗 Copy Link</button>
+              <button class="act-btn" onclick="window._inspectMyth(${m.rank})">🔬 Inspect Raw Data</button>
+            </div>
+          </div>
+          ${renderProofBody(m)}
+        </article>
+      `;
+    }).join("");
+    applyMythFilter();
+  }
+
+  window._filterMyths = (grp, btn) => {
+    STATE.mythFilter = grp;
+    document.querySelectorAll("#myth-filter-seg button").forEach((b) => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    applyMythFilter();
+  };
+  function applyMythFilter() {
+    document.querySelectorAll("#myths-stack .mcard").forEach((el) => {
+      el.classList.toggle("hidden", !(STATE.mythFilter === "ALL" || el.dataset.group === STATE.mythFilter));
+    });
+  }
+  window._jumpMyth = (rank) => {
+    if (STATE.mode !== "myths") window._setMode("myths");
+    STATE.mythFilter = "ALL"; applyMythFilter();
+    setHash(`myth/${rank}`);
+    setTimeout(() => {
+      const el = $(`myth-${rank}`);
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); }
+    }, 60);
+  };
+  window._copyMythLink = async (rank) => {
+    const url = `${location.origin}${location.pathname}#myth/${rank}`;
+    try { await navigator.clipboard.writeText(url); showToast(`Copied #myth/${rank} link!`); }
+    catch (_) { showToast(`Link: #myth/${rank}`); }
+  };
+  window._inspectMyth = (rank) => {
+    const m = (STATE._mythSpecs || []).find((x) => x.rank === rank);
+    if (!m || !m.inspect) return;
+    window._setMode("explorer");
+    const ins = m.inspect;
+    if (ins.type === "card") window._goCard(ins.slice, ins.card, ins.focus || "reward");
+    else if (ins.type === "slice") window._goSlice(ins.slice, ins.subTab || "cards");
+    else if (ins.type === "section") { window._goOverview(); setTimeout(() => $(ins.target)?.scrollIntoView({ behavior: "smooth" }), 120); }
+  };
+
+  window._saveMythPng = (rank) => {
+    const m = (STATE._mythSpecs || []).find((x) => x.rank === rank);
+    if (!m) return;
+    const cc = CLASS_COLORS[m.scope] || CLASS_COLORS.MACRO;
+    const W = 1200, H = 630;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#121726"); g.addColorStop(1, "#07090e");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = cc.color; ctx.fillRect(0, 0, 12, H);
+
+    ctx.font = "800 18px ui-monospace, monospace"; ctx.fillStyle = cc.color;
+    ctx.fillText(`MYTH #${m.rank}  ·  ${m.scopeLabel.toUpperCase()}  ·  ${m.verdict}`, 48, 54);
+
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 32px Georgia, serif";
+    const wrapText = (txt, x, y, maxW, lineH, maxLines = 3) => {
+      const words = txt.split(" "); let line = "", yy = y, lines = 0;
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, yy); line = w; yy += lineH; lines++; if (lines >= maxLines - 1) break; }
+        else line = test;
+      }
+      if (line) { ctx.fillText(line, x, yy); yy += lineH; }
+      return yy;
+    };
+    let y = wrapText(m.title, 48, 102, W - 96, 40, 2);
+    ctx.fillStyle = "#9ba6ba"; ctx.font = "500 19px sans-serif";
+    y = wrapText(m.subtitle, 48, y + 6, W - 96, 26, 2);
+
+    const boxY = y + 16, boxH = 220;
+    ctx.fillStyle = "#101624"; ctx.strokeStyle = "rgba(232,168,73,0.38)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(48, boxY, W - 96, boxH, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#5cc8ff"; ctx.font = "800 15px ui-monospace, monospace";
+    ctx.fillText(`PARALLEL-UNIVERSE A/B TEST (${m.statsObj ? m.statsObj.n_paired : "?"} MATCHED A10 SEEDS)`, 72, boxY + 30);
+
+    (m.bars || []).slice(0, 3).forEach((b, i) => {
+      const ry = boxY + 60 + i * 52;
+      ctx.fillStyle = "#ece9e1"; ctx.font = "700 16px sans-serif"; ctx.fillText(b.label, 72, ry);
+      ctx.fillStyle = b.deltaCls === "bad" ? "#fca5a5" : "#6ee7b7"; ctx.font = "800 16px ui-monospace, monospace";
+      ctx.fillText(b.deltaTxt, W - 180, ry);
+      const bx = 240, bw = 700;
+      ctx.fillStyle = "#9ba6ba"; ctx.font = "600 13px sans-serif";
+      ctx.fillText("Bot Free", 72, ry + 19); ctx.fillText("Myth Rule", 72, ry + 35);
+      ctx.fillStyle = "#1d2538"; ctx.fillRect(bx, ry + 8, bw, 11); ctx.fillRect(bx, ry + 24, bw, 11);
+      ctx.fillStyle = "#34d399"; ctx.fillRect(bx, ry + 8, Math.max(8, bw * Math.min(1, b.waVal / b.maxV)), 11);
+      ctx.fillStyle = "#e5484d"; ctx.fillRect(bx, ry + 24, Math.max(8, bw * Math.min(1, b.wbVal / b.maxV)), 11);
+      ctx.fillStyle = "#ffffff"; ctx.font = "800 13px ui-monospace, monospace";
+      ctx.fillText(b.waTxt, bx + bw + 14, ry + 19); ctx.fillText(b.wbTxt, bx + bw + 14, ry + 35);
+    });
+
+    const ty = boxY + boxH + 16;
+    ctx.fillStyle = "rgba(52,211,153,0.12)"; ctx.strokeStyle = "rgba(52,211,153,0.42)";
+    ctx.beginPath(); ctx.roundRect(48, ty, W - 96, 76, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#34d399"; ctx.font = "800 13px sans-serif"; ctx.fillText("PLAYER TAKEAWAY", 70, ty + 23);
+    ctx.fillStyle = "#ecfdf5"; ctx.font = "700 17px sans-serif"; wrapText(m.takeaway, 70, ty + 48, W - 140, 23, 2);
+
+    ctx.fillStyle = "#e8a849"; ctx.font = "800 15px ui-monospace, monospace";
+    ctx.fillText(`botthespire.com  ·  ${fmtNum(STATE.overview.total_games)} Blind A10 Games (YuuLuo/spirenet v2.1 MIT + BotTheSpire 4P)`, 48, H - 22);
+
+    try {
+      const a = document.createElement("a"); a.download = `botthespire-myth-${m.rank}-${m.key}.png`;
+      a.href = cv.toDataURL("image/png"); a.click();
+      showToast(`Saved PNG for Myth #${m.rank}!`);
+    } catch (_) { showToast("PNG rendered"); }
+  };
+
+  // =========================================================================
+  // RENDER MODE 3: 10K / 100K INTERACTIVE EXPLORER
+  // =========================================================================
+  function renderNavPills() {
+    const ov = STATE.overview;
+    const pills = [`<button class="cpill ${STATE.view === "OVERVIEW" ? "active" : ""}" style="--c:#e8a849" onclick="window._goOverview()"><span class="dot"></span>All Classes</button>`];
+    for (const sl of ov.slice_order) {
+      const s = ov.slices[sl];
+      pills.push(`<button class="cpill ${STATE.view === sl ? "active" : ""}" style="--c:${s.color}" onclick="window._goSlice('${sl}','cards')"><span class="dot"></span>${esc(s.label)} <span class="wr">${(s.win_rate * 100).toFixed(1)}%</span></button>`);
+    }
+    $("class-pills").innerHTML = pills.join("");
+  }
+
+  function setupGlobalSearch() {
+    const inp = $("gsearch"), box = $("gsearch-results");
+    let selIdx = -1, curMatches = [];
+    function runSearch() {
+      const q = inp.value.trim().toLowerCase();
+      if (!q) { box.classList.remove("open"); box.innerHTML = ""; return; }
+      curMatches = (STATE.overview.search_index || [])
+        .filter((it) => it.t.toLowerCase().includes(q) || it.id.toLowerCase().includes(q))
+        .sort((a, b) => ((a.t.toLowerCase().startsWith(q) ? 0 : 1) - (b.t.toLowerCase().startsWith(q) ? 0 : 1)) || (b.cp - a.cp) || (b.off - a.off))
+        .slice(0, 18);
+      selIdx = curMatches.length ? 0 : -1;
+      box.innerHTML = curMatches.length ? curMatches.map((it, i) => {
+        const sm = STATE.overview.slices[it.s];
+        return `<div class="gs-row ${i === selIdx ? "sel" : ""}" data-i="${i}"><div class="gs-left"><span class="badge" style="background:${sm.bg};color:${sm.color}">${esc(sm.short)}</span><span class="gs-title">${esc(it.t)}</span></div><span class="gs-meta">${it.pr != null ? `${(it.pr * 100).toFixed(1)}% pick` : `${fmtNum(it.rem)}× rem`}</span></div>`;
+      }).join("") : `<div class="gs-row"><span class="muted">No matching cards or relics</span></div>`;
+      box.querySelectorAll(".gs-row[data-i]").forEach((el) => el.addEventListener("mousedown", (e) => { e.preventDefault(); pickSearch(curMatches[Number(el.dataset.i)]); }));
+      box.classList.add("open");
+    }
+    function pickSearch(it) {
+      box.classList.remove("open"); inp.value = ""; inp.blur();
+      if (it.k === "ancient") window._goAncient(it.s, it.id);
+      else window._goCard(it.s, it.id, it.rem > 0 && it.off === 0 ? "removal" : "reward");
+    }
+    inp.addEventListener("input", runSearch);
+    inp.addEventListener("focus", runSearch);
+    inp.addEventListener("blur", () => setTimeout(() => box.classList.remove("open"), 150));
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" && curMatches.length) { e.preventDefault(); selIdx = (selIdx + 1) % curMatches.length; runSearch(); }
+      else if (e.key === "ArrowUp" && curMatches.length) { e.preventDefault(); selIdx = (selIdx - 1 + curMatches.length) % curMatches.length; runSearch(); }
+      else if (e.key === "Enter" && selIdx >= 0 && curMatches[selIdx]) { e.preventDefault(); pickSearch(curMatches[selIdx]); }
+      else if (e.key === "Escape") { box.classList.remove("open"); inp.blur(); }
+    });
+    document.addEventListener("keydown", (e) => {
+      if ((e.key === "/" || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) && document.activeElement !== inp) {
+        e.preventDefault(); window._setMode("explorer"); setTimeout(() => inp.focus(), 60);
+      }
+    });
+  }
+
+  window._goOverview = () => { STATE.view = "OVERVIEW"; setHash("explorer"); renderNavPills(); renderOverview(); };
+  window._goSlice = async (sl, subTab = "cards") => {
+    STATE.view = sl; STATE.subTab = subTab; STATE.selectedCard = null; STATE.selectedAncient = null; STATE.cardSearch = "";
+    setHash(`${sl}/${subTab}`); renderNavPills();
+    $("app-root").innerHTML = `<div class="loading-box">Loading ${esc(sl)} dossier…</div>`;
+    const sd = await loadSlice(sl); pickDefaultCard(sd); renderSliceView(sd);
+  };
+  window._goCard = async (sl, cardId, focus = "reward") => {
+    STATE.view = sl; STATE.subTab = "cards"; STATE.selectedCard = cardId; STATE.dossierFocus = focus; STATE.snapMode = focus === "removal" ? "removal" : "reward"; STATE.snapIdx = 0;
+    setHash(`${sl}/card/${cardId}/${focus}`); renderNavPills();
+    $("app-root").innerHTML = `<div class="loading-box">Loading ${esc(sl)} → ${esc(cardId)}…</div>`;
+    const sd = await loadSlice(sl); if (!sd.cards[cardId]) pickDefaultCard(sd); renderSliceView(sd);
+  };
+  window._goAncient = async (sl, relicId) => {
+    STATE.view = sl; STATE.subTab = "ancients"; STATE.selectedAncient = relicId; STATE.snapIdx = 0;
+    setHash(`${sl}/ancient/${relicId}`); renderNavPills();
+    const sd = await loadSlice(sl); renderSliceView(sd);
+  };
+
+  function pickDefaultCard(sd) {
+    if (STATE.selectedCard && sd.cards[STATE.selectedCard]) return;
+    const pref = { DEFECT: "DUALCAST", SILENT: "ACCURACY", IRONCLAD: "WHIRLWIND", REGENT: "CONQUEROR", NECROBINDER: "DEFY", FOOL: "NOCK", COOP_4P: "PIERCING_WAIL" }[sd.slice];
+    if (pref && sd.cards[pref]) { STATE.selectedCard = pref; STATE.dossierFocus = pref === "DUALCAST" ? "removal" : "reward"; STATE.snapMode = STATE.dossierFocus; return; }
+    const list = Object.values(sd.cards).filter((c) => c.offered >= 10).sort((a, b) => (b.pick_rate || 0) - (a.pick_rate || 0));
+    STATE.selectedCard = list.length ? list[0].id : Object.keys(sd.cards)[0];
+  }
+
+  function applyHashOrDefault() {
+    const h = (location.hash || "").replace(/^#/, "");
+    const parts = h.split("/").filter(Boolean);
+    const ov = STATE.overview;
+    if (parts[0] === "myth" && parts[1]) {
+      window._jumpMyth(Number(parts[1]));
+    } else if (parts[0] === "myths") {
+      window._setMode("myths");
+    } else if (parts[0] === "explorer" || parts[0] === "overview") {
+      window._setMode("explorer");
+    } else if (parts[0] === "gauntlet" && parts[1] === "final") {
+      STATE.gauntletScreen = "final"; window._setMode("gauntlet");
+    } else if (parts[0] === "gauntlet" && parts[1]) {
+      window._jumpRound(Number(parts[1]) - 1);
+    } else if (parts.length >= 3 && parts[1] === "card" && ov.slices[parts[0]]) {
+      window._setMode("explorer"); window._goCard(parts[0], parts[2], parts[3] || "reward");
+    } else if (parts.length >= 3 && parts[1] === "ancient" && ov.slices[parts[0]]) {
+      window._setMode("explorer"); window._goAncient(parts[0], parts[2]);
+    } else if (parts.length >= 1 && ov.slices[parts[0]]) {
+      window._setMode("explorer"); window._goSlice(parts[0], parts[1] || "cards");
+    } else {
+      STATE.gauntletScreen = "entry";
+      renderGauntlet();
+    }
+  }
+
+  function renderOverview() {
+    const ov = STATE.overview;
+    const scoreRows = ov.slice_order.map((sl) => {
+      const s = ov.slices[sl], d = s.deck.win_final, cf = s.campfire.pcts;
+      const cfStr = sl === "COOP_4P" ? `${cf.SMITH || 0}% Sm / ${cf.MEND || 0}% Md / ${cf.HEAL || 0}% Re` : `${cf.SMITH || 0}% Sm / ${cf.HEAL || 0}% Re`;
+      return `<tr class="clickable" onclick="window._goSlice('${sl}','cards')"><td><span class="badge" style="background:${s.bg};color:${s.color};margin-right:6px">${esc(s.short)}</span><strong>${esc(s.label)}</strong><div class="muted" style="font-size:11px">${esc(s.source)}</div></td><td class="num"><strong>${(s.win_rate * 100).toFixed(1)}%</strong><div class="muted mono" style="font-size:11px">[${(s.ci95[0]*100).toFixed(1)}–${(s.ci95[1]*100).toFixed(1)}%]</div></td><td class="num mono">${fmtNum(s.wins)}/${fmtNum(s.n)}</td><td class="num mono">${s.mean_floor}</td><td class="num"><strong>${d.median ?? "—"}</strong> <span class="muted mono" style="font-size:11px">(${d.p25}–${d.p75})</span></td><td class="num mono">${(s.skip_cliff.overall_skip_rate * 100).toFixed(1)}%</td><td class="num mono">${s.removals.per_win_mean ?? "—"}</td><td class="num mono" style="font-size:11.5px">${cfStr}</td><td class="num mono">${s.elites.won_per_win_mean ?? "—"}</td></tr>`;
+    }).join("");
+
+    $("app-root").innerHTML = `
+      <section class="section card-box">
+        <div class="card-head"><div><h2>📊 Master A10 Class Scorecard (${fmtNum(ov.total_games)} Blind-Seed Games)</h2><p>Click any class row to inspect every card, removal, upgrade, Ancient relic &amp; real decision snapshot.</p></div></div>
+        <div class="tbl-wrap"><table class="dt"><thead><tr><th>Class &amp; Model</th><th class="num">Win Rate (95% CI)</th><th class="num">Wins / N</th><th class="num">Mean Fl</th><th class="num">Win Deck Med</th><th class="num">Skip%</th><th class="num">Rem/Win</th><th class="num">Campfire Mix</th><th class="num">Elites/Win</th></tr></thead><tbody>${scoreRows}</tbody></table></div>
+      </section>
+      <section class="section card-box" id="deck-histogram-section">
+        <div class="card-head">
+          <div><h2>🃏 Winning Deck Size Distribution</h2><p>Compare all classes or inspect single-class Win vs Loss and Act 1 → 2 → 3 growth curves.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <div class="seg"><button class="${STATE.deckMode==="compare"?"active":""}" onclick="window._setDeckMode('compare')">Compare All</button><button class="${STATE.deckMode==="hist"?"active":""}" onclick="window._setDeckMode('hist')">Histogram</button></div>
+            ${STATE.deckMode==="hist" ? `<select class="ctrl" onchange="window._setDeckSlice(this.value)">${ov.slice_order.map((sl)=>`<option value="${sl}" ${STATE.deckSlice===sl?"selected":""}>${esc(ov.slices[sl].label)}</option>`).join("")}</select><div class="seg"><button class="${STATE.deckStage==="winloss"?"active":""}" onclick="window._setDeckStage('winloss')">Wins vs Losses</button><button class="${STATE.deckStage==="acts"?"active":""}" onclick="window._setDeckStage('acts')">Act 1→3</button></div>` : ""}
+          </div>
+        </div>
+        <div class="svg-box">${STATE.deckMode === "compare" ? svgDeckCompare(ov) : svgDeckHistogram(ov.slices[STATE.deckSlice] || ov.slices[ov.slice_order[0]], STATE.deckStage)}</div>
+      </section>
+      <section class="section grid-2">
+        <div class="card-box"><div class="card-head"><div><h2>📉 Act 1 → 2 → 3 Skip Cliff</h2></div></div><div class="svg-box">${svgSkipCliff(ov)}</div></div>
+        <div class="card-box"><div class="card-head"><div><h2>✂️ Card Removal Matrix</h2></div></div><div class="svg-box">${svgRemovalMatrix(ov)}</div></div>
+      </section>
+      <section class="section grid-2">
+        <div class="card-box">
+          <div class="card-head"><div><h2>🔥 Campfire HP% Decision Curve</h2></div><div style="display:flex;gap:6px"><select class="ctrl" onchange="window._setCfSlice(this.value)">${ov.slice_order.map((sl)=>`<option value="${sl}" ${STATE.cfSlice===sl?"selected":""}>${esc(ov.slices[sl].label)}</option>`).join("")}</select><div class="seg">${["all","1","2","3"].map((a)=>`<button class="${STATE.cfAct===a?"active":""}" onclick="window._setCfAct('${a}')">${a==="all"?"All":"A"+a}</button>`).join("")}</div></div></div>
+          <div class="svg-box">${svgCampfireCurve(ov.slices[STATE.cfSlice] || ov.slices[ov.slice_order[0]], STATE.cfAct)}</div>
+        </div>
+        <div class="card-box">
+          <div class="card-head"><div><h2>🏆 Elite Hunting vs Win Rate</h2></div><select class="ctrl" onchange="window._setEliteSlice(this.value)"><option value="ALL_SOLO" ${STATE.eliteSlice==="ALL_SOLO"?"selected":""}>Pooled 6-Class Solo</option>${ov.slice_order.map((sl)=>`<option value="${sl}" ${STATE.eliteSlice===sl?"selected":""}>${esc(ov.slices[sl].label)}</option>`).join("")}</select></div>
+          <div class="svg-box">${svgEliteCurve(ov, STATE.eliteSlice)}</div>
+        </div>
+      </section>
+    `;
+  }
+
+  window._setDeckMode = (m) => { STATE.deckMode = m; renderOverview(); };
+  window._setDeckSlice = (s) => { STATE.deckSlice = s; renderOverview(); };
+  window._setDeckStage = (st) => { STATE.deckStage = st; renderOverview(); };
+  window._setCfSlice = (s) => { STATE.cfSlice = s; renderOverview(); };
+  window._setCfAct = (a) => { STATE.cfAct = a; renderOverview(); };
+  window._setEliteSlice = (s) => { STATE.eliteSlice = s; renderOverview(); };
+
+  function svgDeckCompare(ov) {
+    const rows = ov.slice_order, W = 980, H = 48 + rows.length * 42 + 34, pl = 122, pr = 248, pt = 34, pb = 34;
+    const sx = (v) => pl + (Math.max(12, Math.min(52, v)) - 12) / 40 * (W - pl - pr);
+    let out = [`<svg viewBox="0 0 ${W} ${H}" class="chart">`];
+    for (let t = 15; t <= 50; t += 5) { const x = sx(t); out.push(`<line x1="${x}" y1="${pt}" x2="${x}" y2="${H-pb}" stroke="#232c40"/><text x="${x}" y="${H-pb+18}" text-anchor="middle" fill="#8b9ab2" font-size="11">${t}</text>`); }
+    const x20 = sx(20); out.push(`<line x1="${x20}" y1="${pt-8}" x2="${x20}" y2="${H-pb}" stroke="#e8a849" stroke-width="1.6" stroke-dasharray="5,4"/><text x="${x20+5}" y="${pt-12}" fill="#e8a849" font-size="11" font-weight="700">20-Card Thin Myth</text>`);
+    rows.forEach((sl, i) => {
+      const s = ov.slices[sl], d = s.deck.win_final; if (!d || !d.n) return;
+      const cy = pt + 22 + i * 42, g = s.deck.act_growth_win;
+      out.push(`<text x="${pl-10}" y="${cy+4}" text-anchor="end" fill="#e2e8f0" font-size="12.5" font-weight="700" style="cursor:pointer" onclick="window._goSlice('${sl}','cards')">${esc(s.label)}</text>`);
+      out.push(`<line x1="${sx(d.min)}" y1="${cy}" x2="${sx(d.max)}" y2="${cy}" stroke="${s.color}" stroke-opacity="0.45" stroke-width="2"/>`);
+      out.push(`<rect x="${sx(d.p25)}" y="${cy-10}" width="${Math.max(4, sx(d.p75)-sx(d.p25))}" height="20" rx="4" fill="${s.color}" fill-opacity="0.28" stroke="${s.color}" stroke-width="1.8"/>`);
+      const xm = sx(d.median); out.push(`<polygon points="${xm},${cy-7} ${xm+6},${cy} ${xm},${cy+7} ${xm-6},${cy}" fill="#fff"/>`);
+      out.push(`<text x="${W-pr+14}" y="${cy+4}" fill="#cbd5e1" font-size="11.2" font-family="monospace">med ${d.median} (${d.p25}–${d.p75})</text>`);
+    });
+    return out.join("") + "</svg>";
+  }
+
+  function svgDeckHistogram(s, stage) {
+    const W = 960, H = 290, pl = 52, pr = 24, pt = 28, pb = 38, bw = (W - pl - pr) / 43, sx = (k) => pl + (k - 10) * bw;
+    const series = stage === "winloss"
+      ? [{ name: "Wins", map: s.deck.hist_win || {}, color: s.color, op: 0.8 }, { name: "Losses", map: s.deck.hist_loss || {}, color: "#e5484d", op: 0.42 }]
+      : [{ name: "Act 1", map: (s.deck.hist_by_act || {})["1"] || {}, color: "#e8a849", op: 0.65 }, { name: "Act 2", map: (s.deck.hist_by_act || {})["2"] || {}, color: "#c084fc", op: 0.65 }, { name: "Act 3", map: (s.deck.hist_by_act || {})["3"] || {}, color: s.color, op: 0.78 }];
+    const norms = series.map((sr) => ({ ...sr, tot: Object.values(sr.map).reduce((a, b) => a + b, 0) || 1 }));
+    let maxP = 0.05; for (const sr of norms) for (let k = 10; k <= 52; k++) maxP = Math.max(maxP, (sr.map[String(k)] || 0) / sr.tot);
+    const sy = (p) => H - pb - (p / maxP) * (H - pt - pb);
+    let out = [`<svg viewBox="0 0 ${W} ${H}" class="chart">`];
+    for (let g = 0; g <= 4; g++) { const p = (maxP * g) / 4, y = sy(p); out.push(`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#232c40"/><text x="${pl-8}" y="${y+4}" text-anchor="end" fill="#8b9ab2" font-size="10.5">${(p*100).toFixed(0)}%</text>`); }
+    for (let k = 10; k <= 50; k += 5) out.push(`<text x="${sx(k)+bw/2}" y="${H-pb+18}" text-anchor="middle" fill="#8b9ab2" font-size="11">${k}</text>`);
+    for (const sr of norms) for (let k = 10; k <= 52; k++) { const cnt = sr.map[String(k)] || 0; if (!cnt) continue; const p = cnt / sr.tot, y = sy(p); out.push(`<rect x="${sx(k)+1}" y="${y}" width="${Math.max(2, bw-2)}" height="${H-pb-y}" rx="2" fill="${sr.color}" fill-opacity="${sr.op}"/>`); }
+    return out.join("") + "</svg>";
+  }
+
+  function svgSkipCliff(ov) {
+    const rows = ov.slice_order, W = 560, H = 265, pl = 44, pr = 110, pt = 22, pb = 34;
+    const xs = [pl + 30, pl + (W - pl - pr) * 0.5, W - pr - 20], sy = (r) => H - pb - Math.min(0.75, r) / 0.75 * (H - pt - pb);
+    let out = [`<svg viewBox="0 0 ${W} ${H}" class="chart">`];
+    for (const t of [0, 0.2, 0.4, 0.6]) { const y = sy(t); out.push(`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#232c40"/><text x="${pl-8}" y="${y+4}" text-anchor="end" fill="#8b9ab2" font-size="10.5">${Math.round(t*100)}%</text>`); }
+    ["Act 1", "Act 2", "Act 3"].forEach((l, i) => out.push(`<text x="${xs[i]}" y="${H-pb+18}" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="700">${l}</text>`));
+    const labels = [];
+    rows.forEach((sl) => {
+      const s = ov.slices[sl], ba = s.skip_cliff.by_act, pts = ["1","2","3"].map((a, i) => [xs[i], sy(ba[a].skip_rate), ba[a].skip_rate]);
+      out.push(`<polyline fill="none" stroke="${s.color}" stroke-width="2.3" points="${pts.map((p)=>`${p[0]},${p[1]}`).join(" ")}"/>`);
+      pts.forEach((p) => out.push(`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${s.color}"/>`));
+      labels.push({ y: pts[2][1] + 4, color: s.color, txt: `${s.short} ${(pts[2][2]*100).toFixed(0)}%` });
+    });
+    labels.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
+    labels.forEach((l) => out.push(`<text x="${W-pr+8}" y="${l.y}" fill="${l.color}" font-size="11" font-weight="700">${esc(l.txt)}</text>`));
+    return out.join("") + "</svg>";
+  }
+
+  function svgRemovalMatrix(ov) {
+    const rows = ov.slice_order, W = 560, H = 40 + rows.length * 32 + 12, pl = 96, pr = 18, pt = 28, bw = W - pl - pr;
+    const cols = [["strike","Strike","#e5484d"],["defend","Defend","#5cc8ff"],["curse","Curse","#c084fc"],["other","Non-Basic (Dualcast)","#e8a849"]];
+    let out = [`<svg viewBox="0 0 ${W} ${H}" class="chart">`], lx = pl;
+    cols.forEach(([_k, l, c]) => { out.push(`<rect x="${lx}" y="6" width="10" height="10" rx="2" fill="${c}"/><text x="${lx+14}" y="15" fill="#cbd5e1" font-size="10.5">${esc(l)}</text>`); lx += l.length * 6.2 + 26; });
+    rows.forEach((sl, i) => {
+      const s = ov.slices[sl], y = pt + i * 32;
+      out.push(`<text x="${pl-8}" y="${y+14}" text-anchor="end" fill="#e2e8f0" font-size="11.5" font-weight="700" style="cursor:pointer" onclick="window._goSlice('${sl}','removals')">${esc(s.label)}</text>`);
+      let cx = pl;
+      cols.forEach(([k, _l, c]) => {
+        const pct = s.removals.bucket_pcts[k] || 0, w = (pct / 100) * bw;
+        if (w > 0.5) {
+          const click = (sl === "DEFECT" && k === "other") ? `window._goCard('DEFECT','DUALCAST','removal')` : `window._goSlice('${sl}','removals')`;
+          out.push(`<rect x="${cx}" y="${y}" width="${w}" height="20" fill="${c}" fill-opacity="0.82" style="cursor:pointer" onclick="${click}"/>`);
+          if (w > 28) out.push(`<text x="${cx+w/2}" y="${y+14}" text-anchor="middle" fill="#080a0f" font-size="10.5" font-weight="800" pointer-events="none">${Math.round(pct)}%</text>`);
+          cx += w;
+        }
+      });
+    });
+    return out.join("") + "</svg>";
+  }
+
+  function svgCampfireCurve(s, actKey) {
+    const bins = (s.campfire.curve || {})[actKey] || [], W = 560, H = 260, pl = 44, pr = 18, pt = 28, pb = 34, bw = (W - pl - pr) / 20;
+    const sy = (p) => H - pb - p * (H - pt - pb);
+    const items = [["HEAL","Rest","#e5484d"],["MEND","Mend","#2dd4bf"],["SMITH","Smith","#e8a849"],["OTHER","Other","#94a3b8"]];
+    let out = [`<svg viewBox="0 0 ${W} ${H}" class="chart">`], lx = pl;
+    items.forEach(([_k, l, c]) => { out.push(`<rect x="${lx}" y="6" width="10" height="10" rx="2" fill="${c}"/><text x="${lx+14}" y="15" fill="#cbd5e1" font-size="10.5">${esc(l)}</text>`); lx += l.length * 6.5 + 26; });
+    for (const p of [0, 0.25, 0.5, 0.75, 1.0]) { const y = sy(p); out.push(`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#232c40"/><text x="${pl-6}" y="${y+4}" text-anchor="end" fill="#8b9ab2" font-size="10">${Math.round(p*100)}%</text>`); }
+    bins.forEach((b, i) => {
+      const x = pl + i * bw;
+      if (i % 4 === 0 || i === 19) out.push(`<text x="${x+bw/2}" y="${H-pb+16}" text-anchor="middle" fill="#8b9ab2" font-size="10">${b.hp_lo}%</text>`);
+      if (!b.total) return;
+      let acc = 0;
+      items.forEach(([k, _l, c]) => {
+        const v = b[k] || 0; if (!v) return;
+        const frac = v / b.total;
+        out.push(`<rect x="${x+1}" y="${sy(acc+frac)}" width="${Math.max(2, bw-2)}" height="${Math.max(0.5, sy(acc)-sy(acc+frac))}" fill="${c}" fill-opacity="0.85"/>`);
+        acc += frac;
+      });
+    });
+    return out.join("") + "</svg>";
+  }
+
+  function svgEliteCurve(ov, target) {
+    let pts = [], accent = "#5cc8ff";
+    if (target === "ALL_SOLO") {
+      const acc = {};
+      for (const sl of ov.slice_order) { if (sl === "COOP_4P") continue; for (const r of (ov.slices[sl].elites.entered_curve || [])) { if (!acc[r.k]) acc[r.k] = { k: r.k, label: r.label, runs: 0, wins: 0 }; acc[r.k].runs += r.runs; acc[r.k].wins += r.wins; } }
+      pts = Object.values(acc).filter((x) => x.runs >= 10).sort((a, b) => a.k - b.k).map((x) => ({ ...x, win_rate: x.wins / x.runs }));
+    } else { const s = ov.slices[target]; accent = s.color; pts = (s.elites.entered_curve || []).filter((x) => x.runs >= 5); }
+    const W = 560, H = 260, pl = 44, pr = 18, pt = 22, pb = 34, bw = (W - pl - pr) / Math.max(1, pts.length), sy = (p) => H - pb - p * (H - pt - pb);
+    let out = [`<svg viewBox="0 0 ${W} ${H}" class="chart">`];
+    for (const p of [0, 0.25, 0.5, 0.75, 1.0]) { const y = sy(p); out.push(`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#232c40"/><text x="${pl-6}" y="${y+4}" text-anchor="end" fill="#8b9ab2" font-size="10">${Math.round(p*100)}%</text>`); }
+    pts.forEach((pt_i, i) => { const x = pl + i * bw, y = sy(pt_i.win_rate); out.push(`<rect x="${x+4}" y="${y}" width="${Math.max(8, bw-8)}" height="${Math.max(1, H-pb-y)}" rx="3" fill="${accent}" fill-opacity="0.62"/><text x="${x+bw/2}" y="${H-pb+16}" text-anchor="middle" fill="#cbd5e1" font-size="10.5">${pt_i.label}</text>`); });
+    return out.join("") + "</svg>";
+  }
+
+  function renderSliceView(sd) {
+    const ov = STATE.overview.slices[sd.slice], d = ov.deck.win_final, cf = ov.campfire.pcts;
+    let bodyHtml = "";
+    if (STATE.subTab === "cards") bodyHtml = renderCardInspector(sd);
+    else if (STATE.subTab === "removals") bodyHtml = renderRemovalsTab(sd, ov);
+    else if (STATE.subTab === "upgrades") bodyHtml = renderUpgradesTab(sd);
+    else if (STATE.subTab === "ancients") bodyHtml = renderAncientsTab(sd);
+    else if (STATE.subTab === "campfire") bodyHtml = renderCampfireTab(sd, ov);
+    else if (STATE.subTab === "bosses") bodyHtml = renderBossesTab(sd, ov);
+    $("app-root").innerHTML = `
+      <section class="section card-box" style="border-top:3px solid ${ov.color}">
+        <div class="card-head" style="margin-bottom:8px">
+          <div><h2 style="font-size:20px"><span class="badge" style="background:${ov.bg};color:${ov.color}">${esc(ov.short)}</span> ${esc(ov.label)} Explorer</h2></div>
+          <div class="seg">${[["cards","🃏 Cards"],["removals","✂️ Removals"],["upgrades","🔨 Upgrades"],["ancients","🏺 Ancients"],["campfire","🔥 Campfire"],["bosses","💀 Bosses"]].map(([k,l])=>`<button class="${STATE.subTab===k?"active":""}" onclick="window._setSubTab('${k}')">${l}</button>`).join("")}</div>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-chip"><span class="kv" style="color:${ov.color}">${(ov.win_rate*100).toFixed(1)}%</span><span class="kl">A10 WR (${fmtNum(ov.wins)}/${fmtNum(ov.n)})</span></div>
+          <div class="kpi-chip"><span class="kv">${d.median ?? "—"}</span><span class="kl">Win Deck Med</span></div>
+          <div class="kpi-chip"><span class="kv">${(ov.skip_cliff.overall_skip_rate*100).toFixed(1)}%</span><span class="kl">Skip Rate</span></div>
+          <div class="kpi-chip"><span class="kv">${ov.removals.per_win_mean ?? "—"}</span><span class="kl">Removals/Win</span></div>
+          <div class="kpi-chip"><span class="kv">${cf.SMITH||0}% / ${sd.slice==="COOP_4P"?(cf.MEND||0)+"% Md":(cf.HEAL||0)+"% Re"}</span><span class="kl">Campfire</span></div>
+          <div class="kpi-chip"><span class="kv">${ov.elites.won_per_win_mean ?? "—"}</span><span class="kl">Elites/Win</span></div>
+        </div>
+      </section>${bodyHtml}`;
+  }
+  window._setSubTab = (t) => { STATE.subTab = t; STATE.snapIdx = 0; setHash(`${STATE.view}/${t}`); if (STATE.sliceCache[STATE.view]) renderSliceView(STATE.sliceCache[STATE.view]); };
+
+  function renderCardInspector(sd) {
+    const q = STATE.cardSearch.trim().toLowerCase(), minOff = sd.n >= 500 ? 40 : 10;
+    let list = Object.values(sd.cards).filter((c) => {
+      if (q && !c.title.toLowerCase().includes(q) && !c.id.toLowerCase().includes(q)) return false;
+      if (STATE.cardRarity !== "ALL" && c.rarity !== STATE.cardRarity) return false;
+      if (STATE.cardFilter === "TOP") return c.offered >= minOff && (c.pick_rate || 0) >= 0.60;
+      if (STATE.cardFilter === "SKIPS") return c.offered >= minOff && (c.pick_rate || 0) <= 0.15;
+      if (STATE.cardFilter === "REMOVED") return c.removal && c.removal.count >= 5;
+      return q ? (c.offered >= 1 || (c.removal && c.removal.count >= 1)) : (c.offered >= minOff || (c.removal && c.removal.count >= 10) || c.id === STATE.selectedCard);
+    });
+    list.sort((a, b) => STATE.cardSort === "pick_rate" ? (b.pick_rate ?? -1) - (a.pick_rate ?? -1) : STATE.cardSort === "skip_rate" ? (a.pick_rate ?? 2) - (b.pick_rate ?? 2) : STATE.cardSort === "removals" ? ((b.removal?.count) || 0) - ((a.removal?.count) || 0) : (b.win_lift_pp ?? -999) - (a.win_lift_pp ?? -999));
+    const rowsHtml = list.map((c) => `<div class="card-row ${c.id===STATE.selectedCard?"selected":""}" onclick="window._selectCard('${c.id}')"><div style="min-width:0"><div class="cr-name">${esc(c.title)} <span class="badge b-${(c.rarity||"common").toLowerCase()}">${esc(c.rarity)}</span></div><div class="cr-sub">${esc(c.type)} · Off ${fmtNum(c.offered)} · In Wins ${c.in_win_decks_pct}%</div></div><div class="cr-right"><div class="cr-pr">${c.offered>0?(c.pick_rate*100).toFixed(1)+"%":"Starter"}</div></div></div>`).join("");
+    const card = sd.cards[STATE.selectedCard] || list[0];
+    return `<div class="explorer-grid"><div class="left-pane"><div class="left-filters"><input type="text" class="gsearch" style="padding:7px 10px" placeholder="Filter ${esc(sd.meta.label)} cards…" value="${esc(STATE.cardSearch)}" oninput="window._setCardSearch(this.value)"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between"><div class="seg">${[["ALL","All"],["TOP","🔥 Top"],["SKIPS","❄️ Skips"],["REMOVED","✂️ Rem"]].map(([k,l])=>`<button class="${STATE.cardFilter===k?"active":""}" onclick="window._setCardFilter('${k}')">${l}</button>`).join("")}</div><select class="ctrl" style="font-size:11.5px;padding:4px 7px" onchange="window._setCardSort(this.value)"><option value="pick_rate" ${STATE.cardSort==="pick_rate"?"selected":""}>Pick%</option><option value="skip_rate" ${STATE.cardSort==="skip_rate"?"selected":""}>Lowest%</option><option value="win_lift" ${STATE.cardSort==="win_lift"?"selected":""}>Win Lift</option><option value="removals" ${STATE.cardSort==="removals"?"selected":""}>Removals</option></select></div></div><div class="left-list">${rowsHtml}</div></div><div class="dossier">${card ? renderCardDossier(sd, card) : ""}</div></div>`;
+  }
+  window._selectCard = (cid) => { STATE.selectedCard = cid; const sd = STATE.sliceCache[STATE.view], c = sd.cards[cid]; STATE.dossierFocus = (c && c.offered === 0 && c.removal) ? "removal" : "reward"; STATE.snapMode = STATE.dossierFocus; STATE.snapIdx = 0; setHash(`${STATE.view}/card/${cid}/${STATE.dossierFocus}`); renderSliceView(sd); };
+  window._setCardSearch = (v) => { STATE.cardSearch = v; renderSliceView(STATE.sliceCache[STATE.view]); };
+  window._setCardFilter = (v) => { STATE.cardFilter = v; renderSliceView(STATE.sliceCache[STATE.view]); };
+  window._setCardSort = (v) => { STATE.cardSort = v; renderSliceView(STATE.sliceCache[STATE.view]); };
+  window._setSlicer = (m) => { STATE.slicerMode = m; renderSliceView(STATE.sliceCache[STATE.view]); };
+  window._setSnapMode = (m) => { STATE.snapMode = m; STATE.snapIdx = 0; renderSliceView(STATE.sliceCache[STATE.view]); };
+  window._stepSnap = (d) => { STATE.snapIdx = Math.max(0, STATE.snapIdx + d); renderSliceView(STATE.sliceCache[STATE.view]); };
+
+  function renderCardDossier(sd, c) {
+    const hasReward = c.offered > 0, hasRem = c.removal && c.removal.count > 0, accent = sd.meta.color;
+    let slicerHtml = "";
+    if (hasReward) {
+      let rows = [];
+      if (STATE.slicerMode === "act") rows = ["1","2","3"].map((a)=>({ lbl: `Act ${a}`, pr: (c.by_act[a]||{}).pick_rate, off: (c.by_act[a]||{}).offered||0 }));
+      else if (STATE.slicerMode === "deck") rows = ["<=15","16-22","23-29","30-36","37+"].map((b)=>({ lbl: `${b} cards`, pr: (c.by_deck[b]||{}).pick_rate, off: (c.by_deck[b]||{}).offered||0 }));
+      else if (STATE.slicerMode === "boss") rows = (c.by_boss||[]).slice(0,8).map((b)=>({ lbl: b.boss, pr: b.pick_rate, off: b.offered }));
+      else rows = ["<50%","50-75%",">75%"].map((h)=>({ lbl: `HP ${h}`, pr: (c.by_hp[h]||{}).pick_rate, off: (c.by_hp[h]||{}).offered||0 }));
+      const bars = rows.map((r)=>`<div class="hbar-row"><div class="hbar-lbl">${esc(r.lbl)}</div><div class="hbar-track"><div class="hbar-fill" style="width:${(r.pr!=null?r.pr*100:0).toFixed(1)}%;background:${accent}"></div></div><div class="hbar-val">${r.pr!=null?(r.pr*100).toFixed(1)+"%":"—"} <span class="muted">(${fmtNum(r.off)})</span></div></div>`).join("");
+      slicerHtml = `<div class="card-box"><div class="card-head"><div><h2>📐 Conditional Pick Rate</h2></div><div class="seg">${[["act","Act"],["deck","Deck"],["boss","Boss"],["hp","HP%"]].map(([k,l])=>`<button class="${STATE.slicerMode===k?"active":""}" onclick="window._setSlicer('${k}')">${l}</button>`).join("")}</div></div><div class="hbar-list">${bars}</div></div>`;
+    }
+    const activeMode = (STATE.snapMode === "removal" && hasRem && c.removal.causal?.n_probed) ? "removal" : (c.causal?.n_probed ? "reward" : (hasRem ? "removal" : "reward"));
+    const activeCausal = activeMode === "removal" ? c.removal?.causal : c.causal;
+    const activeSnaps = activeMode === "removal" ? (c.removal?.snapshots || []) : (c.snapshots || []);
+    const causalHtml = (activeCausal && activeCausal.n_probed > 0) ? `<div class="card-box" style="border-color:rgba(192,132,252,0.45)"><div class="card-head"><div><h2>🧬 Causal Sensitivity &amp; Real Decision Tape</h2></div></div><div class="verdict-box">${esc(activeCausal.verdict)}</div>${renderSnapshotStepper(activeSnaps)}</div>` : "";
+    const heroHtml = `<div class="dossier-hero"><h2 class="dossier-title">${esc(c.title)} <span class="badge b-${(c.rarity||"common").toLowerCase()}">${esc(c.rarity)}</span></h2>${c.desc ? `<div class="dossier-desc">${esc(c.desc)}</div>` : ""}<div class="stat-tiles"><div class="stile"><div class="sv" style="color:${accent}">${hasReward ? (c.pick_rate*100).toFixed(1)+"%" : "Starter"}</div><div class="sl">Pick Rate</div><div class="ss">${hasReward ? `${fmtNum(c.picked)}/${fmtNum(c.offered)}` : "Starter"}</div></div><div class="stile"><div class="sv">${c.win_rate_picked != null ? (c.win_rate_picked*100).toFixed(1)+"%" : "—"}</div><div class="sl">Win Rate Picked</div></div><div class="stile"><div class="sv">${c.in_win_decks_pct}%</div><div class="sl">In Win Decks</div></div>${c.removal ? `<div class="stile"><div class="sv neg">${fmtNum(c.removal.count)}×</div><div class="sl">Removed</div></div>` : ""}</div></div>`;
+    return heroHtml + causalHtml + slicerHtml;
+  }
+
+  function renderSnapshotStepper(snaps) {
+    if (!snaps || !snaps.length) return "";
+    const idx = Math.min(snaps.length - 1, Math.max(0, STATE.snapIdx)), sp = snaps[idx];
+    const tierColor = { Best: "#34d399", Equal: "#2dd4bf", Good: "#5cc8ff", Inaccuracy: "#fbbf24", Mistake: "#fb923c", Blunder: "#e5484d" };
+    const optRows = (sp.options || []).map((o, i) => `<div class="opt-row ${i===0?"chosen":""}"><span>${i===0?"★ ":""}<strong>${esc(o.label)}</strong></span><div class="opt-bar-wrap"><div class="opt-bar-fill" style="width:${Math.max(8,Math.round(100*Math.exp(-0.45*(o.delta||0))))}%;background:${tierColor[o.tier]||"#5cc8ff"}"></div></div><span style="text-align:right"><span class="badge sf-${esc(o.tier)}">${esc(o.tier)}</span></span></div>`).join("");
+    const cfRows = (sp.drivers || []).slice(0, 5).map((d) => `<div class="cf-row ${d.flipped?"flipped":""}"><div><strong>${esc(d.label)}</strong></div><div class="mono" style="text-align:right">${d.delta_margin>=0?"+":""}${d.delta_margin.toFixed(2)}</div><div style="text-align:right">${d.flipped?`<span class="badge b-flip">⚡ ${esc(d.new_choice)}</span>`:`<span class="muted">Keeps</span>`}</div></div>`).join("");
+    return `<div style="margin-top:12px"><div class="card-head" style="margin-bottom:8px"><h2 style="font-size:14px">🔍 Real Decision Snapshot (${idx+1}/${snaps.length})</h2><div style="display:flex;gap:6px"><button class="cpill" onclick="window._stepSnap(-1)" ${idx===0?"disabled":""}>&larr; Prev</button><button class="cpill" onclick="window._stepSnap(1)" ${idx>=snaps.length-1?"disabled":""}>Next &rarr;</button></div></div><div class="snap-card"><div class="snap-meta"><div class="snap-tags"><span class="badge ${sp.won?"b-pos":"b-neg"}">${sp.won?"WIN":"LOSS"}</span><span class="stag">Seed: ${esc(sp.seed)}</span><span class="stag">Act ${sp.act} · Fl ${sp.floor}</span><span class="stag">HP ${sp.hp}/${sp.max_hp}</span><span class="stag">Deck ${sp.deck_size}</span></div></div><div class="snap-expl">${esc(sp.explanation)}</div><div class="grid-2"><div>${optRows}</div><div>${cfRows}</div></div></div></div>`;
+  }
+
+  function renderRemovalsTab(sd, ov) {
+    const rows = Object.values(sd.cards).filter((c) => c.removal?.count > 0).sort((a, b) => b.removal.count - a.removal.count).slice(0, 40)
+      .map((c) => `<tr class="clickable" onclick="window._goCard('${sd.slice}','${c.id}','removal')"><td><strong>${esc(c.title)}</strong></td><td class="num mono">${fmtNum(c.removal.count)}</td><td class="num mono">${c.removal.share_pct}%</td><td class="num mono">${fmtNum(c.removal.by_act["1"]||0)} / ${fmtNum(c.removal.by_act["2"]||0)} / ${fmtNum(c.removal.by_act["3"]||0)}</td></tr>`).join("");
+    return `<div class="card-box"><div class="card-head"><h2>✂️ Permanent Removals — ${esc(ov.label)}</h2></div><table class="dt"><thead><tr><th>Card</th><th class="num">Count</th><th class="num">Share</th><th class="num">Act 1 / 2 / 3</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  function renderUpgradesTab(sd) {
+    const rows = Object.values(sd.cards).filter((c) => c.upgrade?.offered >= 10).sort((a, b) => b.upgrade.priority_rate - a.upgrade.priority_rate).slice(0, 50)
+      .map((c) => `<tr class="clickable" onclick="window._goCard('${sd.slice}','${c.id}','reward')"><td><strong>${esc(c.title)}</strong></td><td class="num mono"><strong>${(c.upgrade.priority_rate*100).toFixed(1)}%</strong></td><td class="num mono">${fmtNum(c.upgrade.chosen)}/${fmtNum(c.upgrade.offered)}</td></tr>`).join("");
+    return `<div class="card-box"><div class="card-head"><h2>🔨 Smith Upgrade Priority</h2></div><table class="dt"><thead><tr><th>Card</th><th class="num">Priority</th><th class="num">Chosen / Eligible</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  function renderAncientsTab(sd) {
+    const ancs = sd.ancients || [], sel = ancs.find((a) => a.id === STATE.selectedAncient) || ancs[0];
+    const rows = ancs.map((a) => `<tr class="clickable ${sel && a.id===sel.id?"selected":""}" onclick="window._pickAncient('${a.id}')"><td><strong>${esc(a.title)}</strong></td><td class="num mono">${(a.pick_rate*100).toFixed(1)}%</td><td class="num mono">${fmtNum(a.picked)}/${fmtNum(a.offered)}</td></tr>`).join("");
+    return `<div class="grid-2"><div class="card-box"><h2>🏺 Ancient Relics</h2><table class="dt"><thead><tr><th>Relic</th><th class="num">Pick%</th><th class="num">P/O</th></tr></thead><tbody>${rows}</tbody></table></div><div class="card-box">${sel ? `<h2>🏺 ${esc(sel.title)}</h2><p class="muted">${esc(sel.desc)}</p>${renderSnapshotStepper(sel.snapshots)}` : ""}</div></div>`;
+  }
+  window._pickAncient = (id) => { STATE.selectedAncient = id; STATE.snapIdx = 0; renderSliceView(STATE.sliceCache[STATE.view]); };
+  function renderCampfireTab(sd, ov) {
+    return `<div class="grid-2"><div class="card-box"><h2>🔥 ${esc(ov.label)} Campfire Curve</h2><div class="svg-box">${svgCampfireCurve(ov, "all")}</div></div><div class="card-box"><h2>🧬 Campfire Snapshots</h2>${renderSnapshotStepper(sd.campfire_snapshots)}</div></div>`;
+  }
+  function renderBossesTab(sd, ov) {
+    const bm = sd.boss_matchups || {};
+    return `<div class="grid-2">${["1","2","3"].map((a)=>`<div class="card-box"><h2>Act ${a} Bosses</h2><table class="dt"><thead><tr><th>Boss</th><th class="num">Faced</th><th class="num">WR</th><th class="num">Deaths</th></tr></thead><tbody>${(bm[a]||[]).map((b)=>`<tr><td>${esc(b.boss)}</td><td class="num mono">${fmtNum(b.faced)}</td><td class="num mono">${(b.win_rate*100).toFixed(1)}%</td><td class="num mono neg">${fmtNum(b.killed_by)}</td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
+  }
+
+  loadAll().catch((err) => {
+    $("gauntlet-root").innerHTML = `<div class="loading-box neg">Failed to load data bundle: ${esc(err.message)}</div>`;
+  });
+})();
+</script>
+</body>
+</html>
