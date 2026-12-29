@@ -1142,6 +1142,7 @@
   .dbg-wrap h2 { font-family: var(--mono); font-size: 16px; color: #7dd3fc; }
   .dbg-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
 </style>
+<link rel="stylesheet" href="./shared/fieldnotes.css">
 </head>
 <body>
 
@@ -1209,6 +1210,14 @@
         <button data-filter="COOP">4P Co-op</button>
       </div>
     </div>
+    <aside class="picture">
+      <h2>The Big Picture</h2>
+      <ul>
+        <li><b>Watch where the run breaks.</b> Some mistakes drain HP through Acts 1–2. Silent Shivs feel strong until the Floor 48–49 double boss. Blade Dance exhausts, and the damage dries up in a long fight.</li>
+        <li><b>Bread-and-butter decks win most often.</b> Roughly 85–90% of solo winners finished with 26–39 cards. The bot also won with <a href="#/explorer/builds">seven copies of Gather Light</a> when the offers lined up.</li>
+        <li><b>Human mistakes follow a strategy.</b> Players repeatedly bet on Accuracy. Even a highly randomized bot passed every time in our <a href="#/explorer/humans">calibration test</a>.</li>
+      </ul>
+    </aside>
     <div class="myth-jump-strip" id="myth-jump-strip"></div>
     <div class="myths-stack" id="myths-stack">
       <div class="loading-box">Loading parallel-universe results…</div>
@@ -1279,6 +1288,8 @@
 <div class="toast" id="toast">Done!</div>
 
 <script src="./shared/hand-view.js"></script>
+<script src="./shared/winning-decks.js"></script>
+<script src="./shared/fieldnotes.js"></script>
 <script src="./shared/twin-replay.js"></script>
 <script>
 (() => {
@@ -1471,6 +1482,7 @@
   window._setMode = (mode, resetEntry = false) => {
     const m = showMode(mode, resetEntry);
     if (m === "explorer" && STATE.view !== "OVERVIEW" && ROUTER.explorer === "/explorer") ROUTER.explorer = explorerRoute();
+    if (m === "explorer" && STATE.view === "OVERVIEW") ROUTER.explorer = "/explorer";
     pushRoute(routeForMode(m));
   };
 
@@ -2597,6 +2609,7 @@
     }).join("");
 
     $("app-root").innerHTML = `
+      <nav class="fieldlinks" aria-label="Research highlights"><a href="#/explorer/builds">Wild builds ↓</a><a href="#/explorer/inversion">1P → 4P picks ↓</a><a href="#/explorer/humans">Humans vs. bots ↓</a></nav>
       <section class="section card-box">
         <div class="card-head">
           <div><h2>📊 Master A10 Class Scorecard (${fmtNum(ov.total_games)} Blind-Seed Games · ${(ov.total_wins/ov.total_games*100).toFixed(2)}% Overall)</h2><p>Click any class row to inspect every card, removal, upgrade, Ancient relic &amp; real decision snapshot.</p></div>
@@ -2615,6 +2628,7 @@
         </div>
         <div class="svg-box">${STATE.deckMode === "compare" ? svgDeckCompare(ov) : svgDeckHistogram(ov.slices[STATE.deckSlice] || ov.slices[ov.slice_order[0]], STATE.deckStage)}</div>
       </section>
+      ${BTS.findings()}
       <section class="section grid-2">
         <div class="card-box"><div class="card-head"><div><h2>📉 Act 1 → 2 → 3 Skip Cliff</h2></div></div><div class="svg-box">${svgSkipCliff(ov)}</div></div>
         <div class="card-box"><div class="card-head"><div><h2>✂️ Card Removal Matrix</h2></div></div><div class="svg-box">${svgRemovalMatrix(ov)}</div></div>
@@ -2630,6 +2644,7 @@
         </div>
       </section>
     `;
+    BTS.mountFindings();
   }
 
   window._setDeckMode = (m) => { STATE.deckMode = m; renderOverview(); };
@@ -2942,6 +2957,14 @@
               <tr><td>Fool + Ironclad + Necrobinder + Regent</td><td class="num">87.1%</td></tr>
             </tbody>
           </table></div>
+          <div id="calibration">
+          <h3>Can a less consistent bot play like a human?</h3>
+          <p>We tested 36 ways to add randomness against <a class="fieldlink" href="#/explorer/humans">1,522 vanilla A10 runs from Spire Codex</a>. On fresh seeds, the closest fit for average players won 12.3% after class weighting. Just 31.1% of its deaths came in Act 1, compared with 47.3% for humans.</p>
+          <p>Even at high temperature, the bot passed Accuracy on all 31 eligible offers. Humans took 45 of 92. That points to different beliefs about what makes a winning deck. We compared separate runs, so we can’t tell how either side would play the same hand.</p>
+          <h3>Can we steer the bot toward an archetype?</h3>
+          <p>We froze the network and trained a simple classifier to read deck archetypes from its shared layers, the <strong>trunk</strong>. Across 1,200 runs, Act 3 predictions from the trunk scored 0.581 AUROC against 0.469 for the six spokes. Chance is 0.5. The signal is modest, and the network can already see the deck.</p>
+          <p>On 64 paired Defect seeds, favoring Frost and Focus in rewards, shops and removals raised the number of decks meeting the package threshold from <strong>24 to 46</strong>. Wins moved from 57 to 59 (p = 0.625). We could steer the draft. A win-rate benefit remains unproven.</p>
+          </div>
           <h3>The 100,000-game blind-seed dataset</h3>
           <ul>
             <li><strong>100,000</strong> Ascension 10 games on fresh seeds: 96,000 solo (6 classes × 16,000, unmodified spirenet v2.1 weights) + 4,000 co-op (v869). 85.05% overall.</li>
@@ -3030,6 +3053,7 @@
   }
 
   /** Map any hash (canonical or legacy v2/v3 like #myth/5, #DEFECT/card/X/reward) to a canonical route. */
+  const fieldRoutes = new Set(["builds","inversion","humans"]);
   function canonicalRoute(raw) {
     const parts = String(raw || "").replace(/^#?\/?/, "").split("/").filter(Boolean);
     const [a, b, c, d] = parts;
@@ -3044,6 +3068,7 @@
     if (a === "cfv" && DEBUG_CFV) return "/cfv";
     if (a === "explorer" || a === "overview") {
       const sl = b && resolveSlice(b);
+      if (fieldRoutes.has(b)) return `/explorer/${b}`;
       if (!sl) return "/explorer";
       const base = `/explorer/${slugify(sl)}`;
       if (c === "tab" && d) return d === "cards" ? base : `${base}/tab/${d}`;
@@ -3080,7 +3105,10 @@
       } else if (a === "explorer") {
         showMode("explorer");
         const sl = b && resolveSlice(b);
-        if (!sl) window._goOverview();
+        if (!sl) {
+          window._goOverview();
+          if (fieldRoutes.has(b)) $(b).scrollIntoView({behavior:"instant"});
+        }
         else if (c === "tab" && d) window._goSlice(sl, d);
         else if (c === "ancient" && d) window._goAncient(sl, d);
         else if (c) window._goCard(sl, c);
