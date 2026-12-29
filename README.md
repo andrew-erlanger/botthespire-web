@@ -1,6 +1,6 @@
 # botthespire.com
 
-Static GitHub Pages hosting for **BotTheSpire — 10-Move STS2 Gauntlet, 6-Spoke CFV Lab, 100K Meta Explorer & LLM Knowledge Dump** (`100,000` blind A10 games).
+Static GitHub Pages hosting for **BotTheSpire — 10-Move STS2 Gauntlet, All 10 Myths (Twin-Run Replay), 100K Meta Explorer, Inside the Brain & LLM Knowledge Dump** (`100,000` blind A10 games).
 
 - Live site: https://botthespire.com
 - LLM-readable index: https://botthespire.com/llms.txt

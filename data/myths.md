@@ -59,10 +59,15 @@ Every myth below was tested with **exact common-random-number (CRN) twin-world s
 | Scenario | Quadrant | Elite ΔP(win) | Human-Error ΔP(win) | Worst Spoke (L∞) | Summary |
 |---|---|---:|---:|---|---|
 | Dualcast vs Strike (DEFECT) | 🗡️ GM Razor's Edge | -4.60pp | +0.00pp | `flow` (0.44σ) | Cutting Dualcast gives Elite +4.6pp, but washes out (+0.0pp) under human execution slips. |
-| 22-Card Thin Cap (DEFECT) | 💀 Universal Blunder | -40.74pp | -47.57pp | `cushion` (6.71σ) | Human mistakes amplify the loss by 6.8pp (-40.7pp → -47.6pp) |
 | Never Rest (>45%) (REGENT) | 💀 Universal Blunder | -10.58pp | -15.09pp | `cushion` (2.04σ) | Human mistakes amplify the loss by 4.5pp (-10.6pp → -15.1pp) |
+| 22-Card Thin Cap (DEFECT) | 💀 Universal Blunder | -40.74pp | -47.57pp | `cushion` (6.71σ) | Human mistakes amplify the loss by 6.8pp (-40.7pp → -47.6pp) |
 | Silent Shivs (SILENT) | 💀 Universal Blunder | -8.08pp | -7.77pp | `cushion` (1.78σ) | Punishes both Elite (-8.1pp) and Human (-7.8pp) consistently |
+| Sovereign Blade Loop (REGENT) | 🧪 Elite-Only | -8.55pp | n/a (Elite-only) | `cushion` (1.92σ) | Elite Bot -8.6pp WR (n=152 triggered pairs, McNemar p=0.0106); human-error pilot paused for Wave 1. |
+| Pure Doom (NECROBINDER) | 🧪 Elite-Only | -17.68pp | n/a (Elite-only) | `scaling` (3.80σ) | Elite Bot -17.7pp WR (n=164 triggered pairs, McNemar p=8.171e-05); human-error pilot paused for Wave 1. |
 | Bash+ & Whirlwind (IRONCLAD) | 🛟 Human-Safe Bailout | -6.25pp | +2.70pp | `scaling` (1.64σ) | Skill-reversal trend: hurts Elite (-6.2pp), but trends safer for imperfect Human play (+2.7pp)! |
+| Claw Is Law (DEFECT) | 🧪 Elite-Only | -2.24pp | n/a (Elite-only) | `flow` (1.17σ) | Elite Bot -2.2pp WR (n=134 triggered pairs, McNemar p=0.6636); human-error pilot paused for Wave 1. |
+| Nock / Heavy Shot Loop (FOOL) | 🧪 Elite-Only | -16.34pp | n/a (Elite-only) | `boss_readiness` (2.37σ) | Elite Bot -16.3pp WR (n=153 triggered pairs, McNemar p=0.0001702); human-error pilot paused for Wave 1. |
+| 4P Ban Mend (COOP_4P) | 🧪 Elite-Only | -2.02pp | n/a (Elite-only) | `cushion` (0.39σ) | Elite Bot -2.0pp WR (n=198 triggered pairs, McNemar p=0.5572); human-error pilot paused for Wave 1. |
 
 ---
 Attribution: BotTheSpire (`https://botthespire.com`, Steam Workshop `#3864044787`) + upstream solo weights `YuuLuo/spirenet v2.1` (MIT).

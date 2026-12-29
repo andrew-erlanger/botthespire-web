@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Can You Outplay a 91% A10 Bot? — BotTheSpire 100K Gauntlet &amp; CFV Lab</title>
-<meta name="description" content="10 real Slay the Spire 2 decisions tested across 100,000 blind Ascension 10 games (91.6M decisions), D3 Counterfactual Visualizer (CFV), and 95.1% SAE mechanistic discovery.">
+<title>Can You Outplay a 91% A10 Superintelligence? — BotTheSpire 100K Gauntlet</title>
+<meta name="description" content="10 real Slay the Spire 2 decisions tested across 100,000 blind Ascension 10 games and paired parallel-universe simulations — then look inside the bot's brain.">
 <link rel="canonical" href="https://botthespire.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BotTheSpire">
 <meta property="og:url" content="https://botthespire.com/">
-<meta property="og:title" content="Can You Outplay a 91% A10 Bot? — BotTheSpire 100K Gauntlet &amp; CFV Lab">
-<meta property="og:description" content="10 real Slay the Spire 2 decisions tested across 100,000 blind Ascension 10 games (91.6M decisions), D3 Counterfactual Visualizer (CFV), and 95.1% SAE mechanistic discovery.">
+<meta property="og:title" content="Can You Outplay a 91% A10 Superintelligence? — BotTheSpire 100K Gauntlet">
+<meta property="og:description" content="10 real Slay the Spire 2 decisions tested across 100,000 blind Ascension 10 games and paired parallel-universe simulations — then look inside the bot's brain.">
 <meta property="og:image" content="https://botthespire.com/og-preview.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Can You Outplay a 91% A10 Bot? — BotTheSpire 100K Gauntlet &amp; CFV Lab">
-<meta name="twitter:description" content="10 real Slay the Spire 2 decisions tested across 100,000 blind Ascension 10 games (91.6M decisions), D3 Counterfactual Visualizer (CFV), and 95.1% SAE mechanistic discovery.">
+<meta name="twitter:title" content="Can You Outplay a 91% A10 Superintelligence? — BotTheSpire 100K Gauntlet">
+<meta name="twitter:description" content="10 real Slay the Spire 2 decisions tested across 100,000 blind Ascension 10 games and paired parallel-universe simulations — then look inside the bot's brain.">
 <meta name="twitter:image" content="https://botthespire.com/og-preview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<link rel="stylesheet" href="./shared/hand-view.css">
 <style>
   :root {
     --bg: #07090f;
@@ -938,79 +938,280 @@
   .pos { color: var(--emerald); }
   .neg { color: var(--crimson-soft); }
   .loading-box { padding: 52px 24px; text-align: center; color: var(--text-dim); font-size: 15px; font-family: var(--mono); }
+
+  /* =====================================================================
+     v3 LAYOUT — HIDEABLE LEFT SIDEBAR + TOP-RIGHT HEADER STRIP
+     ===================================================================== */
+  :root { --sb-w: 244px; --ts-h: 58px; }
+  .app { display: flex; min-height: 100vh; }
+  .sidebar {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--sb-w); z-index: 120;
+    background: rgba(6, 8, 14, 0.96); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 14px 12px 16px; gap: 6px;
+    transform: translateX(0); transition: transform 0.24s ease;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  }
+  .sb-head { display: flex; align-items: center; justify-content: space-between; height: calc(var(--ts-h) - 22px); padding: 0 6px 10px; border-bottom: 1px solid var(--border-cool); margin-bottom: 8px; }
+  .sb-title { font-family: var(--mono); font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; color: var(--text-muted); text-transform: uppercase; }
+  .sb-close { display: none; background: none; border: 1px solid var(--border-cool); color: var(--text-dim); border-radius: 8px; width: 32px; height: 32px; font-size: 16px; cursor: pointer; }
+  .sb-nav { display: flex; flex-direction: column; gap: 4px; }
+  .sb-link {
+    display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+    padding: 11px 12px; border-radius: 10px; border: 1px solid transparent; background: transparent;
+    color: var(--text-dim); font-family: var(--sans); font-size: 14px; font-weight: 700; cursor: pointer;
+    transition: background 0.14s, color 0.14s, border-color 0.14s;
+  }
+  .sb-link .ic { width: 22px; text-align: center; font-size: 15px; }
+  .sb-link:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
+  .sb-link.active { color: var(--gold-bright); background: linear-gradient(135deg, rgba(232, 168, 73, 0.20), rgba(232, 168, 73, 0.06)); border-color: rgba(232, 168, 73, 0.42); }
+  .sb-link:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 1px; }
+  .sb-link.debug { color: #7dd3fc; font-size: 12.5px; }
+  .sb-foot { margin-top: auto; padding: 12px 6px 0; border-top: 1px solid var(--border-cool); display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+  .sb-foot a { color: var(--text-dim); }
+  .sb-foot a:hover { color: var(--gold-bright); }
+  .sb-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 110; opacity: 0; transition: opacity 0.2s; }
+
+  .app-main { flex: 1; min-width: 0; margin-left: var(--sb-w); transition: margin-left 0.24s ease; }
+  body.sb-collapsed .sidebar { transform: translateX(calc(-100% - 30px)); visibility: hidden; transition: transform 0.24s ease, visibility 0s 0.24s; }
+  body.sb-collapsed .app-main { margin-left: 0; }
+
+  .topstrip {
+    position: sticky; top: 0; z-index: 100; height: var(--ts-h);
+    display: flex; align-items: center; gap: 12px; padding: 0 22px;
+    background: rgba(7, 9, 15, 0.88); border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+  .sb-toggle { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border-cool); background: var(--bg-card); color: var(--text); font-size: 17px; cursor: pointer; display: grid; place-items: center; flex: none; }
+  .sb-toggle:hover { border-color: var(--gold); }
+  .sb-toggle:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+  .ts-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .ts-social { display: flex; align-items: center; gap: 4px; }
+  .ts-social a { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); font-size: 12.5px; font-weight: 700; padding: 6px 8px; border-radius: 8px; }
+  .ts-social a:hover { color: #fff; background: rgba(255, 255, 255, 0.05); text-decoration: none; }
+  .ts-social svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+
+  @media (max-width: 900px) {
+    .app-main { margin-left: 0 !important; }
+    .sidebar { transform: translateX(calc(-100% - 30px)); width: min(84vw, 290px); box-shadow: 20px 0 60px rgba(0, 0, 0, 0.6); }
+    body.sb-open .sidebar { transform: translateX(0); }
+    body.sb-open .sb-backdrop { display: block; opacity: 1; }
+    .sb-close { display: grid; place-items: center; }
+    .topstrip { padding: 0 12px; gap: 9px; }
+    .ts-right { gap: 6px; }
+    .ts-social a span { display: none; }
+    .ts-social a { padding: 6px; }
+  }
+  @media (max-width: 420px) {
+    .brand-mark > span:last-child { display: none; }
+  }
+
+  /* =====================================================================
+     v3 HERO — 2 KPIs ONLY, TOP-RIGHT JUMP BUTTONS
+     ===================================================================== */
+  .hero-jumps { position: absolute; top: 18px; right: 18px; z-index: 2; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+  .hero-jump { display: inline-flex; align-items: center; gap: 7px; justify-content: flex-start; padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 800; color: #e9eefb; background: rgba(13, 18, 31, 0.92); border: 1px solid rgba(232, 168, 73, 0.32); cursor: pointer; transition: border-color 0.14s, transform 0.14s; }
+  .hero-jump:hover { border-color: var(--gold); transform: translateY(-1px); }
+  .hero-cta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; }
+  .btn-results { font-family: var(--sans); font-size: 15px; font-weight: 800; color: #e9eefb; padding: 15px 24px; border-radius: 13px; background: rgba(13, 18, 31, 0.9); border: 1px solid rgba(148, 163, 184, 0.35); cursor: pointer; transition: border-color 0.14s, color 0.14s; }
+  .btn-results:hover { border-color: var(--gold); color: var(--gold-bright); }
+  .kpi-duo { position: relative; z-index: 1; margin-top: 38px; padding-top: 26px; border-top: 1px solid rgba(232, 168, 73, 0.16); display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .kpi-big { text-align: center; }
+  .kpi-big .v { display: block; font-family: var(--serif); font-weight: 900; font-size: clamp(34px, 5vw, 52px); line-height: 1; color: var(--gold-bright); letter-spacing: 0.01em; }
+  .kpi-big .l { display: block; margin-top: 8px; font-size: 14px; font-weight: 700; color: #fff; }
+  .kpi-big .s { display: block; margin-top: 3px; font-size: 12.5px; color: var(--text-dim); }
+  @media (max-width: 760px) {
+    .hero-jumps { position: relative; top: 0; right: 0; flex-direction: row; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+  }
+  @media (max-width: 520px) {
+    .kpi-duo { grid-template-columns: 1fr; gap: 22px; }
+    .hero-cta-row { flex-direction: column; align-items: stretch; }
+    .btn-results { width: 100%; }
+  }
+
+  /* =====================================================================
+     v3 GAUNTLET QUESTION — BIG CLASS BADGE + STAT STRIP
+     ===================================================================== */
+  .q-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  .class-badge { font-family: var(--serif); font-weight: 900; font-size: clamp(18px, 2.6vw, 24px); letter-spacing: 0.12em; padding: 8px 18px; border-radius: 12px; border: 2px solid currentColor; text-transform: uppercase; line-height: 1.1; }
+  .q-loc { font-family: var(--mono); font-size: 13px; font-weight: 700; color: #d6dce8; letter-spacing: 0.03em; }
+  .q-stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+  .q-stat { display: flex; align-items: center; gap: 9px; padding: 8px 14px 8px 10px; border-radius: 11px; background: rgba(7, 10, 17, 0.82); border: 1px solid rgba(255, 255, 255, 0.09); }
+  .q-stat .qi { font-size: 16px; width: 22px; text-align: center; }
+  .q-stat .qk { display: block; font-family: var(--mono); font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; }
+  .q-stat .qv { display: block; font-size: 14px; font-weight: 800; color: #fff; line-height: 1.2; }
+
+  /* =====================================================================
+     v3 REVEAL + MYTH CARDS — CONFIDENT VERDICT, BULLETS, ACCORDIONS
+     ===================================================================== */
+  .verdict2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; padding: 18px 22px; border-radius: 14px; margin-bottom: 16px; animation: stampSlam 0.42s ease; }
+  .verdict2.win { background: rgba(52, 211, 153, 0.10); border: 1px solid rgba(52, 211, 153, 0.45); }
+  .verdict2.loss { background: rgba(229, 72, 77, 0.10); border: 1px solid rgba(229, 72, 77, 0.45); }
+  .verdict2 .vw { font-family: var(--serif); font-weight: 900; font-size: clamp(22px, 3vw, 32px); letter-spacing: 0.04em; }
+  .verdict2.win .vw { color: #6ee7b7; }
+  .verdict2.loss .vw { color: #fca5a5; }
+  .verdict2 .vm { font-family: var(--serif); font-weight: 900; font-size: clamp(22px, 3vw, 32px); letter-spacing: 0.04em; color: #fff; }
+  .bullets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .bullets > li { position: relative; padding-left: 22px; font-size: 15.5px; line-height: 1.6; color: #dde3ee; max-width: 860px; }
+  .bullets > li::before { content: ""; position: absolute; left: 4px; top: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+  .bl-k { font-weight: 800; color: var(--gold-bright); margin-right: 6px; }
+  .dtree { margin-top: 6px; display: grid; gap: 4px; font-family: var(--mono); font-size: 13px; line-height: 1.5; color: #d6dce8; }
+  .dtree div { padding: 6px 10px; border-radius: 8px; background: rgba(7, 10, 17, 0.7); border-left: 3px solid rgba(232, 168, 73, 0.5); }
+  .dtree .kw { font-weight: 800; color: #7dd3fc; margin-right: 6px; }
+  .bullets > li.bottom strong { color: #fff; font-weight: 800; }
+  .acc-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+  details.acc { border: 1px solid var(--border-cool); border-radius: 13px; background: rgba(8, 11, 20, 0.6); overflow: hidden; }
+  details.acc[open] { border-color: rgba(232, 168, 73, 0.38); }
+  details.acc > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14.5px; color: #fff; }
+  details.acc > summary::-webkit-details-marker { display: none; }
+  details.acc > summary .chev { transition: transform 0.18s; color: var(--gold); font-size: 12px; }
+  details.acc[open] > summary .chev { transform: rotate(90deg); }
+  details.acc > summary .hint { font-weight: 600; color: var(--text-dim); font-size: 13px; }
+  details.acc > summary:hover { background: rgba(255, 255, 255, 0.025); }
+  details.acc > summary:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; }
+  .acc-body { padding: 4px 16px 16px; }
+  .data-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .data-grid { grid-template-columns: 1fr; } }
+  .twin-missing { padding: 14px; border-radius: 10px; background: rgba(148, 163, 184, 0.06); color: var(--text-dim); font-size: 13px; }
+
+  .mcard2 { background: linear-gradient(180deg, rgba(19, 26, 42, 0.92), rgba(11, 15, 25, 0.96)); border: 1px solid var(--border-cool); border-left: 4px solid var(--mc); border-radius: 18px; padding: 24px 26px; scroll-margin-top: 80px; }
+  .mcard2.hidden { display: none; }
+  .mcard2.flash { box-shadow: 0 0 0 2px var(--gold-bright); }
+  @media (max-width: 640px) { .mcard2 { padding: 18px 16px; } }
+  .mc2-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 12px; }
+  .mc2-badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .mc2-myth { margin: 0; font-size: 15px; color: var(--text-dim); font-style: italic; max-width: 820px; }
+  .mc2-myth b { font-style: normal; color: var(--text-muted); font-size: 11px; letter-spacing: 0.1em; margin-right: 6px; font-family: var(--mono); }
+  .mc2-verdict { margin: 6px 0 16px; font-family: var(--serif); font-weight: 900; font-size: clamp(22px, 2.8vw, 30px); letter-spacing: 0.03em; color: #fff; }
+  .mc2-verdict .busted { color: #fca5a5; margin-right: 10px; }
+  .mc2-verdict .shock { color: #fde68a; margin-right: 10px; }
+  .class-badge.sm { font-size: 14px; padding: 5px 12px; border-width: 1.5px; }
+
+  /* =====================================================================
+     v3 INSIDE THE BRAIN — EDITORIAL TECHNICAL HUB
+     ===================================================================== */
+  .brain2 { max-width: 920px; margin: 0 auto; padding: 40px 24px 72px; }
+  .brain2 h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(28px, 4vw, 44px); line-height: 1.12; margin: 0 0 14px; color: #fff; }
+  .brain2 .lede { font-size: 17px; color: #c7d0e0; line-height: 1.65; margin: 0 0 22px; }
+  .chap-jumps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 34px; }
+  .chap-jumps a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--border-cool); background: var(--bg-card); color: #e9eefb; font-weight: 700; font-size: 13px; }
+  .chap-jumps a:hover { border-color: var(--gold); text-decoration: none; color: var(--gold-bright); }
+  .chap { padding: 34px 0 10px; border-top: 1px solid var(--border-cool); scroll-margin-top: 70px; }
+  .chap-num { font-family: var(--mono); font-size: 11.5px; font-weight: 800; letter-spacing: 0.16em; color: var(--gold); text-transform: uppercase; }
+  .chap h2 { font-family: var(--serif); font-size: clamp(22px, 3vw, 30px); font-weight: 800; color: #fff; margin: 6px 0 14px; line-height: 1.2; }
+  .chap h3 { font-size: 17px; font-weight: 800; color: var(--gold-bright); margin: 26px 0 10px; }
+  .chap p { font-size: 15.5px; line-height: 1.72; color: #d3dae6; margin: 0 0 14px; }
+  .chap ul { margin: 0 0 16px; padding-left: 20px; }
+  .chap li { font-size: 15px; line-height: 1.66; color: #d3dae6; margin-bottom: 8px; }
+  .chap li strong, .chap p strong { color: #fff; }
+  .chap code { font-family: var(--mono); font-size: 0.88em; background: rgba(148, 163, 184, 0.1); padding: 1px 5px; border-radius: 5px; color: #e2e8f0; }
+  .callout { border-left: 3px solid var(--gold); background: rgba(232, 168, 73, 0.06); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 0 0 18px; font-size: 14.5px; color: #e5e9f0; line-height: 1.6; }
+  .spoke-list { list-style: none; padding: 0 !important; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
+  @media (max-width: 680px) { .spoke-list { grid-template-columns: 1fr; } }
+  .spoke-list li { padding-left: 16px; position: relative; margin: 0; }
+  .spoke-list li::before { content: ""; position: absolute; left: 0; top: 8px; width: 8px; height: 8px; border-radius: 2px; background: var(--sc); }
+  .spoke-list li b { color: var(--sc); }
+  .ed-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0 18px; }
+  .ed-table th { text-align: left; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border-cool); padding: 8px 10px; }
+  .ed-table td { padding: 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); color: #d3dae6; vertical-align: top; line-height: 1.5; }
+  .ed-table td:first-child { font-weight: 700; color: #fff; white-space: nowrap; }
+  .ed-table tr.us td { background: rgba(232, 168, 73, 0.06); }
+  .ed-table .num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+  .tbl-scroll { overflow-x: auto; }
+  .arch-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: stretch; margin: 6px 0 20px; }
+  @media (max-width: 760px) { .arch-flow { grid-template-columns: 1fr 1fr; } }
+  .af-box { border: 1px solid var(--border-cool); background: var(--bg-card); border-radius: 12px; padding: 12px; font-size: 12.5px; color: var(--text-dim); line-height: 1.45; position: relative; }
+  .af-box b { display: block; color: #fff; font-size: 13.5px; margin-bottom: 4px; }
+  .af-box.ours { border-color: rgba(232, 168, 73, 0.55); background: rgba(232, 168, 73, 0.07); }
+  .af-box.ours b { color: var(--gold-bright); }
+  .tier-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+  .tier { font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 9px; border: 1px solid var(--tc); color: var(--tc); background: rgba(0, 0, 0, 0.25); }
+  .tier small { display: block; color: var(--text-dim); font-weight: 600; font-size: 10.5px; }
+  .stage-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 4px 0 18px; }
+  @media (max-width: 680px) { .stage-row { grid-template-columns: 1fr; } }
+  .stage { border: 1px solid var(--border-cool); border-radius: 12px; padding: 12px; background: var(--bg-card); font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+  .stage b { display: block; color: #fff; font-size: 14px; margin-bottom: 3px; }
+  .brain-src { font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+  /* Debug-only CFV page (?debug=cfv) */
+  .dbg-wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+  .dbg-wrap h2 { font-family: var(--mono); font-size: 16px; color: #7dd3fc; }
+  .dbg-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand-mark" onclick="window._setMode('gauntlet', true)">
-      <span class="brand-sigil"><span class="brand-sigil-in">⚔️</span></span>
-      <span>BOT THE SPIRE</span>
-      <span class="brand-domain">botthespire.com</span>
-    </div>
-    <nav class="mode-tabs" role="tablist" aria-label="Primary Views">
-      <button class="mode-tab active" id="tab-gauntlet" role="tab" onclick="window._setMode('gauntlet')">⚔️ 10-Move Gauntlet</button>
-      <button class="mode-tab" id="tab-cfv" role="tab" onclick="window._setMode('cfv')">🧭 CFV Lab</button>
-      <button class="mode-tab" id="tab-myths" role="tab" onclick="window._setMode('myths')">🔥 All 10 Myths</button>
-      <button class="mode-tab" id="tab-explorer" role="tab" onclick="window._setMode('explorer')"><span id="tab-explorer-lbl">🔬 100K Explorer</span></button>
-      <button class="mode-tab" id="tab-brain" role="tab" onclick="window._setMode('brain')">🧠 Inside the Brain</button>
+<div class="app" id="app">
+<aside class="sidebar" id="sidebar" aria-label="Site navigation">
+  <div class="sb-head">
+    <span class="sb-title">Navigate</span>
+    <button class="sb-close" id="sb-close" type="button" aria-label="Close menu">✕</button>
+  </div>
+  <nav class="sb-nav" aria-label="Primary views">
+    <button class="sb-link active" id="tab-gauntlet" type="button" data-mode="gauntlet"><span class="ic">⚔️</span><span>10-Move Gauntlet</span></button>
+    <button class="sb-link" id="tab-myths" type="button" data-mode="myths"><span class="ic">🔥</span><span>All 10 Myths</span></button>
+    <button class="sb-link" id="tab-explorer" type="button" data-mode="explorer"><span class="ic">🔬</span><span id="tab-explorer-lbl">100K Explorer</span></button>
+    <button class="sb-link" id="tab-brain" type="button" data-mode="brain"><span class="ic">🧠</span><span>Inside the Brain</span></button>
+  </nav>
+  <div class="sb-foot">
+    <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864044787" target="_blank" rel="noopener">⬇ Free Steam Workshop Mod</a>
+    <a href="https://github.com/andrew-erlanger/BotTheSpire" target="_blank" rel="noopener">GitHub source &amp; Lean proofs</a>
+    <a href="./llms.txt" target="_blank" rel="noopener">llms.txt data dump</a>
+  </div>
+</aside>
+<div class="sb-backdrop" id="sb-backdrop"></div>
+
+<div class="app-main">
+<header class="topstrip">
+  <button class="sb-toggle" id="sb-toggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="true">☰</button>
+  <div class="brand-mark" id="brand-home" role="link" tabindex="0">
+    <span class="brand-sigil"><span class="brand-sigil-in">⚔️</span></span>
+    <span>BOT THE SPIRE</span>
+  </div>
+  <div class="ts-right">
+    <nav class="ts-social" aria-label="Elsewhere">
+      <a href="https://github.com/andrew-erlanger/BotTheSpire" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.38 7.86 10.9.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg><span>GitHub</span></a>
+      <a href="https://www.youtube.com/watch?v=yngqc9YJM1Q" target="_blank" rel="noopener" aria-label="YouTube demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span>YouTube</span></a>
+      <a href="https://x.com/intent/post?text=Can%20you%20outplay%20a%2091%25%20A10%20superintelligence%3F%20%E2%9A%94%EF%B8%8F&amp;url=https%3A%2F%2Fbotthespire.com" target="_blank" rel="noopener" aria-label="Share on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg><span>Share</span></a>
     </nav>
-    <div class="topbar-right">
-      <a class="btn-steam-mini" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864044787" target="_blank" rel="noopener">⬇ Free Steam Mod</a>
-    </div>
+    <a class="btn-steam-mini" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864044787" target="_blank" rel="noopener">⬇ Free Steam Mod</a>
   </div>
 </header>
 
-<!-- TAB 1: 10-MOVE GAUNTLET (DEFAULT LANDING) -->
+<!-- VIEW 1: 10-MOVE GAUNTLET (DEFAULT LANDING) -->
 <section class="mode-panel active" id="panel-gauntlet">
   <div class="gauntlet-stage" id="gauntlet-root">
     <div class="loading-box">Igniting the Spire · Loading 100,000 blind A10 games…</div>
   </div>
 </section>
 
-<!-- TAB 2: CFV LAB (EMBEDDED D3.JS V7 COUNTERFACTUAL VISUALIZER) -->
+<!-- DEBUG ONLY (?debug=cfv): raw CFV scenario browser — never linked in Wave 1 UI -->
 <section class="mode-panel" id="panel-cfv">
-  <div class="wrap cfv-page">
-    <div class="cfv-hero-strip">
-      <div>
-        <h2>🧭 CFV Lab — Counterfactual Visualizer</h2>
-        <p>Watch a single decision snowball across 25 floors into <strong>n = ∞</strong> on exact matched Ascension 10 seeds — comparing our <strong>6-Spoke Mechanistic Hexagon</strong> under <strong>Elite Bot</strong> vs. <strong>Human-Error</strong> pilots.</p>
-      </div>
-      <div class="cfv-formula-pill">
-        <span><b>cfd</b>(s, c, n) := φ(f(alt(s, c), n)) − φ(f(s, n))</span>
-        <span class="cfv-live-tag" id="cfv-runs-pill">Loading…</span>
-      </div>
-    </div>
-    <div id="cfv-root">
-      <div class="loading-box">Loading real THICK counterfactual trajectories…</div>
-    </div>
-  </div>
+  <div class="dbg-wrap" id="cfv-root"></div>
 </section>
 
-<!-- TAB 3: ALL 10 MYTHS -->
+<!-- VIEW 2: ALL 10 MYTHS -->
 <section class="mode-panel" id="panel-myths">
   <div class="wrap myths-page">
     <div class="stage-head">
       <div>
-        <h2>🔥 Top 10 Slay the Spire 2 Myths — Parallel-Universe Proof Gallery</h2>
-        <p id="myths-sub">Every bar below comes from exact full-game twin-world simulations on identical Ascension 10 seeds (<strong>100,000 blind games</strong>): <strong>World A (Bot Free)</strong> vs. <strong>World B (Human Dogma)</strong>.</p>
+        <h2>🔥 All 10 Myths — Busted in Parallel Universes</h2>
+        <p id="myths-sub">Each myth was forced onto the exact same Ascension 10 seeds the bot played freely. Same shuffles, same fights — only the decision changes.</p>
       </div>
       <div class="seg" id="myth-filter-seg">
-        <button class="active" onclick="window._filterMyths('ALL', this)">All 10</button>
-        <button onclick="window._filterMyths('MACRO', this)">Macro</button>
-        <button onclick="window._filterMyths('CLASS', this)">Class-Specific</button>
-        <button onclick="window._filterMyths('COOP', this)">4P Co-op</button>
+        <button class="active" data-filter="ALL">All 10</button>
+        <button data-filter="MACRO">Macro</button>
+        <button data-filter="CLASS">Class-Specific</button>
+        <button data-filter="COOP">4P Co-op</button>
       </div>
     </div>
     <div class="myth-jump-strip" id="myth-jump-strip"></div>
     <div class="myths-stack" id="myths-stack">
-      <div class="loading-box">Loading Parallel-Universe proofs…</div>
+      <div class="loading-box">Loading parallel-universe results…</div>
     </div>
   </div>
 </section>
 
-<!-- TAB 4: 100K EXPLORER -->
+<!-- VIEW 3: 100K EXPLORER -->
 <section class="mode-panel" id="panel-explorer">
   <div class="explorer-subbar">
     <div class="nav-inner">
@@ -1027,9 +1228,9 @@
   </div>
 </section>
 
-<!-- TAB 5: INSIDE THE BRAIN (95.1% SAME-FLOOR SAE DISCOVERY) -->
+<!-- VIEW 4: INSIDE THE BRAIN -->
 <section class="mode-panel" id="panel-brain">
-  <div class="wrap brain-page" id="brain-root">
+  <div class="brain-page" id="brain-root">
     <div class="loading-box">Loading Mechanistic SAE Discovery…</div>
   </div>
 </section>
@@ -1060,20 +1261,26 @@
       <a class="link-pill" href="https://github.com/andrew-erlanger/BotTheSpire" target="_blank" rel="noopener">💻 Open-Source GitHub</a>
       <a class="link-pill" href="./llms.txt" target="_blank" rel="noopener">🤖 LLM Data Dump (llms.txt)</a>
       <a class="link-pill" href="https://github.com/YuuLuo/spirenet" target="_blank" rel="noopener">🙏 YuuLuo/spirenet (MIT)</a>
-      <a class="link-pill" href="https://spire-codex.com" target="_blank" rel="noopener">🌐 Spire Codex (Humans)</a>
+      <a class="link-pill" href="https://spire-codex.com" target="_blank" rel="noopener">🌐 Spire Codex</a>
     </div>
   </div>
 </footer>
+</div><!-- /app-main -->
+</div><!-- /app -->
+
 
 <div class="cfv-tooltip" id="cfv-tooltip"></div>
 <div class="chart-tip" id="chart-tip"></div>
 <div class="toast" id="toast">Done!</div>
 
+<script src="./shared/hand-view.js"></script>
+<script src="./shared/twin-replay.js"></script>
 <script>
 (() => {
   const DATA_BASE = "./meta-explorer-10k";
   const CFV_URL = "./cfv/cfv_data.json";
-  const CODEX_URL = "./spire-codex/humans_vs_bots_summary.json";
+  const CATALOG_URL = "./shared/card-catalog.json";
+  const DEBUG_CFV = /(?:^|[?&])debug=cfv(?:&|$)/.test(location.search);
 
   const CLASS_COLORS = {
     MACRO: { color: "#e8a849", bg: "rgba(232,168,73,0.16)" },
@@ -1086,64 +1293,17 @@
     COOP_4P: { color: "#2dd4bf", bg: "rgba(45,212,191,0.16)" },
   };
 
-  const SPOKE_COLORS = {
-    scaling: "#f8ce7d",
-    defense: "#5cc8ff",
-    survival: "#f07178",
-    cushion: "#fb923c",
-    flow: "#c084fc",
-    boss_readiness: "#34d399",
-    pwin: "#ffe09e",
-  };
-
   const STATE = {
-    overview: null,
-    twin: null,
-    viper: null,
-    codex: null,
-    cfv: null,
-    sliceCache: {},
-    mode: "gauntlet",         // "gauntlet" | "cfv" | "myths" | "explorer" | "brain"
-    gauntletScreen: "entry",  // "entry" | "round" | "final"
-    roundIdx: 0,
-    answers: {},
-    justShook: false,
-    mythFilter: "ALL",
-    dualcastMode: "cost1",
-    dualcastHandIdx: 0,
-    // CFV Lab state
-    cfvScenIdx: 0,
-    cfvPilot: "elite",        // "elite" | "human" | "compare"
-    cfvStepIdx: 10,           // 0..25 or 26 (n = inf)
-    cfvScaleMode: "norm",     // "norm" | "raw"
-    cfvSlopeColor: true,
-    cfvShowDeriv: true,
-    cfvVisibleSpokes: new Set(["scaling", "defense", "survival", "cushion", "flow", "boss_readiness"]),
-    cfvFocusedSpoke: null,
-    cfvTpIdx: 0,
-    cfvPlaying: false,
-    cfvPlayTimer: null,
-    cfvShellBuilt: false,
-    // Explorer state
-    view: "OVERVIEW",
-    subTab: "cards",
-    selectedCard: null,
-    selectedAncient: null,
-    dossierFocus: "reward",
-    slicerMode: "act",
-    snapIdx: 0,
-    snapMode: "reward",
-    cardSearch: "",
-    cardRarity: "ALL",
-    cardFilter: "ALL",
-    cardSort: "pick_rate",
-    deckMode: "compare",
-    deckSlice: "DEFECT",
-    deckStage: "winloss",
-    cfSlice: "DEFECT",
-    cfAct: "all",
-    eliteSlice: "ALL_SOLO",
+    overview: null, twin: null, viper: null, cfv: null, sliceCache: {},
+    mode: "gauntlet", gauntletScreen: "entry", roundIdx: 0, answers: {}, justShook: false,
+    mythFilter: "ALL", dualcastMode: "cost1", openAcc: new Set(), dbgScen: 0,
+    // Explorer state (unchanged from v2)
+    view: "OVERVIEW", subTab: "cards", selectedCard: null, selectedAncient: null, dossierFocus: "reward",
+    slicerMode: "act", snapIdx: 0, snapMode: "reward", cardSearch: "", cardRarity: "ALL", cardFilter: "ALL",
+    cardSort: "pick_rate", deckMode: "compare", deckSlice: "DEFECT", deckStage: "winloss",
+    cfSlice: "DEFECT", cfAct: "all", eliteSlice: "ALL_SOLO",
   };
+  const MODES = ["gauntlet", "myths", "explorer", "brain", "cfv"];
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1157,12 +1317,10 @@
 
   function showToast(msg) {
     const t = $("toast");
-    t.textContent = msg;
-    t.classList.add("show");
+    t.textContent = msg; t.classList.add("show");
     clearTimeout(window._toastTimer);
     window._toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
   }
-
   const tipEl = $("chart-tip");
   window._showTip = (ev, html) => {
     tipEl.innerHTML = html; tipEl.style.display = "block";
@@ -1170,47 +1328,70 @@
     tipEl.style.top = `${Math.max(8, Math.min(window.innerHeight - 140, ev.clientY + 14))}px`;
   };
   window._hideTip = () => { tipEl.style.display = "none"; };
+  function setHash(h) { try { history.replaceState(null, "", `${location.pathname}${location.search}#${h}`); } catch (_) {} }
 
-  function showCfvTip(evt, html) {
-    const tip = $("cfv-tooltip");
-    tip.innerHTML = html;
-    tip.classList.add("show");
-    const pad = 14;
-    const tw = tip.offsetWidth || 230, th = tip.offsetHeight || 84;
-    let x = evt.clientX + pad, y = evt.clientY - th / 2;
-    if (x + tw > window.innerWidth - 10) x = evt.clientX - tw - pad;
-    if (y < 10) y = 10;
-    if (y + th > window.innerHeight - 10) y = window.innerHeight - th - 10;
-    tip.style.left = `${x}px`;
-    tip.style.top = `${y}px`;
+  // ---------------------------------------------------------------- sidebar
+  const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
+  function syncToggleAria() {
+    const open = isMobile() ? document.body.classList.contains("sb-open") : !document.body.classList.contains("sb-collapsed");
+    $("sb-toggle").setAttribute("aria-expanded", String(open));
   }
-  function hideCfvTip() { $("cfv-tooltip").classList.remove("show"); }
+  function setupSidebar() {
+    try { if (localStorage.getItem("bts-sb-collapsed") === "1") document.body.classList.add("sb-collapsed"); } catch (_) {}
+    $("sb-toggle").addEventListener("click", () => {
+      if (isMobile()) document.body.classList.toggle("sb-open");
+      else {
+        document.body.classList.toggle("sb-collapsed");
+        try { localStorage.setItem("bts-sb-collapsed", document.body.classList.contains("sb-collapsed") ? "1" : "0"); } catch (_) {}
+      }
+      syncToggleAria();
+    });
+    const closeDrawer = () => { document.body.classList.remove("sb-open"); syncToggleAria(); };
+    $("sb-close").addEventListener("click", closeDrawer);
+    $("sb-backdrop").addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("sb-open")) closeDrawer(); });
+    document.querySelectorAll(".sb-link[data-mode]").forEach((b) => b.addEventListener("click", () => {
+      window._setMode(b.dataset.mode, b.dataset.mode === "gauntlet");
+      if (isMobile()) closeDrawer();
+    }));
+    const home = () => window._setMode("gauntlet", true);
+    $("brand-home").addEventListener("click", home);
+    $("brand-home").addEventListener("keydown", (e) => { if (e.key === "Enter") home(); });
+    if (DEBUG_CFV) {
+      const b = document.createElement("button");
+      b.className = "sb-link debug"; b.id = "tab-cfv"; b.type = "button"; b.dataset.mode = "cfv";
+      b.innerHTML = `<span class="ic">🛠</span><span>CFV data (debug)</span>`;
+      b.addEventListener("click", () => { window._setMode("cfv"); if (isMobile()) closeDrawer(); });
+      document.querySelector(".sb-nav").appendChild(b);
+    }
+    window.addEventListener("resize", syncToggleAria);
+    syncToggleAria();
+    document.querySelectorAll("#myth-filter-seg button").forEach((b) => b.addEventListener("click", () => window._filterMyths(b.dataset.filter, b)));
+  }
 
-  function setHash(h) { try { history.replaceState(null, "", `#${h}`); } catch (_) {} }
-
+  // ---------------------------------------------------------------- data
   async function loadAll() {
-    const [ovRes, twRes, vpRes, cfvRes, codexRes] = await Promise.all([
+    const [ovRes, twRes, vpRes, cfvRes] = await Promise.all([
       fetch(`${DATA_BASE}/overview.json`),
       fetch(`${DATA_BASE}/twin_world_top10.json`).catch(() => null),
       fetch(`${DATA_BASE}/viper_trees.json`).catch(() => null),
       fetch(CFV_URL).catch(() => null),
-      fetch(CODEX_URL).catch(() => null),
+      BTS.HandView.loadCatalog(CATALOG_URL),
     ]);
     if (!ovRes.ok) throw new Error(`HTTP ${ovRes.status} loading overview.json`);
     STATE.overview = await ovRes.json();
     STATE.twin = (twRes && twRes.ok) ? await twRes.json() : null;
     STATE.viper = (vpRes && vpRes.ok) ? await vpRes.json() : null;
-    STATE.cfv = (cfvRes && cfvRes.ok) ? await cfvRes.json() : null;
-    STATE.codex = (codexRes && codexRes.ok) ? await codexRes.json() : null;
+    STATE.cfv = (cfvRes && cfvRes.ok) ? await cfvRes.json().catch(() => null) : null;
 
     hydrateGlobalChrome();
     STATE._mythSpecs = buildMythSpecs();
+    augmentMythSpecs(STATE._mythSpecs);
     renderAllMythsPage();
     renderBrainTab();
     setupGlobalSearch();
     renderNavPills();
     renderOverview();
-    if (STATE.cfv) initCfvDefaultStep();
     applyHashOrDefault();
   }
 
@@ -1226,59 +1407,38 @@
   function hydrateGlobalChrome() {
     const ov = STATE.overview;
     const kTag = shortK(ov.total_games);
-    const defWr = ov.slices.DEFECT ? Math.round(ov.slices.DEFECT.win_rate * 100) : 91;
-    $("tab-explorer-lbl").textContent = `🔬 ${kTag} Explorer`;
-    document.title = `Can You Outplay a ${defWr}% A10 Bot? — BotTheSpire ${kTag} Gauntlet & CFV Lab`;
+    $("tab-explorer-lbl").textContent = `${kTag} Explorer`;
     const decM = ov.total_decisions >= 1e6 ? `${(ov.total_decisions / 1e6).toFixed(1)}M` : fmtNum(ov.total_decisions);
-    $("footer-meta").textContent = `Dataset generated ${ov.generated_utc} · ${fmtNum(ov.total_games)} blind A10 games (${decM} decisions, ${fmtNum(ov.total_deck_checks)} verified deck checks, ${ov.total_deck_mismatches} mismatches) · ${fmtNum(ov.total_gpu_probes)} GPU causal probes.`;
-    if (STATE.cfv) {
-      const totGames = STATE.cfv.scenarios.reduce((acc, s) => acc + (s.elite.n_total + s.human.n_total) * 2, 0);
-      $("cfv-runs-pill").textContent = `${totGames.toLocaleString()} Paired A10 Games · ${STATE.cfv.scenarios.length} Scenarios`;
-    }
+    $("footer-meta").textContent = `Dataset generated ${ov.generated_utc} · ${fmtNum(ov.total_games)} blind A10 games (${decM} decisions, ${fmtNum(ov.total_deck_checks)} verified deck checks, ${ov.total_deck_mismatches} mismatches).`;
   }
 
   window._setMode = (mode, resetEntry = false) => {
-    if (STATE.mode === "cfv" && mode !== "cfv") stopCfvPlay();
+    if (mode === "cfv" && !DEBUG_CFV) mode = "gauntlet";
     STATE.mode = mode;
-    ["gauntlet", "cfv", "myths", "explorer", "brain"].forEach((m) => {
+    MODES.forEach((m) => {
       const tb = $(`tab-${m}`), pn = $(`panel-${m}`);
-      if (tb) tb.classList.toggle("active", m === mode);
+      if (tb) { tb.classList.toggle("active", m === mode); if (m === mode) tb.setAttribute("aria-current", "page"); else tb.removeAttribute("aria-current"); }
       if (pn) pn.classList.toggle("active", m === mode);
     });
     if (mode === "gauntlet") {
       if (resetEntry) STATE.gauntletScreen = "entry";
       renderGauntlet();
       setHash(STATE.gauntletScreen === "round" ? `gauntlet/${STATE.roundIdx + 1}` : STATE.gauntletScreen === "final" ? "gauntlet/final" : "gauntlet");
-    } else if (mode === "cfv") {
-      renderCfvLab();
-      const sc = STATE.cfv?.scenarios?.[STATE.cfvScenIdx];
-      setHash(sc ? `cfv/${sc.id}` : "cfv");
     } else if (mode === "myths") {
       renderAllMythsPage();
       if (!location.hash.startsWith("#myth/")) setHash("myths");
     } else if (mode === "explorer") {
       if (STATE.view === "OVERVIEW") { renderOverview(); setHash("explorer"); }
     } else if (mode === "brain") {
-      renderBrainTab();
       setHash("brain");
+    } else if (mode === "cfv") {
+      renderDebugCfv(); setHash("cfv");
     }
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  window._openCfvScenario = (scenId) => {
-    if (STATE.cfv) {
-      const idx = STATE.cfv.scenarios.findIndex((s) => s.id === scenId);
-      if (idx >= 0) {
-        STATE.cfvScenIdx = idx;
-        STATE.cfvTpIdx = 0;
-        initCfvDefaultStep();
-      }
-    }
-    window._setMode("cfv");
-  };
-
   // =========================================================================
-  // TOP 10 MYTHS + GAUNTLET + SPIRE CODEX HUMAN-VS-BOT PILLS
+  // MYTH SPECS (data wiring unchanged from v2) + v3 confident copy
   // =========================================================================
   function buildMythSpecs() {
     const ov = STATE.overview;
@@ -1325,8 +1485,6 @@
         cfvScenarioId: "defect-dualcast-vs-strike",
         verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#1 Dualcast",
         title: "“Always Remove Strike First on Defect — Upgrade Zap or Dualcast at Campfire 1”",
-        subtitle: `Our #1-ranked Defect bot (${(defOv.win_rate*100).toFixed(2)}% WR across ${fmtNum(defOv.n)} games) deletes unupgraded Dualcast ${dcCnt}× BEFORE Strike — because 1E Dualcast sits dead in hand over half the time you draw it.`,
-        codexNote: `Real A10 humans remove Defend ${macro.most_removed?.[1]?.pct || 17.2}% globally (${defRow ? defRow.human_share_pct.toFixed(1) : "16.7"}% on Defect) & Dualcast only ${dcRow ? dcRow.human_share_pct.toFixed(1) : "3.3"}% — Defect bots do the exact opposite: Dualcast ${dcRow ? dcRow.bot_share_pct.toFixed(1) : "16.6"}%, Defend ${defRow ? defRow.bot_share_pct.toFixed(1) : "1.4"}%!`,
         belief: "Conventional wisdom says Strikes are always Removal #1 and Campfire 1 is a coin flip between Zap+ and Dualcast+.",
         takeaway: "Don’t protect unupgraded 1E Dualcast: if you aren’t upgrading it to 0E, removing it in Act 1 beats cutting Strike and keeps your hand clean for Block & Frost.",
         rlNote: "RL Equilibrium: Because 1E Dualcast costs energy AND destroys your passive Lightning orb, a 90.8% bot removes the dead draw rather than chasing burst turns.",
@@ -1367,8 +1525,6 @@
         cfvScenarioId: "regent-never-rest",
         verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#2 Rest vs Smith",
         title: "“Always Smith at Campfires Unless You’re Below 35% HP”",
-        subtitle: `Superhuman bots Rest at ${reCf.HEAL || 47.2}% of Regent campfires, ${foCf.HEAL || 49.0}% of Fool campfires, and ${deCf.HEAL || 37.8}% of Defect campfires — turning HP directly into 7–8 Elites per win.`,
-        codexNote: `Across ${macro.total_runs ? (macro.total_runs/1e6).toFixed(2)+"M" : "3.88M"} real community runs, humans Smith ${macro.rest_smith_pct || 53.2}% globally — and CFV proves Never-Rest (>45%) is a 💀 Universal Blunder amplified by −4.5pp under human mistakes (−10.6pp Elite → −15.1pp Human)!`,
         belief: "STS1 dogma treats Resting above 45% HP as a mistake (“upgrades prevent more damage than Resting heals”).",
         takeaway: "Rest freely up to 65–70% HP on Regent, Fool, and Defect — you aren’t playing timidly, you’re fueling a 7–8 Elite farming path.",
         rlNote: "RL Equilibrium: A10 elites hit hard enough that entering at 60% HP risks random draw-order wipes; bots treat Rest as an investment into extra relics.",
@@ -1409,8 +1565,6 @@
         cfvScenarioId: "defect-thin-cap22",
         verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#3 Thin Decks",
         title: "“Keep Your Deck Thin (~20 Cards) & Buy Removals Over Relics”",
-        subtitle: `Winning solo decks finish at 30–36 cards (Defect median ${deMed}, Ironclad ${icMed}). Capping your deck at 22 cards floods Act 2–3 hands with Starters & Statuses and craters win rate by −29.7pp!`,
-        codexNote: `Spire Codex vanilla A10 human wins finish at ${hWinMed.toFixed(0)} median cards vs. ${hLossMed.toFixed(0)} cards in losses — and CFV shows the 22-Card Cap destroys Human play by −47.6pp!`,
         belief: "Deckbuilder dogma insists thin 18–22 card decks are strictly cleaner, so players skip good cards early and spend shop gold on removals.",
         takeaway: "Draft heavily through Act 1–2 (30–36 cards solo!) to dilute Starters & enemy Statuses, spend shop gold on Relics first, and save heavy Skipping for Act 3.",
         waLabel: "Bot Free (30–36 Cards)", wbLabel: "Hard 22-Card Deck Cap",
@@ -1447,8 +1601,6 @@
         cfvScenarioId: "silent-shivs-trap",
         verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#4 Silent Shivs",
         title: "“Silent Shivs (Blade Dance + Accuracy) Dominate A10”",
-        subtitle: `With Blade Dance exhausting in STS2, our ${(silOv.win_rate*100).toFixed(2)}% Silent bot passes Blade Dance ~99% of the time and Accuracy 99.8% — winning with Poison, Block, Discard, and Well-Laid Plans.`,
-        codexNote: `Spire Codex community Silent players win ${macro.by_character?.SILENT?.win_rate || 26.7}% overall while still drafting Shiv lines; CFV confirms forcing Blade Dance + Accuracy is a 💀 Universal Blunder (−8.1pp Elite, −7.8pp Human).`,
         belief: "Reddit threads still rate Blade Dance + Accuracy as Silent’s go-to A10 damage engine.",
         takeaway: "Stop forcing solo Shivs: draft Footwork, Afterimage, Noxious Fumes, Calculated Gamble, and Well-Laid Plans (plot twist: in 4P Co-op, Infinite Blades jumps to ~94%!).",
         waLabel: "Bot Free (Poison/Block)", wbLabel: "Force Blade Dance + Acc",
@@ -1488,7 +1640,6 @@
         rank: 5, key: "myth_5", group: "CLASS", scope: "REGENT", scopeLabel: "Regent",
         verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#5 Regent Blade",
         title: "“Mastered Regent Loops Sovereign Blade (Conqueror / Heirloom Hammer / Summon Forth)”",
-        subtitle: `Dedicated Sovereign Blade payoffs sit near 0.0% pick rate across ${fmtNum(regOv.n)} A10 Regent runs (${(regOv.win_rate*100).toFixed(2)}% WR). Forcing the package taxes HP every fight and drops WR by −6.8pp.`,
         belief: "High-ascension Regent guides argue Forge becomes elite when you loop Sovereign Blade with Conqueror, Heirloom Hammer, and Summon Forth.",
         takeaway: "Play Regent as a Star & Power tempo engine (Manifest Authority, Make It So, Big Bang, Arsenal) — only take Forge when stapled to draw or block.",
         waLabel: "Bot Free (Star/Power)", wbLabel: "Force Sovereign Blade",
@@ -1528,7 +1679,6 @@
         rank: 6, key: "myth_6", group: "CLASS", scope: "NECROBINDER", scopeLabel: "Necrobinder",
         verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#6 Necro Doom",
         title: "“Necrobinder Doom Shines Once You Hit End of Days, No Escape & Shroud”",
-        subtitle: `Because Doom triggers at the end of the enemy’s turn, you eat an extra wave of hits every fight. Across ${fmtNum(necOv.n)} runs (${(necOv.win_rate*100).toFixed(2)}% WR), forcing Doom collapses win rate by −21.6pp!`,
         belief: "Players think Doom is only weak without enablers — and shines once you draft End of Days, No Escape, Blight Strike, and Shroud.",
         takeaway: "Skip pure Doom packages completely: draft Lethality, Defy, Neurosurge (+3E/Draw 2!), and Osty tempo so monsters die BEFORE they attack.",
         waLabel: "Bot Free (Lethality/Defy)", wbLabel: "Force Pure Doom",
@@ -1571,8 +1721,6 @@
         cfvScenarioId: "ironclad-bash-whirlwind",
         verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#7 Ironclad",
         title: "“Upgrade Bash First, Auto-Pick Whirlwind & Fiend Fire, Skip Demon Form”",
-        subtitle: `Four-way STS1 muscle-memory upset across ${fmtNum(icOv.n)} runs (${(icOv.win_rate*100).toFixed(2)}% WR): bots upgrade Bash only ~2%, reject Whirlwind (~0%) & Fiend Fire (~1%), and snap Demon Form (~66% solo, ~88% 4P!).`,
-        codexNote: `Nuance uncovered by CFV Lab: Bash+ & Whirlwind is our sole 🛟 Human-Safe Bailout candidate (−6.3pp Elite, +2.7pp trend under imperfect Human-Error play) — inspect the skill-reversal curve in CFV Lab!`,
         belief: "STS1 instincts scream: Bash+ is Campfire #1, Whirlwind solves AoE, Fiend Fire carries Exhaust, and 3-cost Demon Form is too slow.",
         takeaway: "Play STS2 Ironclad as a Plating & Block Bruiser (Crimson Mantle, Stone Armor, Demon Form) — save Campfire 1 for scaling cards, not Bash+.",
         waLabel: "Bot Free (Block/Demon)", wbLabel: "Force Bash+ & Whirlwind",
@@ -1610,8 +1758,6 @@
         rank: 8, key: "myth_8", group: "CLASS", scope: "DEFECT", scopeLabel: "Defect",
         verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#8 Claw Is Law",
         title: "“Defect Struggles in STS2 & Claw Is Law (Especially With All for One)”",
-        subtitle: `Defect is tied #1 overall at ${(defOv.win_rate*100).toFixed(2)}% WR (75-win streak!) — and it LOVES All for One (~72%), FTL (~75%), and Go for the Eyes (~72%) while rejecting Claw at <1%!`,
-        codexNote: `On Spire Codex, Defect has the 2nd-lowest human WR (${macro.by_character?.DEFECT?.win_rate || 23.5}% across 670K runs) — yet with Frost + Focus + 0E Utility, Defect leaps to #1 overall (90.83%)!`,
         belief: "Players assume All for One makes Claw real — and auto-pick Ball Lightning Act 1 out of STS1 habit.",
         takeaway: "All for One is an S-tier utility engine for FTL, Go for the Eyes, and Zap+ — NOT Claw. Drafting Claw clogs draw slots and lowers Block per Energy.",
         waLabel: "Bot Free (Frost + Utility)", wbLabel: "Force-Draft Claw (up to 3×)",
@@ -1651,7 +1797,6 @@
         rank: 9, key: "myth_9", group: "CLASS", scope: "FOOL", scopeLabel: "Fool",
         verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#9 Fool Loop",
         title: "“Fool’s Core Loop Is Nock → Heavy Shot & Sadness → Punch of Joy”",
-        subtitle: `Fool IS the hardest class (${(foOv.win_rate*100).toFixed(2)}% WR across ${fmtNum(foOv.n)} runs), yet bots pick Nock, Heavy Shot, and Punch of Joy 0.0% of the time — winning instead with Cho, Ki, and Serrated Arrows.`,
         belief: "Early Fool guides teach Nock → Heavy Shot as the signature arrow loop and recommend Punch of Joy to flip Sadness.",
         takeaway: "Drop slow Nock / Heavy Shot / Sadness setup traps: build around Cho Limbs, Mythic Form, Hobbling Shot, Serrated Arrows, and Motif.",
         waLabel: "Bot Free (Cho/Ki/Arrows)", wbLabel: "Force Nock/Heavy/Joy",
@@ -1692,8 +1837,6 @@
         rank: 10, key: "myth_10", group: "COOP", scope: "COOP_4P", scopeLabel: "4P Co-op",
         verdict: "⚡ META INVERSION", verdictCls: "v-shock", shortNav: "#10 4P Mend",
         title: "“4P Co-op Is Just Solo With Bigger HP Bars — Rest Yourself & Draft Solo S-Tiers”",
-        subtitle: `In 4P Co-op (tied #1 overall at ${(c4.win_rate*100).toFixed(2)}% WR; IC×4 hits 95.5%!), Self-Rest drops to ${cf4.HEAL || 5.0}% while Mend surges to ${cf4.MEND || 24.8}% — banning Mend crashes Boss entry HP floors and spikes squad deaths!`,
-        codexNote: `Spire Codex players click Mend only ~2.1%–2.6% at campfires globally — our 90.8% 4P Co-op bot clicks Mend 24.8% of the time with 86% lowest-HP ally precision!`,
         belief: "Co-op players routinely Self-Rest or greedily Smith while a teammate sits at half HP, and import solo tier lists without realizing how 4P flips card value.",
         takeaway: "Mend your lowest-HP teammate so they stay alive and Smith, run leaner ~27-card decks, and snap-pick squad debuffs (Debilitate 100%, Piercing Wail 94%, Infinite Blades 94%).",
         waLabel: "Bot Free 4P (Mend + Smith)", wbLabel: "Ban Mend (Self-Rest/Smith)",
@@ -1719,9 +1862,125 @@
     return specs;
   }
 
+
+  // v3 copy: confident verdict, Why / When (if · else-if · else) / Bottom line.
+  const MYTH_COPY = {
+    1: {
+      gVerdict: "DELETE DUALCAST.",
+      why: "Unupgraded Dualcast costs 1 Energy just to evoke an Orb you already have — trading your steady passive Lightning damage for one burst — so in Act 1 it mostly sits dead in hand. Cutting it keeps every hand playable for Block and Frost.",
+      bottom: "Unless you can make it 0-cost, Dualcast is the first card out of an Act 1 Defect deck — before Strike.",
+      cfvHints: ["dualcast"],
+    },
+    2: {
+      gVerdict: "REST — EVEN AT 63% HP.",
+      why: "A10 elites hit hard enough that walking in at ~60% HP risks a random wipe. Resting buys the HP to fight more elites, and elites pay out the relics that actually win runs.",
+      bottom: "On Regent, Fool and Defect, Rest up to ~65–70% HP and spend that HP on elites.",
+      cfvHints: ["rest", "smith", "campfire"],
+    },
+    3: {
+      gVerdict: "KEEP DRAFTING TO 30+ CARDS.",
+      why: "Starters never leave and STS2 keeps stuffing Statuses and Curses into your deck. More good cards dilute the junk, so your Act 2–3 hands stay playable.",
+      bottom: "Draft hard to 30–36 cards through Acts 1–2; save heavy skipping for Act 3.",
+      cfvHints: ["thin", "cap22", "deck-cap", "22-card"],
+    },
+    4: {
+      gVerdict: "TAKE WELL-LAID PLANS.",
+      why: "Blade Dance now Exhausts, so a Shiv engine runs out of fuel in long A10 fights. Poison, Block and Retain win far more consistently.",
+      when: [
+        "IF solo A10 and offered Blade Dance or Accuracy → SKIP (~1% / ~0.2% pick)",
+        "ELSE IF offered Footwork, Afterimage, Noxious Fumes or Well-Laid Plans → SNAP-PICK (>80%)",
+        "ELSE (4P Co-op) → Infinite Blades flips from 9% solo to ~94% pick",
+      ],
+      bottom: "Solo Silent: skip Blade Dance and Accuracy; build Poison, Block and Retain.",
+      cfvHints: ["shiv", "blade-dance", "accuracy"],
+    },
+    5: {
+      gVerdict: "TAKE MANIFEST AUTHORITY.",
+      why: "The Sovereign Blade package spends whole turns setting up one weapon while you take full damage. Star and Power tempo cards block and scale at the same time.",
+      when: [
+        "IF offered Conqueror, Heirloom Hammer, The Smith or Summon Forth → SKIP (<1% pick)",
+        "ELSE IF a Forge card also draws or blocks (Big Bang, Bulwark) → DRAFT freely",
+        "ELSE → build Star & Power tempo and Rest to farm Elites",
+      ],
+      bottom: "Play Regent as a Star & Power tempo engine; take Forge cards only when they also draw or block.",
+      cfvHints: ["sovereign", "blade", "forge", "regent-blade"],
+    },
+    6: {
+      gVerdict: "TAKE LETHALITY.",
+      why: "Doom resolves at the end of the enemy’s turn, so you eat one extra round of hits in every fight. Front-loaded damage kills monsters before they swing.",
+      when: [
+        "IF offered End of Days, No Escape, Blight Strike or Shroud → SKIP (~0% pick)",
+        "ELSE IF offered Neurosurge → TAKE it (~71%) for +3 Energy & Draw 2 — not for Doom",
+        "ELSE → Lethality (~89%) + Defy (~87%) + Osty to end fights early",
+      ],
+      bottom: "Skip pure Doom; draft Lethality, Defy, Neurosurge and Osty tempo.",
+      cfvHints: ["doom", "necro"],
+    },
+    7: {
+      gVerdict: "SKIP BASH+ & WHIRLWIND. BUILD THE BRUISER.",
+      why: "STS2 Ironclad wins by out-lasting: Plating, Block and Demon Form scaling. Whirlwind drains your Energy and leaves you on 0 Block, and Bash+ is a weak use of Campfire 1.",
+      when: [
+        "IF at Act 1 Campfire 1 → upgrade Crimson Mantle, Stone Armor or Uppercut — not Bash (Bash+ ~2%)",
+        "ELSE IF offered Whirlwind or Fiend Fire → SKIP (Whirlwind drains Energy & leaves 0 Block)",
+        "ELSE → DRAFT Demon Form whenever offered (~66% solo, ~88% 4P)",
+      ],
+      bottom: "Upgrade scaling at Campfire 1, skip Whirlwind and Fiend Fire, and draft Demon Form.",
+      cfvHints: ["bash", "whirlwind"],
+    },
+    8: {
+      gVerdict: "TAKE GO FOR THE EYES. CLAW IS NOT LAW.",
+      why: "Claw needs many copies to scale and clogs your draws until then. All for One is better as an engine for 0-cost utility like Go for the Eyes and FTL, while Frost and Focus carry your defense.",
+      when: [
+        "IF offered All for One, FTL or Go for the Eyes → SNAP-PICK (~72–75%)",
+        "ELSE IF offered Claw — even with All for One → SKIP (<1% pick)",
+        "ELSE → build Frost + Focus (Echo Form, Defragment, Glacier, Chill)",
+      ],
+      bottom: "With All for One, take Go for the Eyes and FTL — not Claw.",
+      cfvHints: ["claw"],
+    },
+    9: {
+      gVerdict: "TAKE CHO LIMBS.",
+      why: "Nock → Heavy Shot and Sadness → Punch of Joy need multiple setup turns, and over half of Fool losses happen at the Act 3 wall. Cho, Ki and Arrows scale without setup turns.",
+      when: [
+        "IF offered Nock, Heavy Shot or Punch of Joy → SKIP (0.0% pick)",
+        "ELSE IF offered Cho Limbs, Mythic Form, Hobbling Shot or Serrated Arrows → SNAP-PICK (~78–88%)",
+        "ELSE → prioritize clean early scaling — over half of Fool losses happen in Act 3",
+      ],
+      bottom: "Skip Nock, Heavy Shot and Punch of Joy; build around Cho Limbs, Mythic Form and Serrated Arrows.",
+      cfvHints: ["nock", "heavy", "fool", "punch"],
+    },
+    10: {
+      gVerdict: "MEND YOUR WOUNDED ALLY.",
+      why: "In 4P the run ends when your weakest teammate dies. Mending the lowest-HP ally keeps all four seats alive into the boss — and a healthy ally can then Smith.",
+      bottom: "Mend the lowest-HP teammate; Self-Rest only when you’re the one below ~40% HP.",
+      cfvHints: ["mend", "coop", "4p"],
+    },
+  };
+
+  function augmentMythSpecs(specs) {
+    specs.forEach((m) => {
+      const c = MYTH_COPY[m.rank] || {};
+      Object.assign(m, c);
+      const viperRules = m.viper && m.viper.rules_human;
+      m.when = (viperRules && viperRules.length ? viperRules : c.when || m.contextRules || []).slice(0, 3);
+      m.scenario = STATE.cfv ? BTS.TwinReplay.matchScenario(STATE.cfv.scenarios || [], m) : null;
+      m.hasTwin = !!(m.scenario || (m.highlights && m.highlights.length));
+    });
+  }
+
   // =========================================================================
-  // TAB 1: THE 10-MOVE GAUNTLET
+  // VIEW 1: THE 10-MOVE GAUNTLET
   // =========================================================================
+  function statTile(txt) {
+    let k = "Info", ic = "◆", v = txt;
+    if (/^HP\b/i.test(txt) || /HP:/i.test(txt)) { k = "HP"; ic = "❤️"; v = txt.replace(/^(Your )?HP:?\s*/i, ""); }
+    else if (/Gold/i.test(txt)) { k = "Gold"; ic = "🪙"; v = txt.replace(/\s*Gold/i, ""); }
+    else if (/Deck/i.test(txt)) { k = "Deck"; ic = "🂠"; }
+    else if (/Relic|Blood|Core|Ring of/i.test(txt)) { k = "Relic"; ic = "💎"; }
+    else if (/Ally/i.test(txt)) { k = "Ally"; ic = "🤝"; }
+    return `<div class="q-stat"><span class="qi">${ic}</span><span><span class="qk">${esc(k)}</span><span class="qv">${esc(v)}</span></span></div>`;
+  }
+
   function renderGauntlet() {
     const root = $("gauntlet-root");
     const ov = STATE.overview;
@@ -1731,72 +1990,54 @@
     const decM = (ov.total_decisions / 1e6).toFixed(1);
 
     if (STATE.gauntletScreen === "entry") {
-      let totalPairs = 0;
-      if (STATE.twin && STATE.twin.myths) {
-        for (const m of Object.values(STATE.twin.myths)) {
-          const st = m.triggered_only || m.all_seeds;
-          if (st) totalPairs += st.n_paired || 0;
-        }
-      }
+      const topWr = Math.max(...ov.slice_order.map((s) => ov.slices[s].win_rate));
+      const tied = ov.slice_order.filter((s) => Math.abs(ov.slices[s].win_rate - topWr) < 1e-9).map((s) => ov.slices[s].label.replace(/\s*\(.*\)/, ""));
       root.innerHTML = `
         <div class="entry-shell">
+          <div class="hero-jumps">
+            <button class="hero-jump" type="button" onclick="window._setMode('brain')">🧠 Look inside the brain</button>
+            <button class="hero-jump" type="button" onclick="window._setMode('explorer')">🔬 Explore ${kTag.toLowerCase()} runs</button>
+          </div>
           <svg class="entry-hex-bg" viewBox="0 0 240 240" aria-hidden="true">
             <polygon points="120,16 210,68 210,172 120,224 30,172 30,68" fill="none" stroke="#e8a849" stroke-width="1.5"/>
             <polygon points="120,46 184,83 184,157 120,194 56,157 56,83" fill="none" stroke="#34d399" stroke-width="1.2" stroke-dasharray="4 4"/>
             <polygon points="120,76 158,98 158,142 120,164 82,142 82,98" fill="none" stroke="#5cc8ff" stroke-width="1"/>
-            <line x1="120" y1="16" x2="120" y2="224" stroke="#e8a849" stroke-width="0.7"/>
-            <line x1="30" y1="68" x2="210" y2="172" stroke="#e8a849" stroke-width="0.7"/>
-            <line x1="210" y1="68" x2="30" y2="172" stroke="#e8a849" stroke-width="0.7"/>
           </svg>
           <div class="entry-crest">⚔️</div>
-          <div class="entry-eyebrow">Ascension 10 · 6 Solo Classes + 4P Co-op · BotTheSpire</div>
-          <h1 class="entry-title">CAN YOU OUTPLAY A <span class="gold-accent">${defWr}% A10 BOT</span>?</h1>
-          <p class="entry-sub">
-            <strong>10 real Slay the Spire 2 decisions.</strong> Tested across <strong>${fmtNum(ov.total_games)} blind games</strong> (<code>${decM}M</code> decisions) &amp; paired Parallel-Universe simulations. Most players score under <strong>4/10</strong>.
-          </p>
+          <div class="entry-eyebrow">Ascension 10 · 6 Solo Classes + 4P Co-op</div>
+          <h1 class="entry-title">CAN YOU OUTPLAY A <span class="gold-accent">${defWr}% A10 SUPERINTELLIGENCE</span>?</h1>
+          <p class="entry-sub"><strong>10 real Slay the Spire 2 decisions.</strong> Tested across <strong>${fmtNum(ov.total_games)} blind games</strong> (${decM}M decisions) and paired parallel-universe simulations.</p>
           <div class="entry-cta-wrap">
-            <button class="btn-gauntlet" id="btn-enter-gauntlet" onclick="window._startGauntlet()">⚔️ ENTER THE GAUNTLET</button>
-            <div class="entry-secondary">
-              <button onclick="window._setMode('cfv')">🧭 Open 6-Spoke CFV Lab &rarr;</button>
-              <button onclick="window._setMode('myths')">🔥 All 10 Myths &rarr;</button>
-              <button onclick="window._setMode('explorer')">🔬 Explore ${fmtNum(ov.total_games)} Games &rarr;</button>
-              <button onclick="window._setMode('brain')">🧠 Inside the Brain (95.1% SAE) &rarr;</button>
+            <div class="hero-cta-row">
+              <button class="btn-gauntlet" id="btn-enter-gauntlet" type="button" onclick="window._startGauntlet()">⚔️ ENTER THE GAUNTLET</button>
+              <button class="btn-results" id="btn-just-results" type="button" onclick="window._setMode('myths')">Just show me the results →</button>
             </div>
           </div>
-          <div class="whisper-bar">
-            <div class="whisper-item"><strong class="w-accent">${fmtNum(ov.total_games)}</strong>Blind A10 Games (${decM}M moves)</div>
-            <div class="whisper-item"><strong>90.8% Tied #1</strong>Defect (75 Streak) &amp; 4P Co-op</div>
-            <div class="whisper-item"><strong>${totalPairs > 0 ? fmtNum(totalPairs) : "2,557"} Pairs</strong>Twin-World A/B Seed Proofs</div>
-            <div class="whisper-item"><strong>95.1% SAE</strong>6-Spoke Causal Basis Verified</div>
+          <div class="kpi-duo">
+            <div class="kpi-big"><span class="v">${fmtNum(ov.total_games)}</span><span class="l">Blind-Seed A10 Games</span><span class="s">6 Solo Specialists + 4P Co-op</span></div>
+            <div class="kpi-big"><span class="v">${(topWr * 100).toFixed(1)}%</span><span class="l">Top Win Rate</span><span class="s">${esc(tied.join(" & "))} Tied #1</span></div>
           </div>
-        </div>
-      `;
+        </div>`;
       return;
     }
 
     if (STATE.gauntletScreen === "final") {
       const score = specs.reduce((acc, m) => acc + (STATE.answers[m.rank]?.correct ? 1 : 0), 0);
-      const rankTitle = score <= 2 ? "Neow’s Victim"
-        : score <= 4 ? "Ascension 4 Tourist"
-        : score <= 6 ? "Spire Regular"
-        : score <= 8 ? "A10 Veteran"
-        : "Certified Grandmaster";
+      const rankTitle = score <= 2 ? "Neow’s Victim" : score <= 4 ? "Ascension 4 Tourist" : score <= 6 ? "Spire Regular" : score <= 8 ? "A10 Veteran" : "Certified Grandmaster";
       const emojiRow = specs.map((m) => (STATE.answers[m.rank]?.correct ? "🟩" : "🟥")).join("");
       const shareText = `BOT THE SPIRE · ${kTag} GAUNTLET\nScore: ${score} / 10 — "${rankTitle}"\n${emojiRow}\nCan you beat the ${defWr}% A10 bot? https://botthespire.com`;
       STATE._lastShareText = shareText;
       STATE._lastFinalScore = { score, rankTitle, emojiRow, kTag, defWr };
-
       const tilesHtml = specs.map((m, i) => {
         const ok = STATE.answers[m.rank]?.correct;
         return `<div class="wtile ${ok ? "g" : "r"}" title="Round ${m.rank}: ${esc(m.shortNav)} — click to review" onclick="window._jumpRound(${i})">${ok ? "🟩" : "🟥"}</div>`;
       }).join("");
-
       root.innerHTML = `
         <div class="final-shell">
           <div class="entry-eyebrow">Gauntlet Complete · ${fmtNum(ov.total_games)} Blind A10 Games</div>
           <div class="final-score-big">${score} / 10</div>
           <h2 class="final-rank">“${esc(rankTitle)}”</h2>
-          <p class="muted" style="margin:0 auto;max-width:540px">Click any tile below to inspect that decision’s Parallel-Universe proof, or copy your score grid to challenge your Spire friends.</p>
+          <p class="muted" style="margin:0 auto;max-width:540px">Click any tile to review that decision, or copy your score grid to challenge your Spire friends.</p>
           <div class="wordle-grid">${tilesHtml}</div>
           <div class="share-box" id="final-share-text">${esc(shareText)}</div>
           <div class="final-actions">
@@ -1805,13 +2046,12 @@
             <button class="btn-cta" onclick="window._replayGauntlet()">↻ Replay Gauntlet</button>
           </div>
           <div class="conv-grid">
-            <button class="btn-cta cfv-jump" onclick="window._setMode('cfv')">🧭 Launch 6-Spoke CFV Lab</button>
+            <button class="btn-cta cfv-jump" onclick="window._setMode('myths')">🔥 See All 10 Myths</button>
             <a class="btn-cta gold" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864044787" target="_blank" rel="noopener">⬇ Install Free Steam Mod</a>
             <button class="btn-cta cyan" onclick="window._setMode('explorer')">🔬 Explore ${fmtNum(ov.total_games)} Games</button>
             <button class="btn-cta" onclick="window._setMode('brain')">🧠 Inside the Brain</button>
           </div>
-        </div>
-      `;
+        </div>`;
       return;
     }
 
@@ -1820,7 +2060,6 @@
     const ans = STATE.answers[m.rank] || null;
     const scoreSoFar = Object.values(STATE.answers).filter((a) => a.correct).length;
     const answeredCount = Object.keys(STATE.answers).length;
-
     const pipsHtml = specs.map((sp, i) => {
       const a = STATE.answers[sp.rank];
       const cls = i === STATE.roundIdx ? "current" : (a ? (a.correct ? "win" : "loss") : "");
@@ -1834,15 +2073,8 @@
       const isBot = o.id === m.gBotAnswer;
       const isPicked = ans && ans.choiceId === o.id;
       let cls = "sts-card" + (o.wide ? " wide" : "");
-      if (ans) {
-        cls += " locked";
-        if (isBot) cls += " bot-best";
-        else if (isPicked) cls += " picked-wrong";
-        else cls += " dimmed";
-      }
-      const badge = ans
-        ? (isBot ? `<div class="sts-tag-bot">★ BOT CHOICE</div>` : (isPicked ? `<div class="sts-tag-you">✗ YOUR PICK</div>` : ""))
-        : "";
+      if (ans) { cls += " locked"; if (isBot) cls += " bot-best"; else if (isPicked) cls += " picked-wrong"; else cls += " dimmed"; }
+      const badge = ans ? (isBot ? `<div class="sts-tag-bot">★ BOT CHOICE</div>` : (isPicked ? `<div class="sts-tag-you">✗ YOUR PICK</div>` : "")) : "";
       return `
         <button class="${cls}" style="--cc:${o.color || cc.color};--rot:${rot}deg" ${ans ? "disabled" : ""} onclick="window._pickGauntlet('${o.id}')">
           <div class="sts-orb ${o.isIcon ? "icon-orb" : ""}">${esc(o.cost)}</div>
@@ -1853,8 +2085,7 @@
             <div class="sts-desc">${esc(o.desc)}</div>
           </div>
           ${badge}
-        </button>
-      `;
+        </button>`;
     }).join("");
 
     let revealHtml = "";
@@ -1863,62 +2094,48 @@
       const nextBtn = isLast
         ? `<button class="btn-cta gold" onclick="window._finishGauntlet()">🏆 Reveal Final Score Card &rarr;</button>`
         : `<button class="btn-cta gold" onclick="window._nextRound()">Next Decision (${STATE.roundIdx + 2}/10) &rarr;</button>`;
-      const cfvBtn = m.cfvScenarioId
-        ? `<button class="btn-cta cfv-jump" onclick="window._openCfvScenario('${m.cfvScenarioId}')">🧭 Inspect in CFV Timeline &rarr;</button>`
-        : "";
       revealHtml = `
         <div class="reveal-wrap">
-          <div class="verdict-banner ${ans.correct ? "win" : "loss"}">
-            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-              <span class="stamp ${ans.correct ? "gm" : "mistake"}">${ans.correct ? "★ GRANDMASTER" : "?? MISTAKE"}</span>
-              <div>
-                <h3 class="verdict-headline">${ans.correct ? "NAILED IT. " : "WRONG. "}${esc(m.gBotHeadline)}</h3>
-                <div style="font-size:13.5px;color:#d6dce8;margin-top:2px">${esc(m.subtitle)}</div>
-              </div>
-            </div>
+          <div class="verdict2 ${ans.correct ? "win" : "loss"}" role="status">
+            <span class="vw">${ans.correct ? "CORRECT." : "WRONG."}</span><span class="vm">${esc(m.gVerdict || "")}</span>
           </div>
-          ${renderProofBody(m)}
+          ${renderMythBody(m, `g${m.rank}`)}
           <div class="next-bar">
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              ${cfvBtn}
-              <button class="act-btn png-btn" onclick="window._saveMythPng(${m.rank})">📸 Save Proof PNG</button>
-              <button class="act-btn" onclick="window._inspectMyth(${m.rank})">🔬 Inspect Raw Data</button>
-            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="act-btn" onclick="window._inspectMyth(${m.rank})">🔬 Inspect raw data</button></div>
             ${nextBtn}
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
+    const ctx = (m.gContext || []).slice(1);
+    const loc = ctx.length ? ctx[0] : "";
+    const stats = ctx.slice(1);
     root.innerHTML = `
       <div class="round-shell">
         <div class="pips-bar">
-          <div class="pips-row">
-            <span class="mono muted" style="font-size:12px;margin-right:4px">ROUND ${m.rank}/10</span>
-            ${pipsHtml}
-          </div>
+          <div class="pips-row"><span class="mono muted" style="font-size:12px;margin-right:4px">ROUND ${m.rank}/10</span>${pipsHtml}</div>
           <div class="round-score">Score: ${scoreSoFar} / ${answeredCount || 10}</div>
         </div>
-
         <div class="arena-card ${STATE.justShook ? "shake" : ""}">
-          <div class="ctx-strip">
-            <span class="ctx-chip cls" style="background:${cc.bg};color:${cc.color};border-color:${cc.color}55">${esc(m.scopeLabel)}</span>
-            ${(m.gContext || []).slice(1).map((c) => `<span class="ctx-chip">${esc(c)}</span>`).join("")}
+          <div class="q-head">
+            <span class="class-badge" style="color:${cc.color};background:${cc.bg}">${esc(m.scopeLabel.replace(/\s*·.*$/, ""))}</span>
+            ${loc ? `<span class="q-loc">${esc(loc)}</span>` : ""}
           </div>
+          ${stats.length ? `<div class="q-stats">${stats.map(statTile).join("")}</div>` : ""}
           <h2 class="round-prompt">${esc(m.gPrompt)}</h2>
           <p class="round-subprompt">${esc(m.gSub)}</p>
           <div class="cards-fan">${cardsHtml}</div>
           ${revealHtml}
         </div>
-      </div>
-    `;
+      </div>`;
     STATE.justShook = false;
+    hydrateAccordions(root);
   }
 
   window._startGauntlet = () => { STATE.gauntletScreen = "round"; STATE.roundIdx = 0; setHash("gauntlet/1"); renderGauntlet(); };
   window._jumpRound = (idx) => {
-    STATE.mode = "gauntlet"; STATE.gauntletScreen = "round"; STATE.roundIdx = Math.max(0, Math.min(9, idx));
-    ["gauntlet", "cfv", "myths", "explorer", "brain"].forEach((m) => { $(`tab-${m}`).classList.toggle("active", m === "gauntlet"); $(`panel-${m}`).classList.toggle("active", m === "gauntlet"); });
+    STATE.gauntletScreen = "round"; STATE.roundIdx = Math.max(0, Math.min(9, idx));
+    if (STATE.mode !== "gauntlet") window._setMode("gauntlet");
     setHash(`gauntlet/${STATE.roundIdx + 1}`);
     renderGauntlet();
   };
@@ -1994,848 +2211,43 @@
     } catch (_) { showToast("Score Card rendered"); }
   };
 
-  // =========================================================================
-  // TAB 2: CFV LAB (FIRST-CLASS EMBEDDED D3.JS V7 COUNTERFACTUAL VISUALIZER)
-  // =========================================================================
-  function getCfvSeries(scen, pilotKey) {
-    const p = scen[pilotKey];
-    return [...p.steps, p.inf];
-  }
-  function cfvStepLabel(st) {
-    return st.t === "inf" ? "n = ∞ (End of Run)" : (st.t === 0 ? "n = 0 (State s₀)" : `n = +${st.t} floors`);
-  }
-  function segIntersect(a, b, c, d) {
-    const x1 = a[0], y1 = a[1], x2 = b[0], y2 = b[1];
-    const x3 = c[0], y3 = c[1], x4 = d[0], y4 = d[1];
-    const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
-    if (Math.abs(den) < 1e-9) return [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2];
-    const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
-    return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)];
-  }
-  function initCfvDefaultStep() {
-    if (!STATE.cfv) return;
-    const sc = STATE.cfv.scenarios[STATE.cfvScenIdx];
-    const elSteps = sc.elite.steps;
-    let bestIdx = 10, bestNorm = -1;
-    for (let k = 4; k <= 22; k++) {
-      if (elSteps[k] && elSteps[k].norm_cfd > bestNorm) { bestNorm = elSteps[k].norm_cfd; bestIdx = k; }
-    }
-    STATE.cfvStepIdx = bestIdx;
-  }
-  function stopCfvPlay() {
-    STATE.cfvPlaying = false;
-    if (STATE.cfvPlayTimer) { clearInterval(STATE.cfvPlayTimer); STATE.cfvPlayTimer = null; }
-    const btn = $("cfv-btn-play");
-    if (btn) { btn.textContent = "▶ Play Snowball"; btn.classList.remove("playing"); }
-  }
-  function toggleCfvPlay() {
-    if (STATE.cfvPlaying) { stopCfvPlay(); return; }
-    STATE.cfvPlaying = true;
-    if (STATE.cfvStepIdx >= 26) STATE.cfvStepIdx = 0;
-    const btn = $("cfv-btn-play");
-    if (btn) { btn.textContent = "⏸ Pause"; btn.classList.add("playing"); }
-    renderCfvStepSync();
-    STATE.cfvPlayTimer = setInterval(() => {
-      if (STATE.cfvStepIdx < 26) {
-        STATE.cfvStepIdx += 1;
-        syncCfvNearestTp();
-        renderCfvStepSync();
-      } else { stopCfvPlay(); }
-    }, 260);
-  }
-  function syncCfvNearestTp() {
-    const sc = STATE.cfv.scenarios[STATE.cfvScenIdx];
-    const tps = sc.turning_points || [];
-    if (!tps.length || STATE.cfvStepIdx === 26) return;
-    let bestI = STATE.cfvTpIdx, bestD = 999;
-    tps.forEach((tp, idx) => {
-      const d = Math.abs(tp.rel_step - STATE.cfvStepIdx);
-      if (d <= 2 && d < bestD) { bestD = d; bestI = idx; }
-    });
-    if (bestI !== STATE.cfvTpIdx) { STATE.cfvTpIdx = bestI; renderCfvTurningPoints(); }
-  }
-
-  function buildCfvShell() {
-    $("cfv-root").innerHTML = `
-      <div class="cfv-controls-grid">
-        <div class="cfv-scenario-bar" id="cfv-scenario-bar"></div>
-        <div class="cfv-pilot-row">
-          <div class="cfv-pilot-wrap">
-            <span class="cfv-pilot-lbl">Forward Pilot f(s,n)</span>
-            <div class="cfv-pilot-seg" id="cfv-pilot-seg">
-              <button class="cfv-pilot-btn" data-pilot="elite">🤖 Elite (T=0)</button>
-              <button class="cfv-pilot-btn" data-pilot="human">🧑 Human-Error</button>
-              <button class="cfv-pilot-btn" data-pilot="compare">⚖️ Compare Both</button>
-            </div>
-          </div>
-          <div class="cfv-rob-banner" id="cfv-rob-banner"></div>
-        </div>
-        <div class="cfv-state-strip" id="cfv-state-strip"></div>
-      </div>
-
-      <div class="cfv-dual-stage">
-        <div class="cfv-panel">
-          <div class="cfv-vhead">
-            <div>
-              <span class="cfv-kicker">6-Spoke Hexagon · Green Out = Good / Red In = Bad</span>
-              <span class="cfv-vtitle">Delta Star — cfd(s, c, n)</span>
-            </div>
-            <span class="cfv-scrub-badge" id="cfv-star-badge">n = +10 floors</span>
-          </div>
-          <div class="cfv-star-wrap">
-            <svg id="cfv-star-svg" viewBox="0 0 520 426" role="img" aria-label="6-Spoke CFV Delta Star"></svg>
-          </div>
-          <div class="cfv-star-legend">
-            <span class="cfv-sl-item"><span class="cfv-sw green"></span>Alt beats Base (+cfd)</span>
-            <span class="cfv-sl-item"><span class="cfv-sw red"></span>Alt loses (−cfd)</span>
-            <span class="cfv-sl-item"><span class="cfv-sw zero"></span>0 Baseline Ring</span>
-            <span class="cfv-sl-item" id="cfv-leg-human" style="display:none"><span class="cfv-sw cyan"></span>Human Pilot Overlay</span>
-          </div>
-          <div class="cfv-readout-grid" id="cfv-spoke-readout"></div>
-        </div>
-
-        <div class="cfv-panel">
-          <div class="cfv-vhead">
-            <div>
-              <span class="cfv-kicker">THICK Broadcast Over Time · Drag Anywhere To Scrub</span>
-              <span class="cfv-vtitle">Trajectory Curves — cfd(s, c, 0 → ∞)</span>
-            </div>
-            <div class="cfv-tctrls">
-              <button class="cfv-cbtn play-btn" id="cfv-btn-play">▶ Play Snowball</button>
-              <button class="cfv-cbtn" id="cfv-btn-inf">Jump n = ∞</button>
-              <button class="cfv-cbtn active" id="cfv-btn-scale">Scale: σ</button>
-              <button class="cfv-cbtn active" id="cfv-btn-slope">Slope Tint</button>
-              <button class="cfv-cbtn active" id="cfv-btn-deriv">d/dn Ribbon</button>
-            </div>
-          </div>
-          <div class="cfv-lpills" id="cfv-lpills"></div>
-          <svg id="cfv-time-svg" viewBox="0 0 760 286" role="img" aria-label="THICK Time Curves"></svg>
-          <div id="cfv-deriv-wrap"><svg id="cfv-deriv-svg" viewBox="0 0 760 94" role="img" aria-label="Velocity Ribbon"></svg></div>
-          <div class="cfv-scrub-bar">
-            <input type="range" min="0" max="26" value="10" class="cfv-slider" id="cfv-slider" aria-label="Floor step scrubber">
-            <div class="cfv-tp-qbar" id="cfv-tp-qbar"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="cfv-tp-section">
-        <div class="cfv-vhead" style="margin-bottom:10px">
-          <div>
-            <span class="cfv-kicker">Concrete Parallel-Universe Evidence · Real SpireHost Match</span>
-            <span class="cfv-vtitle">Turning-Point Board &amp; Hand Comparison (Same Seed · Same Floor)</span>
-          </div>
-          <div class="cfv-tp-tabs" id="cfv-tp-tabs"></div>
-        </div>
-        <div id="cfv-tp-body"></div>
-      </div>
-
-      <details class="receipts" style="margin-top:14px">
-        <summary>📐 CFV Formalism: Shrinkage-Mahalanobis ‖cfd‖, L∞ Worst-Spoke, 4-Quadrant Move Robustness &amp; Paired Receipts</summary>
-        <div id="cfv-math-body" style="margin-top:10px"></div>
-      </details>
-    `;
-
-    document.querySelectorAll("#cfv-pilot-seg .cfv-pilot-btn").forEach((btn) => {
-      btn.addEventListener("click", () => { STATE.cfvPilot = btn.dataset.pilot; renderCfvLab(); });
-    });
-    $("cfv-btn-play").addEventListener("click", toggleCfvPlay);
-    $("cfv-btn-inf").addEventListener("click", () => { stopCfvPlay(); STATE.cfvStepIdx = 26; renderCfvStepSync(); });
-    $("cfv-btn-scale").addEventListener("click", () => { STATE.cfvScaleMode = STATE.cfvScaleMode === "norm" ? "raw" : "norm"; renderCfvTime(); });
-    $("cfv-btn-slope").addEventListener("click", () => { STATE.cfvSlopeColor = !STATE.cfvSlopeColor; renderCfvTime(); });
-    $("cfv-btn-deriv").addEventListener("click", () => {
-      STATE.cfvShowDeriv = !STATE.cfvShowDeriv;
-      $("cfv-deriv-wrap").classList.toggle("hidden", !STATE.cfvShowDeriv);
-      $("cfv-btn-deriv").classList.toggle("active", STATE.cfvShowDeriv);
-      if (STATE.cfvShowDeriv) renderCfvDeriv();
-    });
-    $("cfv-slider").addEventListener("input", (e) => {
-      stopCfvPlay();
-      STATE.cfvStepIdx = Number(e.target.value);
-      syncCfvNearestTp();
-      renderCfvStepSync();
-    });
-    STATE.cfvShellBuilt = true;
-  }
-
-  function renderCfvLab() {
-    if (!STATE.cfv) {
-      $("cfv-root").innerHTML = `<div class="loading-box neg">CFV trajectory bundle (<code>${CFV_URL}</code>) could not be loaded.</div>`;
-      return;
-    }
-    if (!STATE.cfvShellBuilt) buildCfvShell();
-    renderCfvScenBar();
-    renderCfvPilotRob();
-    renderCfvStateStrip();
-    renderCfvStepSync();
-    renderCfvTurningPoints();
-    renderCfvMath();
-  }
-
-  function renderCfvScenBar() {
-    const bar = $("cfv-scenario-bar");
-    bar.innerHTML = "";
-    STATE.cfv.scenarios.forEach((sc, idx) => {
-      const btn = document.createElement("button");
-      btn.className = "cfv-scen-tab" + (idx === STATE.cfvScenIdx ? " active" : "");
-      const pKey = STATE.cfvPilot === "human" ? "human" : "elite";
-      const d = sc[pKey].inf.pwin ? sc[pKey].inf.pwin.cfd : 0;
-      const cls = d <= -1.0 ? "neg" : (d >= 1.0 ? "pos" : "neu");
-      const cc = CLASS_COLORS[sc.character]?.color || "#e8a849";
-      btn.innerHTML = `<span class="cfv-char-dot" style="background:${cc}"></span><span>${esc(sc.short_title)}</span><span class="cfv-scen-delta ${cls}">${fmtSigned(d, "pp")}</span>`;
-      btn.addEventListener("click", () => {
-        stopCfvPlay();
-        STATE.cfvScenIdx = idx;
-        STATE.cfvTpIdx = 0;
-        initCfvDefaultStep();
-        setHash(`cfv/${sc.id}`);
-        renderCfvLab();
-      });
-      bar.appendChild(btn);
-    });
-  }
-
-  function renderCfvPilotRob() {
-    document.querySelectorAll("#cfv-pilot-seg .cfv-pilot-btn").forEach((btn) => {
-      btn.classList.remove("active-elite", "active-human", "active-compare");
-      if (btn.dataset.pilot === STATE.cfvPilot) btn.classList.add("active-" + STATE.cfvPilot);
-    });
-    const sc = STATE.cfv.scenarios[STATE.cfvScenIdx];
-    const rob = sc.robustness;
-    const eStats = sc.elite.stats_triggered, hStats = sc.human.stats_triggered;
-    const eLogit = rob.elite_delta_logit != null ? fmtSigned(rob.elite_delta_logit, "", 2) : "—";
-    const hLogit = rob.human_delta_logit != null ? fmtSigned(rob.human_delta_logit, "", 2) : "—";
-    const worstSp = (STATE.cfv.spokes.find((s) => s.id === sc.elite.inf.worst_spoke) || {}).label || sc.elite.inf.worst_spoke || "—";
-
-    $("cfv-rob-banner").innerHTML = `
-      <div class="cfv-rob-left">
-        <span class="cfv-rob-badge ${rob.quadrant_cls || "blunder"}">${esc(rob.quadrant_badge || rob.verdict)}</span>
-        <span class="cfv-rob-detail"><strong>4-Quadrant Move Robustness:</strong> ${esc(rob.verdict_detail)}</span>
-      </div>
-      <div class="cfv-rob-metrics">
-        <div class="cfv-rob-kv">
-          <span>Elite (${eStats.wr_a.toFixed(0)}%→${eStats.wr_b.toFixed(0)}%)</span>
-          <span style="color:${rob.elite_pwin_delta_pp < 0 ? '#ff8589' : '#34d399'};font-weight:700">${fmtSigned(rob.elite_pwin_delta_pp, "pp")} <small style="opacity:0.7">(${eLogit}ℓ)</small></span>
-        </div>
-        <div class="cfv-rob-kv">
-          <span>Human (${hStats.wr_a.toFixed(0)}%→${hStats.wr_b.toFixed(0)}%)</span>
-          <span style="color:${rob.human_pwin_delta_pp < 0 ? '#ff8589' : '#34d399'};font-weight:700">${fmtSigned(rob.human_pwin_delta_pp, "pp")} <small style="opacity:0.7">(${hLogit}ℓ)</small></span>
-        </div>
-        <div class="cfv-rob-kv">
-          <span>L∞ Worst (${esc(worstSp)})</span>
-          <span style="color:var(--gold-bright);font-weight:700">${(sc.elite.inf.norm_linf || 0).toFixed(2)}σ</span>
-        </div>
-      </div>
-    `;
-  }
-
-  function renderCfvStateStrip() {
-    const sc = STATE.cfv.scenarios[STATE.cfvScenIdx];
-    const s0 = sc.s0_snapshot || {};
-    const cColor = CLASS_COLORS[sc.character]?.color || "#e8a849";
-    const relicsHtml = (s0.relics || []).slice(0, 5).map((r) => `<span class="cfv-relic-chip">${esc(r)}</span>`).join("");
-    const counts = {};
-    (s0.deck_sample || []).forEach((c) => { counts[c] = (counts[c] || 0) + 1; });
-    const deckHtml = Object.entries(counts).slice(0, 7).map(([name, cnt]) => {
-      const upg = name.endsWith("+") ? " upg" : "";
-      return `<span class="cfv-card-mini${upg}">${cnt > 1 ? cnt + "× " : ""}${esc(name)}</span>`;
-    }).join("");
-    $("cfv-state-strip").innerHTML = `
-      <div class="cfv-s0-block">
-        <div class="cfv-s0-top">
-          <span class="cfv-s0-tag" style="border-color:${cColor};color:${cColor};background:${cColor}1a">STATE s₀ · ${esc(sc.character)}</span>
-          <div class="cfv-s0-meta">
-            <span>Act ${s0.act || 1} · Floor ${s0.floor || "?"} (${esc(sc.act_tag)})</span>
-            <span style="color:#ff8a8a;font-weight:700">♥ ${s0.hp || "?"}/${s0.max_hp || "?"} (${s0.hp_pct || "?"}%)</span>
-            <span style="color:var(--emerald);font-weight:700">pwin ${s0.pwin != null ? s0.pwin + "%" : "—"}</span>
-            <span>Deck: ${s0.deck_size || "?"}</span>
-          </div>
-        </div>
-        <div class="cfv-s0-chips"><span class="cfv-chip-lbl">Relics</span>${relicsHtml || '<span class="cfv-relic-chip">Starter Relic</span>'}</div>
-        <div class="cfv-s0-chips"><span class="cfv-chip-lbl">Cards</span>${deckHtml}</div>
-      </div>
-      <div class="cfv-change-block">
-        <div class="cfv-change-row"><span class="cfv-ckey base">f(s, n) BASELINE</span><span style="color:var(--text-dim)">${esc(sc.baseline_label)}</span></div>
-        <div class="cfv-change-row"><span class="cfv-ckey alt">c → alt(s, c)</span><span style="color:#fff;font-weight:700">${esc(sc.change_c)}</span></div>
-        <div style="font-size:11.5px;color:var(--text-muted)">${esc(sc.change_detail)}</div>
-      </div>
-    `;
-  }
-
-  function renderCfvStar() {
-    const sc = STATE.cfv.scenarios[STATE.cfvScenIdx];
-    const spokes = STATE.cfv.spokes;
-    const isCompare = STATE.cfvPilot === "compare";
-    const primaryKey = STATE.cfvPilot === "human" ? "human" : "elite";
-    const stepObj = getCfvSeries(sc, primaryKey)[STATE.cfvStepIdx];
-    const humanStepObj = isCompare ? getCfvSeries(sc, "human")[STATE.cfvStepIdx] : null;
-
-    $("cfv-star-badge").textContent = cfvStepLabel(stepObj);
-    $("cfv-leg-human").style.display = isCompare ? "inline-flex" : "none";
-
-    const svg = d3.select("#cfv-star-svg");
-    const W = 520, H = 426, cx = W / 2, cy = H / 2 + 2;
-    const rMin = 48, rZero = 102, rMax = 156, zCap = 2.2;
-    const nS = spokes.length;
-    const angle = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / nS;
-    const pt = (r, i) => [cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i))];
-    const radiusForZ = (z) => rZero + (Math.max(-zCap, Math.min(zCap, z)) / zCap) * (rMax - rZero);
-
-    if (svg.select("g.star-root").empty()) {
-      const defs = svg.append("defs");
-      const patG = defs.append("pattern").attr("id", "cfv-hatch-green").attr("width", 7).attr("height", 7).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)");
-      patG.append("rect").attr("width", 7).attr("height", 7).attr("fill", "rgba(52, 211, 153, 0.24)");
-      patG.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 7).attr("stroke", "rgba(52, 211, 153, 0.48)").attr("stroke-width", 1.4);
-
-      const patR = defs.append("pattern").attr("id", "cfv-hatch-red").attr("width", 7).attr("height", 7).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(-45)");
-      patR.append("rect").attr("width", 7).attr("height", 7).attr("fill", "rgba(240, 82, 82, 0.26)");
-      patR.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 7).attr("stroke", "rgba(240, 82, 82, 0.50)").attr("stroke-width", 1.4);
-
-      const root = svg.append("g").attr("class", "star-root");
-      ["grid", "wedges", "zero", "poly", "compare", "nodes", "hub", "labels"].forEach((k) => root.append("g").attr("class", `layer-${k}`));
-
-      const gridG = root.select("g.layer-grid");
-      [-2, -1, 1, 2].forEach((zv) => {
-        gridG.append("circle").attr("cx", cx).attr("cy", cy).attr("r", radiusForZ(zv))
-          .attr("fill", "none").attr("stroke", "rgba(148, 163, 184, 0.14)")
-          .attr("stroke-dasharray", zv % 2 === 0 ? "none" : "3 3").attr("stroke-width", 1);
-      });
-      gridG.append("circle").attr("cx", cx).attr("cy", cy).attr("r", rMax + 4).attr("fill", "none").attr("stroke", "rgba(232, 168, 73, 0.15)").attr("stroke-width", 1);
-
-      spokes.forEach((_, i) => {
-        const [x1, y1] = pt(rMin, i), [x2, y2] = pt(rMax + 4, i);
-        gridG.append("line").attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2).attr("stroke", "rgba(148, 163, 184, 0.18)").attr("stroke-width", 1);
-      });
-
-      const sigAngle = -Math.PI / 2 + Math.PI / 6;
-      [[-1, "-1σ"], [0, "0"], [1, "+1σ"], [2, "+2σ"]].forEach(([zv, txt]) => {
-        const rr = radiusForZ(zv);
-        gridG.append("text").attr("x", cx + (rr + 2) * Math.cos(sigAngle)).attr("y", cy + (rr + 2) * Math.sin(sigAngle))
-          .attr("fill", zv === 0 ? "rgba(238,240,244,0.75)" : "rgba(148,163,184,0.45)")
-          .attr("font-family", "JetBrains Mono, monospace").attr("font-size", 9).attr("text-anchor", "middle").text(txt);
-      });
-
-      const basePts0 = spokes.map((_, i) => pt(rZero, i));
-      root.select("g.layer-zero").append("path")
-        .attr("d", "M" + basePts0.map((p) => p.join(",")).join("L") + "Z")
-        .attr("fill", "rgba(148, 163, 184, 0.03)").attr("stroke", "rgba(238, 240, 244, 0.72)").attr("stroke-width", 1.7);
-
-      const hubG = root.select("g.layer-hub");
-      hubG.append("circle").attr("class", "hub-pulse").attr("cx", cx).attr("cy", cy).attr("r", 47)
-        .attr("fill", "none").attr("stroke", "#e8a849").attr("stroke-width", 1.5).attr("opacity", 0);
-      hubG.append("circle").attr("cx", cx).attr("cy", cy).attr("r", 43)
-        .attr("fill", "#090d17").attr("stroke", "rgba(232, 168, 73, 0.52)").attr("stroke-width", 1.5);
-      hubG.append("text").attr("x", cx).attr("y", cy - 18).attr("text-anchor", "middle")
-        .attr("font-family", "JetBrains Mono, monospace").attr("font-size", 8.8).attr("font-weight", 700).attr("fill", "#9aa6bc").text("WIN ODDS");
-      hubG.append("text").attr("class", "hub-val").attr("x", cx).attr("y", cy + 2).attr("text-anchor", "middle")
-        .attr("font-family", "JetBrains Mono, monospace").attr("font-size", 15.5).attr("font-weight", 800).attr("fill", "#f8d181");
-      hubG.append("text").attr("class", "hub-sub").attr("x", cx).attr("y", cy + 17).attr("text-anchor", "middle")
-        .attr("font-family", "JetBrains Mono, monospace").attr("font-size", 8.5).attr("fill", "#cbd5e1");
-      hubG.append("text").attr("class", "hub-linf").attr("x", cx).attr("y", cy + 29).attr("text-anchor", "middle")
-        .attr("font-family", "JetBrains Mono, monospace").attr("font-size", 8).attr("fill", "#647189");
-    }
-
-    const root = svg.select("g.star-root");
-    const basePts = spokes.map((_, i) => pt(rZero, i));
-    const valsZ = spokes.map((sp) => stepObj.z[sp.id]);
-    const polyPts = spokes.map((sp, i) => pt(radiusForZ(stepObj.z[sp.id]), i));
-
-    const wedgeData = [];
-    for (let i = 0; i < nS; i++) {
-      const j = (i + 1) % nS;
-      const d1 = valsZ[i], d2 = valsZ[j], B1 = basePts[i], B2 = basePts[j], P1 = polyPts[i], P2 = polyPts[j];
-      if (Math.abs(d1) < 1e-4 && Math.abs(d2) < 1e-4) continue;
-      if (d1 >= 0 && d2 >= 0) wedgeData.push({ kind: "pos", pts: [B1, P1, P2, B2] });
-      else if (d1 <= 0 && d2 <= 0) wedgeData.push({ kind: "neg", pts: [B1, P1, P2, B2] });
-      else {
-        const X = segIntersect(P1, P2, B1, B2);
-        wedgeData.push({ kind: d1 > 0 ? "pos" : "neg", pts: [B1, P1, X] });
-        wedgeData.push({ kind: d2 > 0 ? "pos" : "neg", pts: [X, P2, B2] });
-      }
-    }
-
-    const wedges = root.select("g.layer-wedges").selectAll("polygon").data(wedgeData);
-    wedges.enter().append("polygon").merge(wedges)
-      .attr("points", (d) => d.pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "))
-      .attr("fill", (d) => d.kind === "pos" ? "url(#cfv-hatch-green)" : "url(#cfv-hatch-red)")
-      .attr("stroke", (d) => d.kind === "pos" ? "rgba(52, 211, 153, 0.35)" : "rgba(240, 82, 82, 0.35)")
-      .attr("stroke-width", 0.7);
-    wedges.exit().remove();
-
-    const segData = spokes.map((_, i) => {
-      const j = (i + 1) % nS, avg = (valsZ[i] + valsZ[j]) / 2;
-      return { x1: polyPts[i][0], y1: polyPts[i][1], x2: polyPts[j][0], y2: polyPts[j][1], stroke: avg > 0.05 ? "#34d399" : (avg < -0.05 ? "#f05252" : "#e8a849") };
-    });
-    const segs = root.select("g.layer-poly").selectAll("line").data(segData);
-    segs.enter().append("line").merge(segs)
-      .attr("x1", (d) => d.x1).attr("y1", (d) => d.y1).attr("x2", (d) => d.x2).attr("y2", (d) => d.y2)
-      .attr("stroke", (d) => d.stroke).attr("stroke-width", 2.4).attr("stroke-linecap", "round");
-    segs.exit().remove();
-
-    const cmpLayer = root.select("g.layer-compare");
-    cmpLayer.selectAll("*").remove();
-    if (isCompare && humanStepObj) {
-      const hPts = spokes.map((sp, i) => pt(radiusForZ(humanStepObj.z[sp.id]), i));
-      cmpLayer.append("path")
-        .attr("d", "M" + hPts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L") + "Z")
-        .attr("fill", "rgba(92, 200, 255, 0.08)").attr("stroke", "#5cc8ff").attr("stroke-width", 2.4).attr("stroke-dasharray", "6 4");
-      hPts.forEach((p) => cmpLayer.append("circle").attr("cx", p[0]).attr("cy", p[1]).attr("r", 4.2).attr("fill", "#090d17").attr("stroke", "#5cc8ff").attr("stroke-width", 2));
-    }
-
-    const nodeData = spokes.map((sp, i) => ({
-      sp, i, x: polyPts[i][0], y: polyPts[i][1],
-      val: stepObj.cfd[sp.id], z: stepObj.z[sp.id],
-      phiA: stepObj.phi_a[sp.id], phiB: stepObj.phi_b[sp.id],
-      hVal: humanStepObj ? humanStepObj.cfd[sp.id] : null,
-    }));
-    const nodes = root.select("g.layer-nodes").selectAll("circle.vnode").data(nodeData, (d) => d.sp.id);
-    nodes.enter().append("circle").attr("class", "vnode").style("cursor", "pointer").merge(nodes)
-      .attr("cx", (d) => d.x).attr("cy", (d) => d.y)
-      .attr("r", (d) => STATE.cfvFocusedSpoke === d.sp.id ? 7 : 5)
-      .attr("fill", (d) => d.z > 0.03 ? "#34d399" : (d.z < -0.03 ? "#f05252" : "#e8a849"))
-      .attr("stroke", "#07090f").attr("stroke-width", 1.8)
-      .on("mouseenter", (evt, d) => {
-        STATE.cfvFocusedSpoke = d.sp.id;
-        renderCfvStar(); renderCfvTime();
-        const extra = d.hVal !== null ? `<br><span style="color:#5cc8ff">Human cfd: ${fmtSigned(d.hVal, d.sp.unit)}</span>` : "";
-        showCfvTip(evt, `
-          <div style="color:${SPOKE_COLORS[d.sp.id]};font-weight:700;margin-bottom:3px">${esc(d.sp.label)} (${esc(d.sp.short)})</div>
-          <div>Baseline φ(f): <b>${d.phiA.toFixed(1)}</b> → Alt φ(cf): <b>${d.phiB.toFixed(1)}</b></div>
-          <div>cfd: <b style="color:${d.val >= 0 ? '#34d399' : '#ff8589'}">${fmtSigned(d.val, d.sp.unit)}</b> (${fmtSigned(d.z, "σ", 2)})</div>
-          ${extra}
-          <div style="color:#9aa6bc;margin-top:4px;font-size:10px">${esc(d.sp.desc)}</div>
-        `);
-      })
-      .on("mousemove", (evt) => showCfvTip(evt, $("cfv-tooltip").innerHTML))
-      .on("mouseleave", () => { STATE.cfvFocusedSpoke = null; renderCfvStar(); renderCfvTime(); hideCfvTip(); });
-
-    const norm = stepObj.norm_maha != null ? stepObj.norm_maha : stepObj.norm_cfd;
-    const linf = stepObj.norm_linf != null ? stepObj.norm_linf : norm;
-    const pwDelta = stepObj.pwin ? stepObj.pwin.cfd : 0;
-    const isImp = norm >= 0.55 || Math.abs(pwDelta) >= 4.0;
-    root.select(".hub-val").text(fmtSigned(pwDelta, "pp", 1)).attr("fill", pwDelta <= -2.0 ? "#ff8589" : (pwDelta >= 2.0 ? "#34d399" : "#f8d181"));
-    root.select(".hub-sub").text(`‖cfd‖ ${norm.toFixed(2)}σ`).attr("fill", norm >= 0.85 ? "#fde68a" : "#cbd5e1");
-    root.select(".hub-linf").text(`L∞ ${linf.toFixed(2)}σ`).attr("fill", linf >= 1.5 ? "#ff8a8a" : "#7c8aa3");
-    root.select(".hub-pulse").attr("stroke", pwDelta <= -4.0 ? "#f05252" : "#fbbf24").attr("opacity", isImp ? 0.65 : 0);
-
-    const lblLayer = root.select("g.layer-labels");
-    lblLayer.selectAll("*").remove();
-    spokes.forEach((sp, i) => {
-      const a = angle(i), rLbl = rMax + 27;
-      let lx = cx + rLbl * Math.cos(a), ly = cy + rLbl * Math.sin(a), anchor = "middle";
-      if (Math.cos(a) > 0.25) { anchor = "start"; lx = cx + (rMax + 15) * Math.cos(a); }
-      else if (Math.cos(a) < -0.25) { anchor = "end"; lx = cx + (rMax + 15) * Math.cos(a); }
-      if (i === 0) ly -= 5;
-      if (i === 3) ly += 7;
-
-      const g = lblLayer.append("g").style("cursor", "pointer")
-        .on("mouseenter", () => { STATE.cfvFocusedSpoke = sp.id; renderCfvStar(); renderCfvTime(); })
-        .on("mouseleave", () => { STATE.cfvFocusedSpoke = null; renderCfvStar(); renderCfvTime(); });
-      const v = stepObj.cfd[sp.id];
-      const vColor = v > 0.15 ? "#34d399" : (v < -0.15 ? "#ff8589" : "#9aa6bc");
-      g.append("text").attr("x", lx).attr("y", ly - 4).attr("text-anchor", anchor)
-        .attr("font-family", "Inter, sans-serif").attr("font-size", 11.5).attr("font-weight", 700)
-        .attr("fill", STATE.cfvFocusedSpoke === sp.id ? "#ffffff" : SPOKE_COLORS[sp.id]).text(sp.label);
-      const valTxt = isCompare && humanStepObj ? `E:${fmtSigned(v, "", 1)} · H:${fmtSigned(humanStepObj.cfd[sp.id], "", 1)}` : fmtSigned(v, sp.unit, 1);
-      g.append("text").attr("x", lx).attr("y", ly + 11).attr("text-anchor", anchor)
-        .attr("font-family", "JetBrains Mono, monospace").attr("font-size", isCompare ? 10 : 11).attr("font-weight", 700)
-        .attr("fill", isCompare ? "#cbd5e1" : vColor).text(valTxt);
-    });
-
-    const readout = $("cfv-spoke-readout");
-    readout.innerHTML = "";
-    spokes.forEach((sp) => {
-      const v = stepObj.cfd[sp.id], z = stepObj.z[sp.id];
-      const cls = v > 0.15 ? "pos" : (v < -0.15 ? "neg" : "neu");
-      const cell = document.createElement("div");
-      cell.className = "cfv-spoke-cell" + (STATE.cfvFocusedSpoke === sp.id ? " highlighted" : "");
-      const cmpLine = isCompare && humanStepObj
-        ? `<div class="cfv-sc-sub" style="color:var(--cyan)">Human: ${fmtSigned(humanStepObj.cfd[sp.id], sp.unit)}</div>`
-        : `<div class="cfv-sc-sub">${stepObj.phi_a[sp.id].toFixed(1)} → ${stepObj.phi_b[sp.id].toFixed(1)} (${fmtSigned(z, "σ", 2)})</div>`;
-      cell.innerHTML = `<div class="cfv-sc-top"><span style="color:${SPOKE_COLORS[sp.id]}">${esc(sp.label)}</span><span>${fmtSigned(stepObj.vel[sp.id], "", 1)}/f</span></div><div class="cfv-sc-val ${cls}">${fmtSigned(v, sp.unit)}</div>${cmpLine}`;
-      cell.addEventListener("mouseenter", () => { STATE.cfvFocusedSpoke = sp.id; renderCfvStar(); renderCfvTime(); });
-      cell.addEventListener("mouseleave", () => { STATE.cfvFocusedSpoke = null; renderCfvStar(); renderCfvTime(); });
-      readout.appendChild(cell);
-    });
-  }
-
-  const CFV_TM = { top: 18, right: 34, bottom: 28, left: 48 };
-  const CFV_TW = 760, CFV_TH = 286;
-  const CFV_PW = CFV_TW - CFV_TM.left - CFV_TM.right;
-  const CFV_PH = CFV_TH - CFV_TM.top - CFV_TM.bottom;
-  const cfvXFor = (idx) => idx <= 25 ? (idx / 25) * (CFV_PW - 62) : CFV_PW - 14;
-  const cfvStepFor = (px) => px >= (CFV_PW - 62) + 18 ? 26 : Math.max(0, Math.min(25, Math.round((px / (CFV_PW - 62)) * 25)));
-
-  function renderCfvLegendPills() {
-    const wrap = $("cfv-lpills");
-    wrap.innerHTML = "";
-    STATE.cfv.spokes.forEach((sp) => {
-      const pill = document.createElement("button");
-      const on = STATE.cfvVisibleSpokes.has(sp.id);
-      pill.className = "cfv-ppill" + (on ? "" : " off") + (STATE.cfvFocusedSpoke === sp.id ? " focused" : "");
-      pill.innerHTML = `<span class="cfv-pdot" style="background:${SPOKE_COLORS[sp.id]}"></span><span>${esc(sp.label)}</span>`;
-      pill.title = "Click to toggle · Double-click to solo";
-      pill.addEventListener("click", () => {
-        if (STATE.cfvVisibleSpokes.has(sp.id)) { if (STATE.cfvVisibleSpokes.size > 1) STATE.cfvVisibleSpokes.delete(sp.id); }
-        else STATE.cfvVisibleSpokes.add(sp.id);
-        renderCfvTime();
-      });
-      pill.addEventListener("dblclick", () => {
-        if (STATE.cfvVisibleSpokes.size === 1 && STATE.cfvVisibleSpokes.has(sp.id)) STATE.cfv.spokes.forEach((x) => STATE.cfvVisibleSpokes.add(x.id));
-        else STATE.cfvVisibleSpokes = new Set([sp.id]);
-        renderCfvTime();
-      });
-      pill.addEventListener("mouseenter", () => { STATE.cfvFocusedSpoke = sp.id; renderCfvStar(); renderCfvTime(); });
-      pill.addEventListener("mouseleave", () => { STATE.cfvFocusedSpoke = null; renderCfvStar(); renderCfvTime(); });
-      wrap.appendChild(pill);
-    });
-  }
-
-  function renderCfvTime() {
-    const btnScale = $("cfv-btn-scale");
-    btnScale.textContent = STATE.cfvScaleMode === "norm" ? "Scale: σ" : "Scale: Raw";
-    btnScale.classList.toggle("active", STATE.cfvScaleMode === "norm");
-    $("cfv-btn-slope").classList.toggle("active", STATE.cfvSlopeColor);
-    $("cfv-btn-deriv").classList.toggle("active", STATE.cfvShowDeriv);
-    renderCfvLegendPills();
-
-    const sc = STATE.cfv.scenarios[STATE.cfvScenIdx];
-    const isCompare = STATE.cfvPilot === "compare";
-    const primaryKey = STATE.cfvPilot === "human" ? "human" : "elite";
-    const series = getCfvSeries(sc, primaryKey);
-    const humanSeries = isCompare ? getCfvSeries(sc, "human") : null;
-    const spokes = STATE.cfv.spokes;
-    const getVal = (st, spId) => STATE.cfvScaleMode === "norm" ? st.z[spId] : st.cfd[spId];
-
-    let maxAbs = STATE.cfvScaleMode === "norm" ? 1.2 : 10.0;
-    series.forEach((st, idx) => {
-      if (st.pwin) {
-        maxAbs = Math.max(maxAbs, Math.abs(STATE.cfvScaleMode === "norm" ? st.pwin.z : st.pwin.cfd));
-        if (humanSeries && humanSeries[idx].pwin) maxAbs = Math.max(maxAbs, Math.abs(STATE.cfvScaleMode === "norm" ? humanSeries[idx].pwin.z : humanSeries[idx].pwin.cfd));
-      }
-      spokes.forEach((sp) => {
-        if (!STATE.cfvVisibleSpokes.has(sp.id)) return;
-        maxAbs = Math.max(maxAbs, Math.abs(getVal(st, sp.id)));
-        if (humanSeries) maxAbs = Math.max(maxAbs, Math.abs(getVal(humanSeries[idx], sp.id)));
-      });
-    });
-    maxAbs *= 1.16;
-
-    const y = d3.scaleLinear().domain([-maxAbs, maxAbs]).range([CFV_PH, 0]).nice();
-    const svg = d3.select("#cfv-time-svg");
-    svg.selectAll("*").remove();
-    const g = svg.append("g").attr("transform", `translate(${CFV_TM.left},${CFV_TM.top})`);
-
-    const y0 = y(0);
-    g.append("rect").attr("x", 0).attr("y", 0).attr("width", CFV_PW).attr("height", Math.max(0, y0)).attr("fill", "rgba(52, 211, 153, 0.032)");
-    g.append("rect").attr("x", 0).attr("y", y0).attr("width", CFV_PW).attr("height", Math.max(0, CFV_PH - y0)).attr("fill", "rgba(240, 82, 82, 0.035)");
-
-    y.ticks(6).forEach((tv) => {
-      const yy = y(tv);
-      g.append("line").attr("x1", 0).attr("x2", CFV_PW).attr("y1", yy).attr("y2", yy)
-        .attr("stroke", tv === 0 ? "rgba(238, 240, 244, 0.55)" : "rgba(148, 163, 184, 0.11)")
-        .attr("stroke-width", tv === 0 ? 1.5 : 1).attr("stroke-dasharray", tv === 0 ? "none" : "3 3");
-      g.append("text").attr("x", -8).attr("y", yy + 3.5).attr("text-anchor", "end")
-        .attr("font-family", "JetBrains Mono, monospace").attr("font-size", 10)
-        .attr("fill", tv === 0 ? "#eef0f4" : "#647189")
-        .text(tv === 0 ? "0" : (tv > 0 ? "+" : "") + (STATE.cfvScaleMode === "norm" ? tv.toFixed(1) + "σ" : tv.toFixed(0)));
-    });
-
-    const xBreak = cfvXFor(25) + 18;
-    g.append("line").attr("x1", xBreak).attr("x2", xBreak).attr("y1", 0).attr("y2", CFV_PH)
-      .attr("stroke", "rgba(232, 168, 73, 0.25)").attr("stroke-dasharray", "4 4");
-
-    [0, 5, 10, 15, 20, 25, 26].forEach((idx) => {
-      const xx = cfvXFor(idx);
-      g.append("line").attr("x1", xx).attr("x2", xx).attr("y1", CFV_PH).attr("y2", CFV_PH + 5).attr("stroke", "rgba(148, 163, 184, 0.3)");
-      g.append("text").attr("x", xx).attr("y", CFV_PH + 18).attr("text-anchor", "middle")
-        .attr("font-family", "JetBrains Mono, monospace").attr("font-size", idx === 26 ? 12.5 : 10)
-        .attr("font-weight", idx === 26 ? 700 : 500).attr("fill", idx === 26 ? "#f8d181" : "#9aa6bc")
-        .text(idx === 0 ? "s₀" : (idx === 26 ? "∞" : `+${idx}`));
-    });
-
-    g.append("text").attr("x", 6).attr("y", 12).attr("font-family", "JetBrains Mono, monospace").attr("font-size", 9.5).attr("fill", "rgba(52, 211, 153, 0.65)").text("▲ Alternative beats Baseline (+cfd)");
-    g.append("text").attr("x", 6).attr("y", CFV_PH - 6).attr("font-family", "JetBrains Mono, monospace").attr("font-size", 9.5).attr("fill", "rgba(240, 82, 82, 0.65)").text("▼ Alternative loses to Baseline (−cfd)");
-
-    if (isCompare && humanSeries) {
-      const bandSpoke = (STATE.cfvFocusedSpoke && STATE.cfvVisibleSpokes.has(STATE.cfvFocusedSpoke)) ? STATE.cfvFocusedSpoke : "pwin";
-      const getBandVal = (st) => (bandSpoke === "pwin" && st.pwin) ? (STATE.cfvScaleMode === "norm" ? st.pwin.z : st.pwin.cfd) : getVal(st, bandSpoke);
-      g.append("path").datum(series.slice(0, 26))
-        .attr("d", d3.area().x((_, i) => cfvXFor(i)).y0((d) => y(getBandVal(d))).y1((_, i) => y(getBandVal(humanSeries[i]))).curve(d3.curveMonotoneX))
-        .attr("fill", "rgba(92, 200, 255, 0.14)");
-      g.append("path").datum(humanSeries.slice(0, 26))
-        .attr("d", d3.line().x((_, i) => cfvXFor(i)).y((d) => y(getBandVal(d))).curve(d3.curveMonotoneX))
-        .attr("fill", "none").attr("stroke", "#5cc8ff").attr("stroke-width", 2.4).attr("stroke-dasharray", "6 4");
-      g.append("line").attr("x1", cfvXFor(25)).attr("y1", y(getBandVal(humanSeries[25]))).attr("x2", cfvXFor(26)).attr("y2", y(getBandVal(humanSeries[26])))
-        .attr("stroke", "#5cc8ff").attr("stroke-width", 1.8).attr("stroke-dasharray", "3 3").attr("opacity", 0.7);
-      g.append("circle").attr("cx", cfvXFor(26)).attr("cy", y(getBandVal(humanSeries[26]))).attr("r", 4.5).attr("fill", "#090d17").attr("stroke", "#5cc8ff").attr("stroke-width", 2);
-    }
-
-    const lineGen = d3.line().x((_, i) => cfvXFor(i)).y((d) => y(d)).curve(d3.curveMonotoneX);
-
-    // Golden Win Odds (Center Hub) benchmark curve
-    if (series[0] && series[0].pwin) {
-      const pVals = series.map((st) => STATE.cfvScaleMode === "norm" ? st.pwin.z : st.pwin.cfd);
-      const dimPw = STATE.cfvFocusedSpoke != null;
-      g.append("path").datum(pVals.slice(0, 26)).attr("d", lineGen).attr("fill", "none").attr("stroke", "#ffe09e").attr("stroke-width", dimPw ? 1.5 : 2.5).attr("opacity", dimPw ? 0.25 : 0.92);
-      g.append("line").attr("x1", cfvXFor(25)).attr("y1", y(pVals[25])).attr("x2", cfvXFor(26)).attr("y2", y(pVals[26])).attr("stroke", "#ffe09e").attr("stroke-width", 1.5).attr("stroke-dasharray", "3 3").attr("opacity", dimPw ? 0.2 : 0.7);
-      g.append("circle").attr("cx", cfvXFor(26)).attr("cy", y(pVals[26])).attr("r", 4.5).attr("fill", "#ffe09e").attr("stroke", "#07090f").attr("stroke-width", 1.4).attr("opacity", dimPw ? 0.25 : 1);
-    }
-
-    spokes.forEach((sp) => {
-      if (!STATE.cfvVisibleSpokes.has(sp.id)) return;
-      const isFoc = STATE.cfvFocusedSpoke === sp.id, dim = STATE.cfvFocusedSpoke && !isFoc;
-      const vals = series.map((st) => getVal(st, sp.id));
-      const cg = g.append("g");
-      cg.append("path").datum(vals.slice(0, 26)).attr("d", lineGen).attr("fill", "none").attr("stroke", SPOKE_COLORS[sp.id]).attr("stroke-width", isFoc ? 3.2 : 1.9).attr("opacity", dim ? 0.16 : 0.82);
-      if (STATE.cfvSlopeColor && !dim) {
-        const thresh = STATE.cfvScaleMode === "norm" ? 0.06 : 0.6;
-        for (let i = 1; i <= 25; i++) {
-          const dv = vals[i] - vals[i - 1];
-          if (Math.abs(dv) < thresh) continue;
-          cg.append("line").attr("x1", cfvXFor(i - 1)).attr("y1", y(vals[i - 1])).attr("x2", cfvXFor(i)).attr("y2", y(vals[i]))
-            .attr("stroke", dv > 0 ? "#34d399" : "#f05252").attr("stroke-width", isFoc ? 4.4 : 2.6).attr("opacity", isFoc ? 0.55 : 0.28).attr("stroke-linecap", "round");
-        }
-      }
-      cg.append("line").attr("x1", cfvXFor(25)).attr("y1", y(vals[25])).attr("x2", cfvXFor(26)).attr("y2", y(vals[26]))
-        .attr("stroke", SPOKE_COLORS[sp.id]).attr("stroke-width", 1.5).attr("stroke-dasharray", "3 3").attr("opacity", dim ? 0.14 : 0.55);
-      cg.append("circle").attr("cx", cfvXFor(26)).attr("cy", y(vals[26])).attr("r", isFoc ? 5.5 : 4).attr("fill", SPOKE_COLORS[sp.id]).attr("stroke", "#07090f").attr("stroke-width", 1.4).attr("opacity", dim ? 0.2 : 1);
-    });
-
-    const tps = sc.turning_points || [];
-    tps.forEach((tp, tpIdx) => {
-      const tx = cfvXFor(tp.rel_step), isSel = tpIdx === STATE.cfvTpIdx;
-      const pinG = g.append("g").style("cursor", "pointer").on("click", (evt) => {
-        evt.stopPropagation(); stopCfvPlay(); STATE.cfvTpIdx = tpIdx; STATE.cfvStepIdx = tp.rel_step;
-        renderCfvStepSync(); renderCfvTurningPoints();
-      });
-      pinG.append("line").attr("x1", tx).attr("x2", tx).attr("y1", -2).attr("y2", CFV_PH)
-        .attr("stroke", isSel ? "#fbbf24" : "rgba(251, 191, 36, 0.30)").attr("stroke-width", isSel ? 1.5 : 1).attr("stroke-dasharray", "2 3");
-      pinG.append("polygon").attr("points", `${tx},-14 ${tx + 5},-8 ${tx},-2 ${tx - 5},-8`)
-        .attr("fill", isSel ? "#fbbf24" : "rgba(251, 191, 36, 0.62)").attr("stroke", "#07090f").attr("stroke-width", 1);
-    });
-
-    const scrubG = g.append("g");
-    const sx = cfvXFor(STATE.cfvStepIdx);
-    scrubG.append("line").attr("x1", sx).attr("x2", sx).attr("y1", 0).attr("y2", CFV_PH).attr("stroke", "#f8d181").attr("stroke-width", 1.8);
-    spokes.forEach((sp) => {
-      if (!STATE.cfvVisibleSpokes.has(sp.id)) return;
-      scrubG.append("circle").attr("cx", sx).attr("cy", y(getVal(series[STATE.cfvStepIdx], sp.id))).attr("r", 4.5)
-        .attr("fill", SPOKE_COLORS[sp.id]).attr("stroke", "#07090f").attr("stroke-width", 1.6);
-    });
-
-    const overlay = g.append("rect").attr("x", -8).attr("y", 0).attr("width", CFV_PW + 18).attr("height", CFV_PH).attr("fill", "transparent");
-    function updatePtr(evt) {
-      const [mx] = d3.pointer(evt, g.node());
-      const next = cfvStepFor(mx);
-      if (next !== STATE.cfvStepIdx) { stopCfvPlay(); STATE.cfvStepIdx = next; syncCfvNearestTp(); renderCfvStepSync(); }
-      const st = series[STATE.cfvStepIdx];
-      const rows = spokes.filter((sp) => STATE.cfvVisibleSpokes.has(sp.id)).map((sp) => {
-        const v = st.cfd[sp.id];
-        return `<div style="display:flex;justify-content:space-between;gap:12px"><span style="color:${SPOKE_COLORS[sp.id]}">${esc(sp.label)}</span><b style="color:${v >= 0 ? '#34d399' : '#ff8589'}">${fmtSigned(v, sp.unit)}</b></div>`;
-      }).join("");
-      showCfvTip(evt, `<div style="color:#f8d181;font-weight:700;margin-bottom:4px">${cfvStepLabel(st)} · ΔP(win) ${fmtSigned(st.pwin ? st.pwin.cfd : 0, "pp")}</div>${rows}<div style="color:#9aa6bc;margin-top:4px;font-size:10px">‖cfd‖=${st.norm_cfd.toFixed(2)}σ · L∞=${(st.norm_linf||0).toFixed(2)}σ · Alive ${st.alive_a_pct}% vs ${st.alive_b_pct}%</div>`);
-    }
-    let dragging = false;
-    overlay
-      .on("pointerdown", (evt) => { dragging = true; overlay.node().setPointerCapture(evt.pointerId); updatePtr(evt); })
-      .on("pointermove", (evt) => { if (dragging) updatePtr(evt); })
-      .on("pointerup", () => { dragging = false; })
-      .on("click", (evt) => updatePtr(evt))
-      .on("mouseleave", () => { if (!dragging) hideCfvTip(); });
-
-    const qBar = $("cfv-tp-qbar");
-    qBar.innerHTML = "";
-    tps.forEach((tp, idx) => {
-      const b = document.createElement("button");
-      b.className = "cfv-tp-chip" + (idx === STATE.cfvTpIdx && STATE.cfvStepIdx === tp.rel_step ? " active" : "");
-      b.textContent = `⚡ +${tp.rel_step}f (${tp.room})`;
-      b.addEventListener("click", () => { stopCfvPlay(); STATE.cfvTpIdx = idx; STATE.cfvStepIdx = tp.rel_step; renderCfvStepSync(); renderCfvTurningPoints(); });
-      qBar.appendChild(b);
-    });
-    if (STATE.cfvShowDeriv) renderCfvDeriv();
-  }
-
-  function renderCfvDeriv() {
-    const sc = STATE.cfv.scenarios[STATE.cfvScenIdx];
-    const primaryKey = STATE.cfvPilot === "human" ? "human" : "elite";
-    const series = getCfvSeries(sc, primaryKey);
-    const activeSpoke = (STATE.cfvFocusedSpoke && STATE.cfvVisibleSpokes.has(STATE.cfvFocusedSpoke)) ? STATE.cfvFocusedSpoke : "pwin";
-    const spMeta = activeSpoke === "pwin" ? { label: "Win Odds (Hub)", unit: "pp" } : (STATE.cfv.spokes.find((s) => s.id === activeSpoke) || STATE.cfv.spokes[0]);
-
-    const W = CFV_TW, H = 94, M = { top: 18, right: CFV_TM.right, bottom: 10, left: CFV_TM.left }, pH = H - M.top - M.bottom;
-    const svg = d3.select("#cfv-deriv-svg");
-    svg.selectAll("*").remove();
-    const g = svg.append("g").attr("transform", `translate(${M.left},${M.top})`);
-    const vels = series.map((st) => activeSpoke === "pwin" ? (st.pwin ? st.pwin.vel : 0) : st.vel[activeSpoke]);
-    const maxV = Math.max(1.5, ...vels.map((v) => Math.abs(v))) * 1.15;
-    const y = d3.scaleLinear().domain([-maxV, maxV]).range([pH, 0]), y0 = y(0);
-
-    g.append("text").attr("x", 0).attr("y", -5).attr("font-family", "JetBrains Mono, monospace").attr("font-size", 9.5).attr("font-weight", 700).attr("fill", "#9aa6bc")
-      .text(`d/dn VELOCITY (${spMeta.label} ${spMeta.unit}/floor) — Emerald = Improving · Crimson = Collapsing`);
-    g.append("line").attr("x1", 0).attr("x2", CFV_PW).attr("y1", y0).attr("y2", y0).attr("stroke", "rgba(148, 163, 184, 0.35)");
-
-    const barW = Math.max(6, (CFV_PW - 62) / 25 - 6);
-    vels.forEach((v, idx) => {
-      if (idx === 0) return;
-      const xx = cfvXFor(idx), isCur = idx === STATE.cfvStepIdx;
-      g.append("rect").attr("x", xx - barW / 2).attr("y", v >= 0 ? y(v) : y0).attr("width", barW).attr("height", Math.max(1.5, Math.abs(y(v) - y0))).attr("rx", 2)
-        .attr("fill", v >= 0 ? "#34d399" : "#f05252").attr("opacity", isCur ? 1.0 : 0.65).attr("stroke", isCur ? "#f8d181" : "none").attr("stroke-width", isCur ? 1.4 : 0);
-    });
-    const sx = cfvXFor(STATE.cfvStepIdx);
-    g.append("line").attr("x1", sx).attr("x2", sx).attr("y1", 0).attr("y2", pH).attr("stroke", "#f8d181").attr("stroke-width", 1.5).attr("opacity", 0.85);
-    g.append("rect").attr("x", 0).attr("y", 0).attr("width", CFV_PW).attr("height", pH).attr("fill", "transparent").on("click", (evt) => {
-      const [mx] = d3.pointer(evt, g.node());
-      stopCfvPlay(); STATE.cfvStepIdx = cfvStepFor(mx); syncCfvNearestTp(); renderCfvStepSync();
-    });
-  }
-
-  function renderCfvStepSync() {
-    const sl = $("cfv-slider");
-    if (sl) sl.value = STATE.cfvStepIdx;
-    renderCfvStar();
-    renderCfvTime();
-  }
-
-  function renderCfvTurningPoints() {
-    const sc = STATE.cfv.scenarios[STATE.cfvScenIdx];
-    const tps = sc.turning_points || [];
-    const tabsEl = $("cfv-tp-tabs"), bodyEl = $("cfv-tp-body");
-    tabsEl.innerHTML = "";
-    if (!tps.length) { bodyEl.innerHTML = `<div class="muted mono">No matched combat snapshots for this scenario.</div>`; return; }
-    if (STATE.cfvTpIdx >= tps.length) STATE.cfvTpIdx = 0;
-
-    tps.forEach((tp, idx) => {
-      const btn = document.createElement("button");
-      btn.className = "cfv-tp-tab" + (idx === STATE.cfvTpIdx ? " active" : "");
-      btn.textContent = `⚡ +${tp.rel_step}f · A${tp.act} ${tp.room} (F${tp.floor} T${tp.turn})`;
-      btn.addEventListener("click", () => { stopCfvPlay(); STATE.cfvTpIdx = idx; STATE.cfvStepIdx = tp.rel_step; renderCfvStepSync(); renderCfvTurningPoints(); });
-      tabsEl.appendChild(btn);
-    });
-
-    const tp = tps[STATE.cfvTpIdx], wa = tp.world_a, wb = tp.world_b;
-    const hpLostDiff = wb.fight_hp_lost - wa.fight_hp_lost, pwinDiff = wb.pwin - wa.pwin;
-    const orbCls = (n) => { const s = (n || "").toLowerCase(); return s.includes("light") ? "lightning" : s.includes("frost") ? "frost" : s.includes("dark") ? "dark" : s.includes("plasma") ? "plasma" : "other"; };
-    const renderOrbs = (orbs) => (!orbs || !orbs.length) ? `<span class="cfv-orb-gem other">No Orbs</span>` : orbs.map((o) => `<span class="cfv-orb-gem ${orbCls(o)}">${esc(o)}</span>`).join("");
-    const renderHand = (w) => {
-      const pc = {}, uc = {};
-      (w.played || []).forEach((n) => { pc[n] = (pc[n] || 0) + 1; });
-      (w.unplayed || []).forEach((n) => { uc[n] = (uc[n] || 0) + 1; });
-      return (w.hand || []).map((c) => {
-        let cls = "unplayed", st = "HELD", stClr = "#647189";
-        if (pc[c.name] > 0) { pc[c.name]--; cls = "played"; st = "PLAYED"; stClr = "#34d399"; }
-        else if (c.bricked || (uc[c.name] > 0 && c.name.toLowerCase().includes("dualcast"))) { cls = "bricked"; st = c.bricked ? "BRICKED" : "DEAD"; stClr = "#ff8589"; }
-        else if (uc[c.name] > 0) uc[c.name]--;
-        return `<div class="cfv-tcard ${cls}"><div style="display:flex;align-items:center;justify-content:space-between;gap:4px"><span class="cfv-cgem">${c.cost >= 0 ? c.cost : "X"}</span><span style="font-family:var(--mono);font-size:9px;font-weight:700;color:${stClr}">${st}</span></div><div style="font-size:11.5px;font-weight:700;color:${c.upgraded ? "#86efac" : "#eef0f4"}">${esc(c.name)}</div></div>`;
-      }).join("");
-    };
-    const showOrbs = sc.character === "DEFECT" || (wa.orbs && wa.orbs.length) || (wb.orbs && wb.orbs.length);
-
-    bodyEl.innerHTML = `
-      <div class="cfv-enc-bar">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-          <span class="badge" style="color:var(--cyan);background:rgba(92,200,255,0.12);border:1px solid rgba(92,200,255,0.3)">SEED ${esc(tp.seed)}</span>
-          <span class="badge" style="color:var(--gold-bright);background:rgba(232,168,73,0.12);border:1px solid rgba(232,168,73,0.3)">Act ${tp.act} · Fl ${tp.floor} (${esc(tp.room)}) · Turn ${tp.turn}</span>
-          <span class="muted">Intervention F${tp.intervention_floor} (+${tp.rel_step} floors later)</span>
-          <span style="color:#e2e8f0">Enemies: ${esc((tp.enemies || []).join(" + ") || "Encounter")}</span>
-        </div>
-        <span class="badge b-neg">⚠ Incoming: ${tp.incoming_dmg} dmg</span>
-      </div>
-      <div class="cfv-boards">
-        <div class="cfv-board wa">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <span class="mono" style="font-size:11.5px;font-weight:700;color:var(--emerald)">TIMELINE A · Bot Baseline f(s, +${tp.rel_step})</span>
-            <span class="badge ${tp.outcome_a === 'WIN' ? 'b-pos' : 'b-neg'}">Run: ${tp.outcome_a}</span>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:11.5px">
-            <span class="stag">♥ <b>${wa.hp}/${wa.max_hp}</b></span>
-            <span class="stag">⚡ <b>${wa.energy}E</b></span>
-            <span class="stag">pwin <b style="color:var(--emerald)">${wa.pwin.toFixed(1)}%</b></span>
-            <span class="stag">Deck <b>${wa.deck_size}</b></span>
-            ${showOrbs ? renderOrbs(wa.orbs) : ""}
-          </div>
-          <div class="cfv-hand-fan">${renderHand(wa)}</div>
-          <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid rgba(148,163,184,0.10);font-family:var(--mono);font-size:11px;color:var(--text-dim)">
-            <span>End Block: <b>${wa.end_block}</b></span>
-            <span>Fight HP Lost: <b>${wa.fight_hp_lost}</b> · ${wa.fight_turns} turns</span>
-          </div>
-        </div>
-        <div class="cfv-board wb">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <span class="mono" style="font-size:11.5px;font-weight:700;color:#ff8589">TIMELINE B · Counterfactual cf(s, c, +${tp.rel_step})</span>
-            <span class="badge ${tp.outcome_b === 'WIN' ? 'b-pos' : 'b-neg'}">Run: ${tp.outcome_b}</span>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:11.5px">
-            <span class="stag">♥ <b>${wb.hp}/${wb.max_hp}</b></span>
-            <span class="stag">⚡ <b>${wb.energy}E</b></span>
-            <span class="stag">pwin <b style="color:${pwinDiff < 0 ? '#ff8589' : '#34d399'}">${wb.pwin.toFixed(1)}%</b> (${fmtSigned(pwinDiff, "pp")})</span>
-            <span class="stag">Deck <b>${wb.deck_size}</b></span>
-            ${showOrbs ? renderOrbs(wb.orbs) : ""}
-          </div>
-          <div class="cfv-hand-fan">${renderHand(wb)}</div>
-          <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid rgba(148,163,184,0.10);font-family:var(--mono);font-size:11px;color:var(--text-dim)">
-            <span>End Block: <b>${wb.end_block}</b></span>
-            <span>Fight HP Lost: <b>${wb.fight_hp_lost}</b> <b style="color:${hpLostDiff > 0 ? '#ff8589' : '#34d399'}">(${hpLostDiff >= 0 ? '+' : ''}${hpLostDiff} HP)</b> · ${wb.fight_turns} turns</span>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  function renderCfvMath() {
-    const sc = STATE.cfv.scenarios[STATE.cfvScenIdx];
-    const es = sc.elite.stats_triggered, hs = sc.human.stats_triggered;
-    const scalesStr = STATE.cfv.spokes.map((s) => `${s.label}=${s.scale}${s.unit}`).join(" · ");
-    $("cfv-math-body").innerHTML = `
-      <div class="receipts-grid">
-        <div class="rc-cell"><span class="rk">6 Mechanistic Spokes (Green-Out / Red-In)</span>Scaling · Defense · Survival · Cushion · Flow · Boss Readiness (Win Odds P(win) sits cleanly in the Center Verdict Hub)</div>
-        <div class="rc-cell"><span class="rk">Shrinkage-Mahalanobis &amp; L∞ Norm</span>‖cfd‖_Maha = √(⅙ dᵀ Σ_λ⁻¹ d) (λ=0.30) avoids correlated double-counting; L∞ = max_k |z_k| pinpoints the single breaking spoke. Scales: ${esc(scalesStr)}</div>
-        <div class="rc-cell"><span class="rk">Elite Pilot (T=0, N=${es.n_paired} triggered)</span>${es.wr_a.toFixed(1)}% → ${es.wr_b.toFixed(1)}% (${fmtSigned(es.wr_delta_pp, "pp")}, CI [${es.wr_delta_ci95_pp[0]}, ${es.wr_delta_ci95_pp[1]}], McNemar p=${es.mcnemar_p})</div>
-        <div class="rc-cell"><span class="rk">Human-Error Pilot (N=${hs.n_paired} triggered)</span>${hs.wr_a.toFixed(1)}% → ${hs.wr_b.toFixed(1)}% (${fmtSigned(hs.wr_delta_pp, "pp")}, CI [${hs.wr_delta_ci95_pp[0]}, ${hs.wr_delta_ci95_pp[1]}], McNemar p=${hs.mcnemar_p})</div>
-      </div>
-    `;
-  }
 
   // =========================================================================
-  // SHARED PROOF BODY RENDERER (Gauntlet Reveal + All 10 Myths)
+  // SHARED MYTH BODY — bullets + 2 accordions (used by Gauntlet AND Myths)
   // =========================================================================
-  function renderProofBody(m) {
+  function renderWhen(lines) {
+    return `<div class="dtree">${lines.map((r) => {
+      const mm = String(r).match(/^(ELSE IF|IF|ELSE)\b\s*(.*)$/i);
+      return mm ? `<div><span class="kw">${esc(mm[1].toUpperCase())}</span>${esc(mm[2])}</div>` : `<div>${esc(r)}</div>`;
+    }).join("")}</div>`;
+  }
+
+  function renderFlip() {
+    const isCost1 = STATE.dualcastMode === "cost1";
+    const leftPct = isCost1 ? 92 : 1, rightPct = 100 - leftPct;
+    return `
+      <div class="dc-toggle-bar">
+        <div>
+          <div style="font-size:12.5px;font-weight:800;color:#fff">⚡ Flip test: what if Dualcast costs 0 Energy?</div>
+          <div style="font-size:12px;color:var(--text-dim)">${isCost1 ? "Unupgraded 1E Dualcast is deleted ahead of Strike." : "Pre-upgraded 0E Dualcast+ flips 99.2% (119/120) of decisions back to keeping Dualcast and cutting Strike."}</div>
+        </div>
+        <div class="dc-seg">
+          <button class="${isCost1 ? "active cost1" : ""}" onclick="window._setDualcastMode('cost1')">1E Dualcast</button>
+          <button class="${!isCost1 ? "active cost0" : ""}" onclick="window._setDualcastMode('cost0')">0E Dualcast+</button>
+        </div>
+        <div class="tug-wrap">
+          <div class="tug-labels"><span style="color:#fca5a5">✂️ Remove Dualcast first</span><span style="color:#6ee7b7">✂️ Keep Dualcast · Remove Strike</span></div>
+          <div class="tug-track">
+            <div class="tug-left" style="width:${leftPct}%">${leftPct >= 15 ? `Remove Dualcast (${leftPct}%)` : ""}</div>
+            <div class="tug-right" style="width:${rightPct}%">${rightPct >= 15 ? `Keep Dualcast+ (${rightPct}%)` : ""}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+  window._setDualcastMode = (mode) => { STATE.dualcastMode = mode; document.querySelectorAll(".dc-flip-host").forEach((el) => { el.innerHTML = renderFlip(); }); };
+
+  function renderDataBody(m) {
     const st = m.statsObj;
-
-    let codexHtml = "";
-    if (m.codexNote) {
-      codexHtml = `
-        <div class="codex-pill">
-          <div><span class="codex-pill-tag">🌐 Spire Codex · Real Humans vs. Bots</span>${esc(m.codexNote)}</div>
-          <a href="https://spire-codex.com" target="_blank" rel="noopener">Credit: peter / spire-codex.com ↗</a>
-        </div>
-      `;
-    }
-
-    let specialHtml = "";
-    if (m.rank === 1) {
-      const isCost1 = STATE.dualcastMode === "cost1";
-      const leftPct = isCost1 ? 92 : 1, rightPct = 100 - leftPct;
-      specialHtml = `
-        <div class="dc-toggle-bar">
-          <div>
-            <div style="font-size:12px;font-weight:800;color:#fff">⚡ Interactive Flip Test: What if Dualcast costs 0 Energy?</div>
-            <div style="font-size:12px;color:var(--text-dim)">${isCost1 ? "Unupgraded 1E Dualcast is deleted ahead of Strike — the 90.8% bot wants it out of your Act 1 hand." : "Pre-upgraded 0E Dualcast+ flips 99.2% (119/120) of decisions straight back to keeping Dualcast & cutting Strike!"}</div>
-          </div>
-          <div class="dc-seg">
-            <button class="${isCost1 ? "active cost1" : ""}" onclick="window._setDualcastMode('cost1')">1E Dualcast</button>
-            <button class="${!isCost1 ? "active cost0" : ""}" onclick="window._setDualcastMode('cost0')">0E Dualcast+</button>
-          </div>
-          <div class="tug-wrap">
-            <div class="tug-labels"><span style="color:#fca5a5">✂️ Remove Dualcast First</span><span style="color:#6ee7b7">✂️ Keep Dualcast · Remove Strike</span></div>
-            <div class="tug-track">
-              <div class="tug-left" style="width:${leftPct}%">${leftPct >= 15 ? `Remove Dualcast (${leftPct}%)` : ""}</div>
-              <div class="tug-right" style="width:${rightPct}%">${rightPct >= 15 ? `Keep Dualcast+ (${rightPct}%)` : ""}</div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
     let abHtml = "";
     if (m.bars && m.bars.length) {
       const rows = m.bars.map((b) => {
@@ -2846,118 +2258,120 @@
           `<div class="ab-bar-row"><div class="ab-bar-lbl" title="${esc(lblA)}">${esc(lblA)}</div><div class="ab-bar-track"><div class="ab-bar-fill wa" style="width:${wA.toFixed(1)}%"></div></div><div class="ab-bar-val">${esc(b.waTxt)}</div></div>` +
           `<div class="ab-bar-row"><div class="ab-bar-lbl" title="${esc(lblB)}">${esc(lblB)}</div><div class="ab-bar-track"><div class="ab-bar-fill ${b.deltaCls === "bad" ? "wb" : "wb-warn"}" style="width:${wB.toFixed(1)}%"></div></div><div class="ab-bar-val">${esc(b.wbTxt)}</div></div></div>`;
       }).join("");
-      abHtml = `<div class="ab-panel"><div class="ab-panel-head"><span class="abh-t">🧪 Parallel-Universe Twin-World Test</span><span class="abh-n">${st ? `${fmtNum(st.n_paired)} exact matched seeds` : "Matched seeds"}</span></div>${rows}</div>`;
+      abHtml = `<div class="ab-panel"><div class="ab-panel-head"><span class="abh-t">🧪 Parallel-universe results</span><span class="abh-n">${st ? `${fmtNum(st.n_paired)} matched seeds` : "Matched seeds"}</span></div>${rows}</div>`;
     }
-
-    let highlightsHtml = "";
-    if (m.rank === 1 && m.highlights && m.highlights.length) {
-      const idx = Math.min(m.highlights.length - 1, Math.max(0, STATE.dualcastHandIdx));
-      const h = m.highlights[idx];
-      const renderHand = (cards, playedList, isB) => {
-        const pset = new Set(playedList || []);
-        return (cards || []).map((c) => {
-          const isDc = c.startsWith("Dualcast"), wasPlayed = [...pset].some((p) => c.startsWith(p));
-          const cls = (isB && isDc && !wasPlayed) ? "brick" : (wasPlayed ? "played" : "");
-          return `<span class="hcard ${cls}">${esc(c.replace(" (-1E)", " (Unplayable)"))}${(isB && isDc && !wasPlayed) ? " 💀 UNPLAYED" : ""}</span>`;
-        }).join("");
-      };
-      highlightsHtml = `
-        <div class="hand-tape">
-          <div class="hand-tape-head">
-            <div>
-              <strong style="color:#fff;font-size:13px">📼 Real Matched Turn ${h.turn} Hand on Tape (Same Seed, Same Floor!)</strong>
-              <div style="font-size:11.8px;color:var(--text-dim)">Seed <span class="mono" style="color:#fff">${esc(h.seed)}</span> · Fl ${h.floor} (${esc(h.room)}: ${esc((h.enemies || []).join(", "))}) · Incoming <strong style="color:var(--crimson-soft)">${h.incoming_dmg} dmg</strong></div>
-            </div>
-            ${m.highlights.length > 1 ? `<div style="display:flex;gap:4px">${m.highlights.map((_, hi) => `<button class="act-btn ${hi === idx ? "png-btn" : ""}" onclick="window._setDcHand(${hi})">Tape #${hi + 1}</button>`).join("")}</div>` : ""}
-          </div>
-          <div class="hand-worlds">
-            <div class="hw-box wa">
-              <div class="hw-title"><span style="color:var(--emerald)">✓ World A: Cut Dualcast</span><span class="mono">Fight HP Lost: ${h.world_a.fight_hp_lost}</span></div>
-              <div style="font-size:11.5px;color:var(--text-dim)">HP ${h.world_a.hp}/${h.world_a.max_hp} · Orbs: ${esc((h.world_a.orbs || []).join(", ") || "None")} · Block: <strong>${h.world_a.end_block}</strong></div>
-              <div class="hw-cards">${renderHand(h.world_a.hand, h.world_a.played, false)}</div>
-            </div>
-            <div class="hw-box wb">
-              <div class="hw-title"><span style="color:var(--crimson-soft)">✗ World B: Kept Dualcast</span><span class="mono">Fight HP Lost: ${h.world_b.fight_hp_lost}</span></div>
-              <div style="font-size:11.5px;color:var(--text-dim)">HP ${h.world_b.hp}/${h.world_b.max_hp} · Orbs: ${esc((h.world_b.orbs || []).join(", ") || "None")} · Block: <strong>${h.world_b.end_block}</strong></div>
-              <div class="hw-cards">${renderHand(h.world_b.hand, h.world_b.played, true)}</div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    const rules = (m.viper && m.viper.rules_human) || m.contextRules || [];
-    const fidBadge = m.viper ? `<span class="ctx-fid">${m.viper.fidelity_pct}% agreement (${fmtNum(m.viper.n_decisions)} decisions)</span>` : `<span class="ctx-fid">Deck-Context Rule</span>`;
-    let receiptsInner = "";
+    let receipts = "";
     if (st) {
-      receiptsInner = `
+      receipts = `
         <div class="receipts-grid">
-          <div class="rc-cell"><span class="rk">Paired Seeds</span>n = ${fmtNum(st.n_paired)} (triggered: ${fmtNum(st.world_b.triggered_runs)})</div>
-          <div class="rc-cell"><span class="rk">World A WR (95% Wilson CI)</span>${st.world_a_wins}/${st.n_paired} = ${(st.world_a_wr*100).toFixed(2)}% [${(st.world_a_ci95[0]*100).toFixed(1)}–${(st.world_a_ci95[1]*100).toFixed(1)}%]</div>
-          <div class="rc-cell"><span class="rk">World B WR (95% Wilson CI)</span>${st.world_b_wins}/${st.n_paired} = ${(st.world_b_wr*100).toFixed(2)}% [${(st.world_b_ci95[0]*100).toFixed(1)}–${(st.world_b_ci95[1]*100).toFixed(1)}%]</div>
-          <div class="rc-cell"><span class="rk">Delta &amp; Exact McNemar p</span>${st.wr_delta_pp >= 0 ? "+" : ""}${st.wr_delta_pp.toFixed(2)}pp [${st.wr_delta_ci95_pp[0]}, ${st.wr_delta_ci95_pp[1]}] · p = ${fmtP(st.mcnemar_p)}</div>
-          <div class="rc-cell"><span class="rk">Discordant Seed Pairs</span>A-only: ${st.discordant.a_only_win} · B-only: ${st.discordant.b_only_win} · Both: ${st.discordant.both_win}</div>
-          <div class="rc-cell"><span class="rk">Combat Output (A → B)</span>Dmg/E: ${st.world_a.dmg_per_energy}→${st.world_b.dmg_per_energy} · Blk/E: ${st.world_a.block_per_energy}→${st.world_b.block_per_energy}</div>
-        </div>
-      `;
+          <div class="rc-cell"><span class="rk">Paired seeds</span>n = ${fmtNum(st.n_paired)}${st.world_b && st.world_b.triggered_runs != null ? ` (triggered: ${fmtNum(st.world_b.triggered_runs)})` : ""}</div>
+          <div class="rc-cell"><span class="rk">World A WR (95% Wilson CI)</span>${st.world_a_wins}/${st.n_paired} = ${(st.world_a_wr * 100).toFixed(2)}% [${(st.world_a_ci95[0] * 100).toFixed(1)}–${(st.world_a_ci95[1] * 100).toFixed(1)}%]</div>
+          <div class="rc-cell"><span class="rk">World B WR (95% Wilson CI)</span>${st.world_b_wins}/${st.n_paired} = ${(st.world_b_wr * 100).toFixed(2)}% [${(st.world_b_ci95[0] * 100).toFixed(1)}–${(st.world_b_ci95[1] * 100).toFixed(1)}%]</div>
+          <div class="rc-cell"><span class="rk">Δ &amp; exact McNemar p</span>${st.wr_delta_pp >= 0 ? "+" : ""}${st.wr_delta_pp.toFixed(2)}pp [${st.wr_delta_ci95_pp[0]}, ${st.wr_delta_ci95_pp[1]}] · p = ${fmtP(st.mcnemar_p)}${st.mcnemar_p >= 0.05 ? ` <span class="muted">(not significant at 0.05)</span>` : ""}</div>
+          <div class="rc-cell"><span class="rk">Discordant seed pairs</span>A-only: ${st.discordant.a_only_win} · B-only: ${st.discordant.b_only_win} · Both: ${st.discordant.both_win}</div>
+          <div class="rc-cell"><span class="rk">Combat output (A → B)</span>Dmg/E: ${st.world_a.dmg_per_energy}→${st.world_b.dmg_per_energy} · Blk/E: ${st.world_a.block_per_energy}→${st.world_b.block_per_energy}</div>
+          ${m.viper ? `<div class="rc-cell"><span class="rk">Decision-tree fidelity</span>${m.viper.fidelity_pct}% agreement with the bot (${fmtNum(m.viper.n_decisions)} decisions)</div>` : ""}
+        </div>`;
     }
-    const extraNotes = (m.extraReceipts || []).map((t) => `<p style="margin:7px 0 0;font-size:12px;color:var(--text-dim)">${esc(t)}</p>`).join("");
-
+    const extra = (m.extraReceipts || []).map((t) => `<p style="margin:7px 0 0;font-size:12.5px;color:var(--text-dim)">${esc(t)}</p>`).join("");
     return `
-      ${codexHtml}
-      ${specialHtml}
-      <div class="mc-body">
-        <div>${abHtml}${highlightsHtml}</div>
-        <div class="mc-right">
-          <div class="belief-box"><strong>🗣️ What Players Usually Believe</strong>${esc(m.belief)}</div>
-          <div class="ctx-box"><div class="ctx-head"><span>🌳 When This Holds</span>${fidBadge}</div><ul class="ctx-rules">${rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>
-          <div class="takeaway-box"><span class="tlbl">🎯 Player Takeaway</span>${esc(m.takeaway)}</div>
-          ${m.rlNote ? `<div class="rl-note">${esc(m.rlNote)}</div>` : ""}
-        </div>
-      </div>
-      <details class="receipts">
-        <summary>🔬 Show the Receipts (Exact Stats, McNemar p-Value &amp; Confidence Intervals)</summary>
-        ${receiptsInner}${extraNotes}
-      </details>
-    `;
+      ${m.rank === 1 ? `<div class="dc-flip-host">${renderFlip()}</div>` : ""}
+      <div class="data-grid">
+        <div>${abHtml}</div>
+        <div><div class="ab-panel"><div class="ab-panel-head"><span class="abh-t">🧾 Statistical receipts</span></div>${receipts || `<p class="muted" style="font-size:12.5px">No paired stats recorded.</p>`}${extra}</div></div>
+      </div>`;
   }
 
-  window._setDualcastMode = (mode) => { STATE.dualcastMode = mode; if (STATE.mode === "gauntlet") renderGauntlet(); renderAllMythsPage(); };
-  window._setDcHand = (idx) => { STATE.dualcastHandIdx = idx; if (STATE.mode === "gauntlet") renderGauntlet(); renderAllMythsPage(); };
+  function renderMythBody(m, key) {
+    const twinKey = `${key}-twin`, dataKey = `${key}-data`;
+    const twinAcc = m.hasTwin ? `
+      <details class="acc" data-acc="${twinKey}" data-twin-rank="${m.rank}" ${STATE.openAcc.has(twinKey) ? "open" : ""}>
+        <summary><span class="chev">▶</span>Play both timelines forward <span class="hint">(cards + 6-spoke breakdown)</span></summary>
+        <div class="acc-body twin-host"></div>
+      </details>` : "";
+    return `
+      <ul class="bullets">
+        <li><span class="bl-k">Why?</span>${esc(m.why || m.takeaway || "")}</li>
+        ${m.when && m.when.length ? `<li><span class="bl-k">When? Decision tree:</span>${renderWhen(m.when)}</li>` : ""}
+        <li class="bottom"><span class="bl-k">Bottom line:</span><strong>${esc(m.bottom || m.takeaway || "")}</strong></li>
+      </ul>
+      <div class="acc-stack">
+        ${twinAcc}
+        <details class="acc" data-acc="${dataKey}" ${STATE.openAcc.has(dataKey) ? "open" : ""}>
+          <summary><span class="chev">▶</span>📊 Show me the data <span class="hint">(parallel-universe bars + statistical receipts)</span></summary>
+          <div class="acc-body">${renderDataBody(m)}</div>
+        </details>
+      </div>`;
+  }
+
+  function highlightFrames(m) {
+    return (m.highlights || []).map((h) => ({
+      seed: h.seed, floor: h.floor, intervention_floor: h.removal_floor, room: h.room, turn: h.turn,
+      enemies: h.enemies, incoming_dmg: h.incoming_dmg, world_a_won: h.world_a_won, world_b_won: h.world_b_won,
+      world_a: h.world_a, world_b: h.world_b,
+    }));
+  }
+
+  function mountTwin(host, m) {
+    if (!host || host.dataset.mounted) return;
+    host.dataset.mounted = "1";
+    const st = m.statsObj;
+    BTS.TwinReplay.mount(host, {
+      scenario: m.scenario || {}, root: STATE.cfv || {},
+      fallbackFrames: highlightFrames(m),
+      fallbackOutcome: st ? { a: st.world_a_wr, b: st.world_b_wr, d: st.wr_delta_pp, n: st.n_paired, p: st.mcnemar_p } : null,
+      aMove: m.scenario ? null : m.waLabel, bMove: m.scenario ? null : m.wbLabel,
+      character: m.scope,
+    });
+  }
+
+  function hydrateAccordions(scope) {
+    (scope || document).querySelectorAll("details.acc[open][data-twin-rank]").forEach((d) => {
+      const m = (STATE._mythSpecs || []).find((x) => x.rank === Number(d.dataset.twinRank));
+      if (m) mountTwin(d.querySelector(".twin-host"), m);
+    });
+  }
+  document.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!(d instanceof HTMLDetailsElement) || !d.classList.contains("acc")) return;
+    const k = d.dataset.acc;
+    if (k) { if (d.open) STATE.openAcc.add(k); else STATE.openAcc.delete(k); }
+    if (d.open && d.dataset.twinRank) {
+      const m = (STATE._mythSpecs || []).find((x) => x.rank === Number(d.dataset.twinRank));
+      if (m) mountTwin(d.querySelector(".twin-host"), m);
+    }
+  }, true);
 
   // =========================================================================
-  // TAB 3: ALL 10 MYTHS GALLERY
+  // VIEW 2: ALL 10 MYTHS GALLERY (same bullet format as the Gauntlet reveal)
   // =========================================================================
   function renderAllMythsPage() {
     const specs = STATE._mythSpecs || [];
     $("myth-jump-strip").innerHTML = specs.map((m) => `<button class="mj-pill" onclick="window._jumpMyth(${m.rank})">${esc(m.shortNav)}</button>`).join("");
     $("myths-stack").innerHTML = specs.map((m) => {
       const cc = CLASS_COLORS[m.scope] || CLASS_COLORS.MACRO;
-      const cfvBtn = m.cfvScenarioId ? `<button class="act-btn cfv-btn" onclick="window._openCfvScenario('${m.cfvScenarioId}')">🧭 CFV Timeline</button>` : "";
+      const isShock = m.verdictCls === "v-shock";
       return `
-        <article class="mcard" id="myth-${m.rank}" data-group="${m.group}" style="--mc:${cc.color}">
-          <div class="mc-top">
-            <div style="flex:1;min-width:260px">
-              <div class="mc-badges">
+        <article class="mcard2" id="myth-${m.rank}" data-group="${m.group}" style="--mc:${cc.color}">
+          <div class="mc2-top">
+            <div style="flex:1;min-width:240px">
+              <div class="mc2-badges">
                 <span class="mc-rank">MYTH #${m.rank}</span>
-                <span class="mc-scope" style="background:${cc.bg};color:${cc.color};border:1px solid ${cc.color}55">${esc(m.scopeLabel)}</span>
-                <span class="mc-verdict ${m.verdictCls}">${esc(m.verdict)}</span>
+                <span class="class-badge sm" style="color:${cc.color};background:${cc.bg}">${esc(m.scopeLabel)}</span>
               </div>
-              <h3 class="mc-title">${esc(m.title)}</h3>
-              <p class="mc-subtitle">${esc(m.subtitle)}</p>
+              <p class="mc2-myth"><b>THE MYTH</b>${esc(m.title)}</p>
             </div>
             <div class="mc-actions">
-              ${cfvBtn}
-              <button class="act-btn png-btn" onclick="window._saveMythPng(${m.rank})">📸 Save Card PNG</button>
-              <button class="act-btn" onclick="window._copyMythLink(${m.rank})">🔗 Copy Link</button>
-              <button class="act-btn" onclick="window._inspectMyth(${m.rank})">🔬 Raw Data</button>
+              <button class="act-btn" onclick="window._copyMythLink(${m.rank})">🔗 Copy link</button>
+              <button class="act-btn" onclick="window._inspectMyth(${m.rank})">🔬 Raw data</button>
             </div>
           </div>
-          ${renderProofBody(m)}
-        </article>
-      `;
+          <h3 class="mc2-verdict"><span class="${isShock ? "shock" : "busted"}">${isShock ? "INVERTED." : "BUSTED."}</span>${esc(m.gVerdict || "")}</h3>
+          ${renderMythBody(m, `m${m.rank}`)}
+        </article>`;
     }).join("");
     applyMythFilter();
+    hydrateAccordions($("myths-stack"));
   }
 
   window._filterMyths = (grp, btn) => {
@@ -2967,16 +2381,18 @@
     applyMythFilter();
   };
   function applyMythFilter() {
-    document.querySelectorAll("#myths-stack .mcard").forEach((el) => {
+    document.querySelectorAll("#myths-stack .mcard2").forEach((el) => {
       el.classList.toggle("hidden", !(STATE.mythFilter === "ALL" || el.dataset.group === STATE.mythFilter));
     });
   }
   window._jumpMyth = (rank) => {
     if (STATE.mode !== "myths") window._setMode("myths");
-    STATE.mythFilter = "ALL"; applyMythFilter(); setHash(`myth/${rank}`);
+    STATE.mythFilter = "ALL";
+    document.querySelectorAll("#myth-filter-seg button").forEach((b) => b.classList.toggle("active", b.dataset.filter === "ALL"));
+    applyMythFilter(); setHash(`myth/${rank}`);
     setTimeout(() => {
       const el = $(`myth-${rank}`);
-      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); }
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); }
     }, 60);
   };
   window._copyMythLink = async (rank) => {
@@ -2994,74 +2410,9 @@
     else if (ins.type === "section") { window._goOverview(); setTimeout(() => $(ins.target)?.scrollIntoView({ behavior: "smooth" }), 120); }
   };
 
-  window._saveMythPng = (rank) => {
-    const m = (STATE._mythSpecs || []).find((x) => x.rank === rank);
-    if (!m) return;
-    const cc = CLASS_COLORS[m.scope] || CLASS_COLORS.MACRO;
-    const W = 1200, H = 630;
-    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    const ctx = cv.getContext("2d");
-    const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, "#121726"); g.addColorStop(1, "#07090e");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = cc.color; ctx.fillRect(0, 0, 12, H);
-
-    ctx.font = "800 18px ui-monospace, monospace"; ctx.fillStyle = cc.color;
-    ctx.fillText(`MYTH #${m.rank}  ·  ${m.scopeLabel.toUpperCase()}  ·  ${m.verdict}`, 48, 54);
-    ctx.fillStyle = "#ffffff"; ctx.font = "800 32px Georgia, serif";
-    const wrapText = (txt, x, y, maxW, lineH, maxLines = 3) => {
-      const words = txt.split(" "); let line = "", yy = y, lines = 0;
-      for (const w of words) {
-        const test = line ? `${line} ${w}` : w;
-        if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, yy); line = w; yy += lineH; lines++; if (lines >= maxLines - 1) break; }
-        else line = test;
-      }
-      if (line) { ctx.fillText(line, x, yy); yy += lineH; }
-      return yy;
-    };
-    let y = wrapText(m.title, 48, 102, W - 96, 40, 2);
-    ctx.fillStyle = "#9ba6ba"; ctx.font = "500 19px sans-serif";
-    y = wrapText(m.subtitle, 48, y + 6, W - 96, 26, 2);
-
-    const boxY = y + 16, boxH = 220;
-    ctx.fillStyle = "#101624"; ctx.strokeStyle = "rgba(232,168,73,0.38)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(48, boxY, W - 96, boxH, 14); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#5cc8ff"; ctx.font = "800 15px ui-monospace, monospace";
-    ctx.fillText(`PARALLEL-UNIVERSE A/B TEST (${m.statsObj ? m.statsObj.n_paired : "?"} MATCHED A10 SEEDS)`, 72, boxY + 30);
-
-    (m.bars || []).slice(0, 3).forEach((b, i) => {
-      const ry = boxY + 60 + i * 52;
-      ctx.fillStyle = "#ece9e1"; ctx.font = "700 16px sans-serif"; ctx.fillText(b.label, 72, ry);
-      ctx.fillStyle = b.deltaCls === "bad" ? "#fca5a5" : "#6ee7b7"; ctx.font = "800 16px ui-monospace, monospace";
-      ctx.fillText(b.deltaTxt, W - 180, ry);
-      const bx = 240, bw = 700;
-      ctx.fillStyle = "#9ba6ba"; ctx.font = "600 13px sans-serif";
-      ctx.fillText("Bot Free", 72, ry + 19); ctx.fillText("Myth Rule", 72, ry + 35);
-      ctx.fillStyle = "#1d2538"; ctx.fillRect(bx, ry + 8, bw, 11); ctx.fillRect(bx, ry + 24, bw, 11);
-      ctx.fillStyle = "#34d399"; ctx.fillRect(bx, ry + 8, Math.max(8, bw * Math.min(1, b.waVal / b.maxV)), 11);
-      ctx.fillStyle = "#e5484d"; ctx.fillRect(bx, ry + 24, Math.max(8, bw * Math.min(1, b.wbVal / b.maxV)), 11);
-      ctx.fillStyle = "#ffffff"; ctx.font = "800 13px ui-monospace, monospace";
-      ctx.fillText(b.waTxt, bx + bw + 14, ry + 19); ctx.fillText(b.wbTxt, bx + bw + 14, ry + 35);
-    });
-
-    const ty = boxY + boxH + 16;
-    ctx.fillStyle = "rgba(52,211,153,0.12)"; ctx.strokeStyle = "rgba(52,211,153,0.42)";
-    ctx.beginPath(); ctx.roundRect(48, ty, W - 96, 76, 12); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#34d399"; ctx.font = "800 13px sans-serif"; ctx.fillText("PLAYER TAKEAWAY", 70, ty + 23);
-    ctx.fillStyle = "#ecfdf5"; ctx.font = "700 17px sans-serif"; wrapText(m.takeaway, 70, ty + 48, W - 140, 23, 2);
-
-    ctx.fillStyle = "#e8a849"; ctx.font = "800 15px ui-monospace, monospace";
-    ctx.fillText(`botthespire.com  ·  ${fmtNum(STATE.overview.total_games)} Blind A10 Games (YuuLuo/spirenet v2.1 MIT + BotTheSpire 4P)`, 48, H - 22);
-
-    try {
-      const a = document.createElement("a"); a.download = `botthespire-myth-${m.rank}-${m.key}.png`;
-      a.href = cv.toDataURL("image/png"); a.click();
-      showToast(`Saved PNG for Myth #${m.rank}!`);
-    } catch (_) { showToast("PNG rendered"); }
-  };
-
   // =========================================================================
-  // TAB 4: 100K INTERACTIVE EXPLORER + SPIRE CODEX HUMANS-VS-BOTS
+  // VIEW 3: 100K EXPLORER (approved for launch — unchanged except the
+  // Spire Codex humans-vs-bots card, which is removed)
   // =========================================================================
   function renderNavPills() {
     const ov = STATE.overview;
@@ -3139,61 +2490,6 @@
     STATE.selectedCard = list.length ? list[0].id : Object.keys(sd.cards)[0];
   }
 
-  function renderCodexOverviewSection() {
-    const cx = STATE.codex;
-    if (!cx) return "";
-    const mc = cx.macro_community_context || {};
-    const ds = cx.dualcast_spotlight || {};
-    const au = cx.audit || {};
-    const rows = (ds.rows || []).map((r) => `
-      <tr>
-        <td><strong>${esc(r.label)}</strong></td>
-        <td class="num mono">${r.human_share_pct.toFixed(1)}% <span class="muted">(${r.human_count})</span></td>
-        <td class="num mono" style="color:var(--cyan);font-weight:700">${r.bot_share_pct.toFixed(1)}% <span class="muted">(${fmtNum(r.bot_count)})</span></td>
-        <td class="num mono ${r.bot_share_pct - r.human_share_pct > 2 ? "pos" : (r.bot_share_pct - r.human_share_pct < -2 ? "neg" : "muted")}">${fmtSigned(r.bot_share_pct - r.human_share_pct, "pp")}</td>
-      </tr>
-    `).join("");
-
-    return `
-      <section class="section card-box" style="border-color:rgba(92,200,255,0.34)">
-        <div class="card-head">
-          <div>
-            <h2>🌐 Real Humans vs. 100K Bots (<a href="https://spire-codex.com" target="_blank" rel="noopener">Spire Codex</a> Telemetry)</h2>
-            <p>Comparing <strong>${fmtNum(mc.total_runs)}</strong> real community runs (<strong>${fmtNum(mc.a10_runs)}</strong> A10 runs) + <strong>${au.vanilla_kept}/${au.ingested_total}</strong> vanilla-filtered human replays against our 100,000-game A10 bot corpus. Credit: <strong>peter / spire-codex.com</strong>.</p>
-          </div>
-          <a class="act-btn cfv-btn" href="./data/humans_vs_bots.md" target="_blank" rel="noopener">📄 LLM Markdown Summary ↗</a>
-        </div>
-        <div class="kpi-strip" style="margin-bottom:14px">
-          <div class="kpi-chip"><span class="kv" style="color:var(--cyan)">${mc.a10_win_rate_pct || 19.1}%</span><span class="kl">Real A10 Human WR</span></div>
-          <div class="kpi-chip"><span class="kv" style="color:var(--emerald)">85.05%</span><span class="kl">100K Bot Overall WR</span></div>
-          <div class="kpi-chip"><span class="kv">${mc.most_removed?.[1]?.pct || 17.2}%</span><span class="kl">Human Defend Removal</span></div>
-          <div class="kpi-chip"><span class="kv" style="color:var(--gold-bright)">16.6%</span><span class="kl">Bot Dualcast Removal</span></div>
-          <div class="kpi-chip"><span class="kv">${au.vanilla_kept}/${au.ingested_total}</span><span class="kl">Vanilla Filter Kept</span></div>
-        </div>
-        <div class="grid-2">
-          <div class="tbl-wrap">
-            <h3 style="margin:0 0 8px;font-size:13.5px;color:#fff">⚡ Defect Removal Mirror Inversion (Humans vs. 16,000 Defect Bot Runs)</h3>
-            <table class="dt">
-              <thead><tr><th>Removed Card</th><th class="num">Human Share</th><th class="num">Bot Share</th><th class="num">Bot − Human</th></tr></thead>
-              <tbody>${rows}</tbody>
-            </table>
-          </div>
-          <div class="ab-panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">
-            <div>
-              <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--cyan);margin-bottom:6px">Key Human-vs-Bot Insights</div>
-              <ul class="ctx-rules" style="margin:0;padding-left:18px;font-size:12.8px;line-height:1.58">
-                <li><strong>Defect Removal Flip:</strong> Real humans remove <strong>Defend (16.7%)</strong> &amp; protect <strong>Dualcast (3.3%)</strong>. Our 90.8% Defect bot does the exact opposite: cuts <strong>Dualcast 16.6% (4,386×)</strong> and almost never removes Defend (<strong>1.4%</strong>)!</li>
-                <li><strong>Winning Deck Size Convergence:</strong> Even in real vanilla A10 human runs, wins finish at <strong>30.0 median cards</strong> vs. <strong>21.0 cards</strong> in losses — matching our 30–36 card bot curve.</li>
-                <li><strong>Strict Vanilla Mod Audit:</strong> Automatic manifest filtering rejected <strong>${au.rejected_total}</strong> modded/console runs (<code>full_console_enabled</code>, <code>BetterSpire2</code>, <code>LegacySpire</code>, etc.) so human benchmarks stay 100% unmodded.</li>
-              </ul>
-            </div>
-            <div style="font-family:var(--mono);font-size:11px;color:var(--text-muted)">Source: <a href="https://spire-codex.com" target="_blank" rel="noopener">spire-codex.com</a> (public community telemetry through ${esc((mc.data_through || "").slice(0, 10))}).</div>
-          </div>
-        </div>
-      </section>
-    `;
-  }
-
   function renderOverview() {
     const ov = STATE.overview;
     const scoreRows = ov.slice_order.map((sl) => {
@@ -3206,7 +2502,7 @@
     const lineupPills = Object.entries(c4Lineups).sort((a, b) => b[1].win_rate - a[1].win_rate).map(([k, v]) => {
       const short = k.replace(/IRONCLAD/g, "IC").replace(/DEFECT/g, "DEF").replace(/SILENT/g, "SIL").replace(/NECROBINDER/g, "NEC").replace(/REGENT/g, "REG").replace(/FOOL/g, "FOOL");
       const label = short === "IC+IC+IC+IC" ? "IC × 4" : short;
-      return `<div class="kpi-chip"><span class="kv" style="color:var(--teal)">${(v.win_rate*100).toFixed(1)}%</span><span class="kl">${esc(label)} (${v.wins}/${v.n})</span></div>`;
+      return `<div class="kpi-chip"><span class="kv" style="color:var(--teal)">${(v.win_rate*100).toFixed(1)}%</span><span class="kl">${esc(label)} (${fmtNum(v.wins)} of ${fmtNum(v.n)})</span></div>`;
     }).join("");
 
     $("app-root").innerHTML = `
@@ -3218,7 +2514,6 @@
         <div class="tbl-wrap"><table class="dt"><thead><tr><th>Class &amp; Model</th><th class="num">Win Rate (95% CI)</th><th class="num">Wins / N</th><th class="num">Mean Fl</th><th class="num">Win Deck Med</th><th class="num">Skip%</th><th class="num">Rem/Win</th><th class="num">Campfire Mix</th><th class="num">Elites/Win</th></tr></thead><tbody>${scoreRows}</tbody></table></div>
         ${lineupPills ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-cool)"><div class="mono muted" style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">4-Player Co-op Lineup Breakdown (4,000 Blind A10 Runs · Tied #1 Overall at 90.83%)</div><div class="kpi-strip">${lineupPills}</div></div>` : ""}
       </section>
-      ${renderCodexOverviewSection()}
       <section class="section card-box" id="deck-histogram-section">
         <div class="card-head">
           <div><h2>🃏 Winning Deck Size Distribution</h2><p>Compare all classes or inspect single-class Win vs Loss and Act 1 → 2 → 3 growth curves.</p></div>
@@ -3459,159 +2754,208 @@
     return `<div class="grid-2">${["1","2","3"].map((a)=>`<div class="card-box"><h2>Act ${a} Bosses</h2><div class="tbl-wrap"><table class="dt"><thead><tr><th>Boss</th><th class="num">Faced</th><th class="num">WR</th><th class="num">Deaths</th></tr></thead><tbody>${(bm[a]||[]).map((b)=>`<tr><td>${esc(b.boss)}</td><td class="num mono">${fmtNum(b.faced)}</td><td class="num mono">${(b.win_rate*100).toFixed(1)}%</td><td class="num mono neg">${fmtNum(b.killed_by)}</td></tr>`).join("")}</tbody></table></div></div>`).join("")}</div>`;
   }
 
+
   // =========================================================================
-  // TAB 5: INSIDE THE BRAIN (95.1% SAME-FLOOR 6-SPOKE SAE DISCOVERY)
+  // VIEW 4: INSIDE THE BRAIN — 4-CHAPTER EDITORIAL TECHNICAL HUB
   // =========================================================================
   function renderBrainTab() {
     $("brain-root").innerHTML = `
-      <section class="brain-hero">
-        <div class="entry-eyebrow" style="margin-bottom:10px">Mechanistic Interpretability · TopK Sparse Autoencoders (SAE)</div>
-        <h2>What Does a 91% Bot Actually See Inside a Run?</h2>
-        <p>
-          We trained TopK Sparse Autoencoders directly on the frozen internal activations of our Ascension 10 models across <strong>326,000 held-out game frames</strong> — stripping out Floor, Act, and Boss progression first so we measure purely what separates <em>winning</em> vs. <em>doomed</em> runs on the <strong>exact same floor</strong>.
-        </p>
-        <div class="brain-kpis">
-          <div class="bkpi">
-            <div class="bkpi-val" style="color:var(--gold-bright)">95.1%</div>
-            <div class="bkpi-lbl">Same-Floor R² Preserved</div>
-            <div class="bkpi-sub">Just <strong>20</strong> (Defect) &amp; <strong>19</strong> (Ironclad) additive switches — <code>0.00%</code> variance lost in human concepts</div>
-          </div>
-          <div class="bkpi">
-            <div class="bkpi-val" style="color:var(--emerald)">46.8%</div>
-            <div class="bkpi-lbl">Identical on Both Classes</div>
-            <div class="bkpi-sub"><strong>Scaling + Defense</strong> explains <strong>46.8%</strong> of active same-floor variance on Defect <em>and</em> <strong>46.8%</strong> on Ironclad</div>
-          </div>
-          <div class="bkpi">
-            <div class="bkpi-val" style="color:var(--purple)">0.9996</div>
-            <div class="bkpi-lbl">P(win) SAE Fidelity</div>
-            <div class="bkpi-sub">Uncovered 4 unintuitive “alien” causal switches invisible to classical HP/deck heuristics</div>
-          </div>
-          <div class="bkpi">
-            <div class="bkpi-val" style="color:var(--cyan)">0.06 ms</div>
-            <div class="bkpi-lbl">Frozen-Trunk Outcome Heads</div>
-            <div class="bkpi-sub"><code>0.19 MB</code> fp16 add-on predicting fight HP loss &amp; brick risk without touching 1 trunk weight</div>
-          </div>
-        </div>
-      </section>
+      <article class="brain2">
+        <div class="entry-eyebrow" style="text-align:left;margin-bottom:10px">Inside the Brain · Technical Hub</div>
+        <h1>How a 91% Ascension 10 bot thinks, trains and ships</h1>
+        <p class="lede">Four short chapters: what the network actually represents, the architecture it’s built on (and whose shoulders it stands on), how we trained and evaluated it across 100,000 blind games, and how the Steam mod runs it safely on your machine.</p>
+        <nav class="chap-jumps" aria-label="Chapters">
+          <a href="#ch-sees" data-chap="ch-sees">① What the bot sees</a>
+          <a href="#ch-arch" data-chap="ch-arch">② Architecture &amp; prior art</a>
+          <a href="#ch-train" data-chap="ch-train">③ Training &amp; the 100K rig</a>
+          <a href="#ch-mod" data-chap="ch-mod">④ Mod &amp; formal proofs</a>
+        </nav>
 
-      <section class="section card-box">
-        <div class="card-head">
-          <div>
-            <h2>⬡ The 6-Spoke CFV Hexagon (≥95% Same-Floor Variance Preserved)</h2>
-            <p>Every spoke is positive-up (<strong>Green-Out = Good</strong>, <strong>Red-In = Bad</strong>); <strong>Win Odds P(win)</strong> sits cleanly in the center verdict hub.</p>
-          </div>
-          <button class="btn-cta cfv-jump" onclick="window._setMode('cfv')">🧭 Explore Live in CFV Lab &rarr;</button>
-        </div>
-        <div class="spoke-grid-6">
-          <div class="spoke-card-b" style="--sc:#f8ce7d"><div class="scb-head"><span class="scb-title">1. Scaling</span><span class="scb-tag">25.3% Def / 22.5% IC</span></div><p>In-fight offense &amp; defense engine ramp — Powers, Focus/Frost, Strength, Stone Armor, and Echo Form lock-in.</p></div>
-          <div class="spoke-card-b" style="--sc:#5cc8ff"><div class="scb-head"><span class="scb-title">2. Defense</span><span class="scb-tag">16.2% Def / 16.1% IC</span></div><p>Blocking &amp; mitigating incoming damage <em>right now</em> — eliminating unblocked chip leaks before they snowball.</p></div>
-          <div class="spoke-card-b" style="--sc:#f07178"><div class="scb-head"><span class="scb-title">3. Survival</span><span class="scb-tag">HP Runway + Lethal</span></div><p>HP runway &amp; staying out of fatal burst range — tracking acute lethal checks and boss-entry mortality cliffs.</p></div>
-          <div class="spoke-card-b" style="--sc:#fb923c"><div class="scb-head"><span class="scb-title">4. Cushion</span><span class="scb-tag">Event Horizon Buffer</span></div><p>Distance from the death spiral — absorbing curses, bad draw orders, and missed elites without collapsing.</p></div>
-          <div class="spoke-card-b" style="--sc:#c084fc"><div class="scb-head"><span class="scb-title">5. Flow</span><span class="scb-tag">Hand Coherence</span></div><p>Clean, playable hands — anti-brick &amp; unplayed-card resistance (the exact force behind removing 1E Dualcast).</p></div>
-          <div class="spoke-card-b" style="--sc:#34d399"><div class="scb-head"><span class="scb-title">6. Boss Readiness</span><span class="scb-tag">Elites &amp; Matchup</span></div><p>Macro Elite/Relic pace &amp; matchup edge for the upcoming Act Boss (7–8 Elites per win on A10).</p></div>
-        </div>
-      </section>
+        <section class="chap" id="ch-sees">
+          <div class="chap-num">Chapter 1</div>
+          <h2>What the bot actually sees — 6 + 2 SAE interpretability</h2>
+          <h3>What is a Sparse Autoencoder, and why strip out Floor &amp; Act first?</h3>
+          <p>Inside the network, every game state becomes a dense vector of 384 numbers. A <strong>Sparse Autoencoder (SAE)</strong> is a small add-on network trained to rewrite that vector as a few switches that are each “on” rarely — switches a human can name. We trained TopK SAEs (<code>384 → 2,048</code> features, <code>k = 24</code>, AuxK dead-feature loss, 65 epochs) on the frozen Defect and Ironclad models across <strong>326,789 frames from 2,400 A10 games</strong> (1,000 train + 200 blind-test games per class).</p>
+          <p>Progress through the Spire is a trivial signal: floor, act and bosses beaten alone explain about <strong>27%</strong> of the bot’s win-odds logit (26.7% Defect / 26.9% Ironclad). Left in, every feature would just learn “you’re higher up the tower”. So we partial progression out first — the features must explain what separates a <em>winning</em> run from a <em>doomed</em> one <strong>on the same floor</strong>.</p>
+          <div class="callout"><strong>Result:</strong> just <strong>20</strong> SAE features (Defect) and <strong>19</strong> (Ironclad) recover <strong>95.1%</strong> of same-floor win-odds variance with pure additive weights and no refitting. Grouping them into 8 human-readable buckets loses <strong>0.00%</strong> (95.11% / 95.15%).</div>
+          <h3>The 6 spokes on the hexagon</h3>
+          <ul class="spoke-list">
+            <li style="--sc:#f8ce7d"><b>Scaling</b> — how fast the deck is getting stronger (Powers, Focus, Strength, upgrades). 25.3% / 22.5% of same-floor variance.</li>
+            <li style="--sc:#5cc8ff"><b>Defense</b> — blocking and softening the hits coming in right now. 16.2% / 16.1%.</li>
+            <li style="--sc:#f07178"><b>Survival</b> — HP runway; distance from dying to the next big hit.</li>
+            <li style="--sc:#fb923c"><b>Cushion</b> — safety margin above the danger line, so a bad draw doesn’t spiral.</li>
+            <li style="--sc:#c084fc"><b>Flow</b> — clean, playable hands with few dead draws.</li>
+            <li style="--sc:#34d399"><b>Boss Readiness</b> — elite, relic and upgrade pace for the Act boss.</li>
+          </ul>
+          <p>Scaling + Defense alone carry <strong>46.8%</strong> of active same-floor variance on <em>both</em> classes (Floors 1–48). The six public spokes keep <strong>93.4%</strong> (Defect) / <strong>90.6%</strong> (Ironclad) of it additively, or 98.7% / 98.2% with fitted weights — the two buckets we dropped for readability are the Floor-49 victory lock and a mixed “holistic” bucket.</p>
+          <h3>4 causal “alien” features</h3>
+          <p>Each was verified causally: knock the feature out, push the edited state through the frozen value head, and measure the mean change in P(win) over its top 300 states on held-out games. None correlates above |r| = 0.35 with any of 162 human-readable game stats — the bot noticed them before we did.</p>
+          <ul>
+            <li><strong>💀 Dead Man Walking</strong> (Defect) — <strong>−43.5pp</strong> mean causal effect (peak −57.3pp), max |r| 0.21. Fires on doomed Act 1–2 runs long before the HP bar looks scary. <em>Caveat: it sits in the polysemantic “mixed” bucket.</em></li>
+            <li><strong>⏳ Act 3 Double-Boss Stall</strong> (Defect) — <strong>−11.1pp</strong> (peak −14.8pp), max |r| 0.14. The deck can’t out-last a back-to-back boss marathon, even at high HP.</li>
+            <li><strong>🪞 False Safety</strong> (Ironclad) — <strong>−8.9pp</strong> (peak −14.1pp), max |r| 0.19. Comfortable HP on Act 3 map/rest screens, but no engine to close the run.</li>
+            <li><strong>🚀 Escape Velocity</strong> — <strong>+6.5pp</strong> Defect / +4.8pp Ironclad. The moment an early engine crosses into an unstoppable snowball.</li>
+          </ul>
+          <h3>The 6 + 2 combat discovery</h3>
+          <p>We also asked: what do fight-level outcome heads add on top of the six spokes? Two stay, because the spokes barely see them:</p>
+          <ul>
+            <li><strong>ΔHP lost this fight</strong> — the spokes retain only 27.4% (Defect) / 19.8% (Ironclad) of its signal.</li>
+            <li><strong>ΔBrick %</strong> (cards stuck in hand) — the spokes retain only 10.6% / 7.5%.</li>
+          </ul>
+          <p>Because they stay orthogonal to the hexagon, these two can tutor you live inside a fight. Five other heads were cut as redundant: <code>die_fight</code> (94.5% / 93.7% already carried by Survival), <code>survive_act</code> (98.6% Defect / 87.3% Ironclad), <code>next5_hp_lost</code> (overlaps Defense/Survival), <code>elites_act</code> (mostly floor-calendar accounting) and <code>potions_used</code> (just detects the Use Potion action). The kept head is a <strong>0.193 MB</strong> fp16 add-on (<code>768 → 128 → 8</code>, 0.066 ms) that never touches a trunk weight; ΔBrick% reaches r = 0.64 / 0.71 (82.6% / 89.7% sign accuracy).</p>
+          <p class="brain-src">Sources: lab notebook §12.19–§12.22 · ARCHITECTURE_COMPARISON_HN §7</p>
+        </section>
 
-      <section class="section card-box">
-        <div class="card-head">
-          <div>
-            <h2>👽 4 Discovered Causal “Alien” Features Inside the Network</h2>
-            <p>Each feature was verified by clamping its SAE activation to zero and measuring the exact causal shift in <code>P(win)</code>.</p>
+        <section class="chap" id="ch-arch">
+          <div class="chap-num">Chapter 2</div>
+          <h2>Network architecture &amp; prior art</h2>
+          <div class="arch-flow" role="img" aria-label="Game state tokens flow into the SpireNet transformer trunk, which feeds policy, value and win-probability heads plus the BotTheSpire 6+2 head">
+            <div class="af-box"><b>State &amp; action tokens</b>Cards, relics, enemies, intents, orbs and every legal action become entity tokens via the <code>PublicInputsV2</code> fair-play layer.</div>
+            <div class="af-box"><b>SpireNet trunk</b>19.4M-param entity-graph Transformer: 8 layers × 8 heads, <code>d_model 384</code>, <code>d_ff 1536</code>. Global token <code>g = h[:,0]</code>.</div>
+            <div class="af-box"><b>Heads</b>Policy scores <code>[h_state, h_action]</code> (768-d) over masked legal actions · 51-bin HL-Gauss value · <code>h_aux</code> (384-d) → calibrated P(win).</div>
+            <div class="af-box ours"><b>+ BotTheSpire 6+2 head</b>0.193 MB frozen-trunk add-on: six SAE spokes + ΔHP lost + ΔBrick %.</div>
           </div>
-        </div>
-        <div class="alien-grid">
-          <div class="alien-card">
-            <div class="alien-head"><span class="alien-name">💀 “Dead Man Walking”</span><span class="alien-delta neg">−43.5pp peak causal</span></div>
-            <div class="alien-meta">Unrecoverable Run Collapse Detector · max |r| = 0.21 with classical stats</div>
-            <p class="alien-desc">Fires across Act 1–2 on doomed trajectories — not just at 7 HP, but even on “healthy” <strong>49/75 HP</strong> curse-choked or under-scaled decks long before the HP bar looks scary.</p>
+          <p><strong>Credit where it’s due.</strong> The architecture, tokenizer, fair-play input layer and all six solo checkpoints come from <a href="https://github.com/YuuLuo/spirenet" target="_blank" rel="noopener">YuuLuo/spirenet</a> v2.1, and the live game bridge (<code>SpireHost</code>) from <a href="https://github.com/YuuLuo/spire-advisor" target="_blank" rel="noopener">YuuLuo/spire-advisor</a> — both MIT-licensed. Every solo result on this site runs their unmodified weights. IL patching uses <a href="https://github.com/pardeike/Harmony" target="_blank" rel="noopener">Harmony</a> (MIT).</p>
+          <h3>Independent community peers</h3>
+          <div class="tbl-scroll">
+            <table class="ed-table">
+              <thead><tr><th>Project</th><th>What it is</th></tr></thead>
+              <tbody>
+                <tr><td><a href="https://github.com/tfriedel/spire-mentor" target="_blank" rel="noopener">tfriedel/spire-mentor</a></td><td>Rust simulator (~42k combats/s) with belief-sampled MCTS for combat and a PPO Transformer for macro; ships its own Workshop mod.</td></tr>
+                <tr><td><a href="https://spire-codex.com" target="_blank" rel="noopener">Spire Codex</a></td><td>Community run telemetry: 170K+ runs, 17K+ turn-by-turn human replays and a REST API.</td></tr>
+                <tr><td><a href="https://github.com/Zamiell/slay-the-spire-2-emulator" target="_blank" rel="noopener">Zamiell/slay-the-spire-2-emulator</a></td><td>NativeAOT C# emulator exposed to Python via ctypes as a Gymnasium environment.</td></tr>
+                <tr><td><a href="https://github.com/boardengineer/RunReplays" target="_blank" rel="noopener">boardengineer/RunReplays</a></td><td>C# mod that records and plays back full action-by-action runs.</td></tr>
+                <tr class="us"><td>BotTheSpire</td><td>Runs the unmodified game <code>sts2.dll</code> (100% rule parity, v0.111.1–v0.115.0), one network pass per move with no search, pure C# inference, real 4-player co-op RL, and SAE interpretability.</td></tr>
+              </tbody>
+            </table>
           </div>
-          <div class="alien-card">
-            <div class="alien-head"><span class="alien-name">⏳ “Act 3 Double-Boss Stall”</span><span class="alien-delta neg">−11.1pp causal</span></div>
-            <div class="alien-meta">Boss Endurance Stall Warning · max |r| = 0.14 (lowest classical match!)</div>
-            <p class="alien-desc">Fires on Floor 49 vs. 535-HP Aeonglass even at <strong>67/75 HP</strong> when the bot detects your deck lacks late-boss throughput to survive the double-boss marathon.</p>
-          </div>
-          <div class="alien-card">
-            <div class="alien-head"><span class="alien-name">🪞 “False Safety”</span><span class="alien-delta neg">−8.9pp to −14.1pp</span></div>
-            <div class="alien-meta">Act 3 Macro Warning · 90% outside combat · max |r| = 0.19</div>
-            <p class="alien-desc">Fires on Act 3 Map &amp; Rest screens while sitting comfortably at <strong>60–65/95 HP</strong> — warning that your run is missing the Act 3 Boss block/relic engine needed to close.</p>
-          </div>
-          <div class="alien-card">
-            <div class="alien-head"><span class="alien-name">🚀 “Escape Velocity”</span><span class="alien-delta pos">+6.5pp causal boost</span></div>
-            <div class="alien-meta">Early-Run Snowball Lock-In · Act 1 Boss → Early Act 2 (F17–F24)</div>
-            <p class="alien-desc">Triggers the exact moment an early winning engine (<code>Buffer / Bulk Up+ / Coolant</code> or <code>Demon Form / Stone Armor</code>) crosses unstoppable snowball velocity.</p>
-          </div>
-        </div>
-      </section>
+          <p class="brain-src">Sources: docs/public-repo/ARCHITECTURE.md · ARCHITECTURE_COMPARISON_HN · lab notebook §12.18–§12.19</p>
+        </section>
 
-      <section class="section card-box">
-        <div class="card-head">
-          <div>
-            <h2>🙏 Honest Attribution &amp; Open Ecosystem</h2>
-            <p>BotTheSpire builds openly on top of MIT-licensed research and credits independent STS2 AI &amp; community-data peers.</p>
+        <section class="chap" id="ch-train">
+          <div class="chap-num">Chapter 3</div>
+          <h2>Training runs &amp; the 100K eval rig</h2>
+          <h3>4-player co-op: <code>IRONCLAD-COOP-exp3-v869</code></h3>
+          <ul>
+            <li>Warm-started from the Ironclad solo specialist and trained with real 4-seat RL on a <strong>single RTX 4090</strong>; stopped at update 869 after 13,334 games (28.59M Exp 3 samples).</li>
+            <li><strong>3,633 / 4,000 = 90.83%</strong> win rate (95% CI 89.89–91.68%) across four lineups — tied #1 with solo Defect.</li>
+            <li>Mends the <strong>lowest-HP% ally 85.7%</strong> of the time across 36,445 Mends.</li>
+          </ul>
+          <div class="tbl-scroll"><table class="ed-table" style="max-width:520px">
+            <thead><tr><th>4P lineup</th><th class="num">Win rate</th></tr></thead>
+            <tbody>
+              <tr><td>Ironclad × 4</td><td class="num">95.5%</td></tr>
+              <tr><td>Defect + Ironclad + Necrobinder + Silent</td><td class="num">92.3%</td></tr>
+              <tr><td>Defect + Ironclad + Regent + Silent</td><td class="num">88.4%</td></tr>
+              <tr><td>Fool + Ironclad + Necrobinder + Regent</td><td class="num">87.1%</td></tr>
+            </tbody>
+          </table></div>
+          <h3>The 100,000-game blind-seed dataset</h3>
+          <ul>
+            <li><strong>100,000</strong> Ascension 10 games on fresh seeds: 96,000 solo (6 classes × 16,000, unmodified spirenet v2.1 weights) + 4,000 co-op (v869). 85.05% overall.</li>
+            <li><strong>91,605,066</strong> decisions logged; <strong>22,789,768 / 22,789,768</strong> master-deck (<code>Zone.DECK</code>) checks with <strong>0</strong> mismatches.</li>
+            <li>Played on the unmodified Early Access engine (v0.114–v0.115) through headless <code>SpireHost</code>, with fair-play public inputs only.</li>
+          </ul>
+          <h3>Parallel universes (common random numbers)</h3>
+          <p>Every myth test plays the same seed twice. <strong>World A</strong>: the bot plays freely. <strong>World B</strong>: the myth is forced at the decision point. Because both worlds share the seed, they see the same shuffles, rewards and enemy rolls until the decision itself changes something — so the gap is the decision, not luck.</p>
+          <ul>
+            <li>4,310 paired full-state rollouts; 200–300 pairs per myth.</li>
+            <li>Exact two-sided <strong>McNemar</strong> test on discordant pairs, paired bootstrap 95% CIs, Wilson CIs for absolute win rates.</li>
+            <li>All 10 myths moved in the expected direction; <strong>8 of 10</strong> are significant at p &lt; 0.05 (Dualcast p = 0.061 and 4P Mend p = 0.56 are not — we show those receipts anyway).</li>
+          </ul>
+          <p class="brain-src">Sources: lab notebook §11, §12.17 · docs/BENCHMARKS.md</p>
+        </section>
+
+        <section class="chap" id="ch-mod">
+          <div class="chap-num">Chapter 4</div>
+          <h2>Mod architecture &amp; formal verification</h2>
+          <ul>
+            <li><strong>Runs entirely inside the game.</strong> The mod is C# inside STS2’s Godot 4 / .NET 9 process — no sidecar servers, no Python, no native helper libraries in Workshop builds.</li>
+            <li><strong>Local inference in pure C#.</strong> Weights ship as a <code>.btsm</code> file run with managed .NET SIMD (<code>Vector&lt;float&gt;</code>) — no ONNX runtime, no network. Policy: 35.0 ms p50 / 55.4 ms p95 off-thread; 0.32 ms per main-thread tick.</li>
+          </ul>
+          <h3>Stockfish-style move tiers</h3>
+          <p>Every option is graded by how far its win-odds logit trails the bot’s top move:</p>
+          <div class="tier-row">
+            <span class="tier" style="--tc:#34d399">Best<small>leads #2 by &gt; 0.22</small></span>
+            <span class="tier" style="--tc:#6ee7b7">Equal<small>≤ 0.22 behind</small></span>
+            <span class="tier" style="--tc:#5cc8ff">Good<small>0.23–0.55</small></span>
+            <span class="tier" style="--tc:#fbbf24">Inaccuracy<small>0.56–1.00</small></span>
+            <span class="tier" style="--tc:#fb923c">Mistake<small>1.01–1.75</small></span>
+            <span class="tier" style="--tc:#f87171">Blunder<small>&gt; 1.75</small></span>
           </div>
-        </div>
-        <div class="credit-grid">
-          <div class="credit-card">
-            <h3>YuuLuo/spirenet v2.1 (MIT)</h3>
-            <p>All 6 solo specialist evaluations (Defect, Silent, Ironclad, Regent, Necrobinder, Fool) run unmodified upstream <a href="https://github.com/YuuLuo/spirenet" target="_blank" rel="noopener">YuuLuo/spirenet</a> checkpoints. We stand on their shoulders.</p>
+          <h3>Progressive local causal ablation</h3>
+          <div class="stage-row">
+            <div class="stage"><b>Instant</b>The tier badge appears from a single forward pass.</div>
+            <div class="stage"><b>Thinking…</b>Up to 6 fast single-factor “what-if” probes explain <em>why</em>.</div>
+            <div class="stage"><b>Analyzing combos…</b>Up to 8 more probes plus up to 6 pairwise synergy probes among the top 4 factors.</div>
           </div>
-          <div class="credit-card">
-            <h3>Spire Codex &amp; Spire Mentor</h3>
-            <p>Real human benchmarks (3.88M runs) come from <strong><a href="https://spire-codex.com" target="_blank" rel="noopener">peter / spire-codex.com</a></strong>; shoutout also to independent STS2 AI peer <strong><a href="https://github.com/tfriedel/spire-mentor" target="_blank" rel="noopener">cygn / tfriedel/spire-mentor</a></strong>.</p>
+          <p>Probes run off-thread, cancel when the board changes, and are cached by surface, board signature and focus row.</p>
+          <h3>Proofs &amp; Workshop hygiene</h3>
+          <ul>
+            <li><strong>Lean 4 formal specs:</strong> 15 Lean files (13 spec modules), <strong>0 <code>sorry</code></strong>, <strong>0 custom axioms</strong>, 0 <code>native_decide</code>, <code>leanchecker</code> PASS — with JSON conformance vectors checked against the C# code, enforced as a pre-push CI gate.</li>
+            <li><strong>Steam Workshop IL audit:</strong> <strong>0 P/Invokes</strong>, 0 <code>unsafe</code>, <strong>0 banned APIs</strong> (sockets/HTTP, <code>Process</code>, <code>DllImport</code>, <code>NativeLibrary</code>, <code>WebClient</code>); 3/3 Workshop targets CLEAN across 6/6 builds.</li>
+          </ul>
+          <p class="brain-src">Sources: docs/public-repo/ARCHITECTURE.md · formal/lean/BotTheSpireSpec/StockfishMoveTier.lean · docs/SRE_CUJ_SPEC.md</p>
+          <div class="footer-links" style="margin-top:22px">
+            <a class="btn-cta gold" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864044787" target="_blank" rel="noopener">🎮 Free Steam Workshop Mod</a>
+            <a class="btn-cta" href="https://github.com/andrew-erlanger/BotTheSpire" target="_blank" rel="noopener">💻 GitHub source</a>
+            <a class="btn-cta" href="https://www.youtube.com/watch?v=yngqc9YJM1Q" target="_blank" rel="noopener">▶️ 5-min YouTube demo</a>
+            <a class="btn-cta cfv-jump" href="./llms.txt" target="_blank" rel="noopener">🤖 /llms.txt</a>
           </div>
-          <div class="credit-card">
-            <h3>BotTheSpire Mod &amp; LLM Dump</h3>
-            <p>4P Co-op neural policy (<strong>90.83% WR</strong>, <strong>95.5% IC×4</strong>), Stockfish-tier in-game Tutor, Lean 4 formal proofs (<code>0 sorry</code>), CFV, SAE basis &amp; clean <a href="./llms.txt" target="_blank" rel="noopener"><code>/llms.txt</code></a> summaries.</p>
-          </div>
-        </div>
-        <div class="footer-links" style="margin-top:18px">
-          <a class="btn-cta gold" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3864044787" target="_blank" rel="noopener">🎮 Steam Workshop (#3864044787)</a>
-          <a class="btn-cta" href="https://github.com/andrew-erlanger/BotTheSpire" target="_blank" rel="noopener">💻 GitHub (andrew-erlanger/BotTheSpire)</a>
-          <a class="btn-cta" href="https://www.youtube.com/watch?v=yngqc9YJM1Q" target="_blank" rel="noopener">▶️ 5-Min YouTube Walkthrough</a>
-          <a class="btn-cta cfv-jump" href="./llms.txt" target="_blank" rel="noopener">🤖 Point Your LLM at /llms.txt</a>
-        </div>
-      </section>
-    `;
+        </section>
+      </article>`;
+    $("brain-root").querySelectorAll("a[data-chap]").forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const t = $(a.dataset.chap);
+      if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+    }));
   }
+
+
+  // =========================================================================
+  // DEBUG ONLY (?debug=cfv): every scenario in cfv_data.json through the
+  // shared replay component. Never linked unless the flag is present.
+  // =========================================================================
+  function renderDebugCfv() {
+    const root = $("cfv-root");
+    const scs = (STATE.cfv && STATE.cfv.scenarios) || [];
+    if (!scs.length) { root.innerHTML = `<div class="loading-box">No cfv_data.json scenarios loaded.</div>`; return; }
+    STATE.dbgScen = Math.max(0, Math.min(scs.length - 1, STATE.dbgScen));
+    const sc = scs[STATE.dbgScen];
+    const keys = Object.keys(sc).join(", ");
+    root.innerHTML = `
+      <h2>CFV data browser (debug) · ${esc(STATE.cfv.schema_version || "?")} · ${scs.length} scenarios</h2>
+      <div class="dbg-pills">${scs.map((s, i) => `<button class="bts-pill ${i === STATE.dbgScen ? "active" : ""}" onclick="window._dbgScen(${i})">${esc(s.short_title || s.id)}</button>`).join("")}</div>
+      <p class="mono muted" style="font-size:11px">id=${esc(sc.id)} · keys: ${esc(keys)}</p>
+      <div id="dbg-twin"></div>`;
+    BTS.TwinReplay.mount($("dbg-twin"), { scenario: sc, root: STATE.cfv });
+  }
+  window._dbgScen = (i) => { STATE.dbgScen = i; renderDebugCfv(); };
 
   function applyHashOrDefault() {
     const h = (location.hash || "").replace(/^#/, "");
     const parts = h.split("/").filter(Boolean);
     const ov = STATE.overview;
-    if (parts[0] === "cfv") {
-      if (parts[1] && STATE.cfv) {
-        const idx = STATE.cfv.scenarios.findIndex((s) => s.id === parts[1]);
-        if (idx >= 0) { STATE.cfvScenIdx = idx; initCfvDefaultStep(); }
-      }
-      window._setMode("cfv");
-    } else if (parts[0] === "brain") {
-      window._setMode("brain");
-    } else if (parts[0] === "myth" && parts[1]) {
-      window._jumpMyth(Number(parts[1]));
-    } else if (parts[0] === "myths") {
-      window._setMode("myths");
-    } else if (parts[0] === "explorer" || parts[0] === "overview") {
-      window._setMode("explorer");
-    } else if (parts[0] === "gauntlet" && parts[1] === "final") {
-      STATE.gauntletScreen = "final"; window._setMode("gauntlet");
-    } else if (parts[0] === "gauntlet" && parts[1]) {
-      window._jumpRound(Number(parts[1]) - 1);
-    } else if (parts.length >= 3 && parts[1] === "card" && ov.slices[parts[0]]) {
-      window._setMode("explorer"); window._goCard(parts[0], parts[2], parts[3] || "reward");
-    } else if (parts.length >= 3 && parts[1] === "ancient" && ov.slices[parts[0]]) {
-      window._setMode("explorer"); window._goAncient(parts[0], parts[2]);
-    } else if (parts.length >= 1 && ov.slices[parts[0]]) {
-      window._setMode("explorer"); window._goSlice(parts[0], parts[1] || "cards");
-    } else {
-      STATE.gauntletScreen = "entry";
-      renderGauntlet();
-    }
+    if (parts[0] === "cfv" && DEBUG_CFV) window._setMode("cfv");
+    else if (parts[0] === "brain") window._setMode("brain");
+    else if (parts[0] === "myth" && parts[1]) window._jumpMyth(Number(parts[1]));
+    else if (parts[0] === "myths") window._setMode("myths");
+    else if (parts[0] === "explorer" || parts[0] === "overview") window._setMode("explorer");
+    else if (parts[0] === "gauntlet" && parts[1] === "final") { STATE.gauntletScreen = "final"; window._setMode("gauntlet"); }
+    else if (parts[0] === "gauntlet" && parts[1]) window._jumpRound(Number(parts[1]) - 1);
+    else if (parts.length >= 3 && parts[1] === "card" && ov.slices[parts[0]]) { window._setMode("explorer"); window._goCard(parts[0], parts[2], parts[3] || "reward"); }
+    else if (parts.length >= 3 && parts[1] === "ancient" && ov.slices[parts[0]]) { window._setMode("explorer"); window._goAncient(parts[0], parts[2]); }
+    else if (parts.length >= 1 && ov.slices[parts[0]]) { window._setMode("explorer"); window._goSlice(parts[0], parts[1] || "cards"); }
+    else { STATE.gauntletScreen = "entry"; renderGauntlet(); }
   }
 
+  setupSidebar();
   loadAll().catch((err) => {
     $("gauntlet-root").innerHTML = `<div class="loading-box neg">Failed to load data bundle: ${esc(err.message)}</div>`;
+    console.error(err);
   });
 })();
 </script>
+
 </body>
 </html>
