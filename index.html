@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Can You Outplay a 91% A10 Superintelligence? — BotTheSpire 100K Gauntlet</title>
@@ -1068,6 +1069,10 @@
   details.acc > summary .hint { font-weight: 600; color: var(--text-dim); font-size: 13px; }
   details.acc > summary:hover { background: rgba(255, 255, 255, 0.025); }
   details.acc > summary:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: -2px; }
+  @media (min-width: 981px) {
+    details.acc[data-twin-rank][open] > summary { padding: 6px 14px; line-height: 22px; }
+    details.acc[data-twin-rank] .twin-host { padding: 0 10px 10px; }
+  }
   .acc-body { padding: 4px 16px 16px; }
   .data-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
   @media (max-width: 900px) { .data-grid { grid-template-columns: 1fr; } }
@@ -1280,6 +1285,7 @@
   const DATA_BASE = "./meta-explorer-10k";
   const CFV_URL = "./cfv/cfv_data.json";
   const CATALOG_URL = "./shared/card-catalog.json";
+  const CLIFFS_URL = "./shared/death-cliffs.json";
   const DEBUG_CFV = /(?:^|[?&])debug=cfv(?:&|$)/.test(location.search);
 
   const CLASS_COLORS = {
@@ -1328,7 +1334,34 @@
     tipEl.style.top = `${Math.max(8, Math.min(window.innerHeight - 140, ev.clientY + 14))}px`;
   };
   window._hideTip = () => { tipEl.style.display = "none"; };
-  function setHash(h) { try { history.replaceState(null, "", `${location.pathname}${location.search}#${h}`); } catch (_) {} }
+  // ---------------------------------------------------------------- hash router
+  // Canonical routes (identical on GitHub Pages and 127.0.0.1:8765):
+  //   #/gauntlet · #/gauntlet/1..10 · #/gauntlet/score · #/myths · #/myths/1..10
+  //   #/explorer · #/explorer/<class> · #/explorer/<class>/<card> (+ /tab/<sub>, /ancient/<relic>)
+  //   #/brain · #/brain/sae · #/brain/architecture · #/brain/training · #/brain/mod
+  // Navigation clicks pushRoute() (real Back/Forward history); in-widget state uses replaceRoute()
+  // or no URL at all. While a route is being applied (load, reload, Back/Forward) nothing pushes.
+  const ROUTER = { applying: false, last: null, explorer: "/explorer" };
+  const BRAIN_CHAPTERS = { sae: "ch-sees", architecture: "ch-arch", training: "ch-train", mod: "ch-mod" };
+  const slugify = (x) => String(x || "").toLowerCase().replace(/_/g, "-");
+  const curPath = () => location.hash.slice(1);
+  function writeRoute(path, push) {
+    if (ROUTER.applying) return;
+    if (path.startsWith("/explorer")) ROUTER.explorer = path;
+    if (curPath() === path) { ROUTER.last = path; return; }
+    try { history[push ? "pushState" : "replaceState"](null, "", `${location.pathname}${location.search}#${path}`); } catch (_) {}
+    ROUTER.last = path;
+  }
+  const pushRoute = (path) => writeRoute(path, true);
+  const replaceRoute = (path) => writeRoute(path, false);
+  function gauntletRoute() {
+    return STATE.gauntletScreen === "round" ? `/gauntlet/${STATE.roundIdx + 1}` : STATE.gauntletScreen === "final" ? "/gauntlet/score" : "/gauntlet";
+  }
+  function routeForMode(mode) {
+    if (mode === "gauntlet") return gauntletRoute();
+    if (mode === "explorer") return ROUTER.explorer || "/explorer";
+    return `/${mode}`;
+  }
 
   // ---------------------------------------------------------------- sidebar
   const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
@@ -1371,11 +1404,12 @@
 
   // ---------------------------------------------------------------- data
   async function loadAll() {
-    const [ovRes, twRes, vpRes, cfvRes] = await Promise.all([
+    const [ovRes, twRes, vpRes, cfvRes, dcRes] = await Promise.all([
       fetch(`${DATA_BASE}/overview.json`),
       fetch(`${DATA_BASE}/twin_world_top10.json`).catch(() => null),
       fetch(`${DATA_BASE}/viper_trees.json`).catch(() => null),
       fetch(CFV_URL).catch(() => null),
+      fetch(CLIFFS_URL).catch(() => null),
       BTS.HandView.loadCatalog(CATALOG_URL),
     ]);
     if (!ovRes.ok) throw new Error(`HTTP ${ovRes.status} loading overview.json`);
@@ -1383,6 +1417,7 @@
     STATE.twin = (twRes && twRes.ok) ? await twRes.json() : null;
     STATE.viper = (vpRes && vpRes.ok) ? await vpRes.json() : null;
     STATE.cfv = (cfvRes && cfvRes.ok) ? await cfvRes.json().catch(() => null) : null;
+    STATE.cliffs = (dcRes && dcRes.ok) ? await dcRes.json().catch(() => null) : null;
 
     hydrateGlobalChrome();
     STATE._mythSpecs = buildMythSpecs();
@@ -1412,7 +1447,7 @@
     $("footer-meta").textContent = `Dataset generated ${ov.generated_utc} · ${fmtNum(ov.total_games)} blind A10 games (${decM} decisions, ${fmtNum(ov.total_deck_checks)} verified deck checks, ${ov.total_deck_mismatches} mismatches).`;
   }
 
-  window._setMode = (mode, resetEntry = false) => {
+  function showMode(mode, resetEntry = false) {
     if (mode === "cfv" && !DEBUG_CFV) mode = "gauntlet";
     STATE.mode = mode;
     MODES.forEach((m) => {
@@ -1423,18 +1458,20 @@
     if (mode === "gauntlet") {
       if (resetEntry) STATE.gauntletScreen = "entry";
       renderGauntlet();
-      setHash(STATE.gauntletScreen === "round" ? `gauntlet/${STATE.roundIdx + 1}` : STATE.gauntletScreen === "final" ? "gauntlet/final" : "gauntlet");
     } else if (mode === "myths") {
       renderAllMythsPage();
-      if (!location.hash.startsWith("#myth/")) setHash("myths");
     } else if (mode === "explorer") {
-      if (STATE.view === "OVERVIEW") { renderOverview(); setHash("explorer"); }
-    } else if (mode === "brain") {
-      setHash("brain");
+      if (STATE.view === "OVERVIEW") renderOverview();
     } else if (mode === "cfv") {
-      renderDebugCfv(); setHash("cfv");
+      renderDebugCfv();
     }
     window.scrollTo({ top: 0, behavior: "instant" });
+    return mode;
+  }
+  window._setMode = (mode, resetEntry = false) => {
+    const m = showMode(mode, resetEntry);
+    if (m === "explorer" && STATE.view !== "OVERVIEW" && ROUTER.explorer === "/explorer") ROUTER.explorer = explorerRoute();
+    pushRoute(routeForMode(m));
   };
 
   // =========================================================================
@@ -1957,6 +1994,33 @@
     },
   };
 
+  // ---- Where runs die: Act 1–2 bleed vs the Act 3 Double-Boss cliff (death-cliffs.json) ----
+  const sgn = (v, d = 2) => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(d);
+  const plusN = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v);
+  function wNet(z) { const W = BTS.TwinReplay.SAE_WEIGHTS; return Object.keys(W).reduce((a, k) => a + W[k] * (z[k] || 0), 0); }
+  function eqNet(z) { return Object.keys(BTS.TwinReplay.SAE_WEIGHTS).reduce((a, k) => a + (z[k] || 0), 0); }
+  function infZ(m) { return (m.scenario && m.scenario.elite && m.scenario.elite.inf && m.scenario.elite.inf.z) || null; }
+  const FOOLED_LEAD = {
+    3: (d, z) => `A 22-card deck feels crisp the whole way up — Flow is actually <b>up</b> (${sgn(z.flow)}σ at run end) and Acts 1–2 cost just ${plusN(d.act1 + d.act2)} extra run.`,
+    4: (d, z) => `Shiv turns feel smooth through Acts 1–2 (Flow ${sgn(z.flow)}σ, only ${plusN(d.act1 + d.act2)} extra deaths before Act 3).`,
+    5: (d, z) => `The Blade loop clears hallways fine (Flow ${sgn(z.flow)}σ) while quietly trading away Survival (${sgn(z.survival)}σ) and Cushion (${sgn(z.cushion)}σ).`,
+    8: (d, z) => `Claw hands chain cleanly (Flow ${sgn(z.flow)}σ, Scaling ${sgn(z.scaling)}σ) and even the weighted 6D ends slightly green (${sgn(wNet(z))}σ) — the only visible cost is a thinner HP cushion (Cushion ${sgn(z.cushion)}σ).`,
+    9: (d, z) => `Nock / Heavy Shot hands feel fluid (Flow ${sgn(z.flow)}σ, the biggest Flow gain of any myth) — yet this one also bleeds early (${plusN(d.act1 + d.act2)} extra deaths in Acts 1–2).`,
+  };
+  function fooledHtml(m) {
+    const d = m.cliff; if (!d) return "";
+    const z = infZ(m) || {};
+    const fbFrom = (d.stage_bounds && d.stage_bounds.final_boss_from) || 48;
+    const noisy = d.low_n ? ` <span class="muted">(only ${plusN(d.total_excess_deaths)} net extra deaths across ${d.n_triggered_pairs} paired seeds — a lean, not a verdict.)</span>` : "";
+    if (d.trap_type === "final_boss" && FOOLED_LEAD[m.rank]) {
+      return `<li class="fooled"><span class="bl-k">Why players get fooled:</span>${FOOLED_LEAD[m.rank](d, z)} At the <b>Act 3 Double Boss (Floor ${fbFrom}–${fbFrom + 1})</b>, the cost becomes clear. <b class="neg">${d.boss_share_pct.toFixed(0)}%</b> of the extra World B deaths (${plusN(d.final_boss)} of ${plusN(d.total_excess_deaths)} net) land on F48 or later.${noisy}</li>`;
+    }
+    if (d.trap_type === "early_bleed") {
+      return `<li class="fooled"><span class="bl-k">Where runs die:</span>Unlike the Final-Boss traps (Thin Decks, Silent Shivs, Claw), this one bleeds early: <b class="neg">${d.acts12_share_pct.toFixed(0)}%</b> of the extra deaths land in <b>Acts 1–2</b> (Act 1 ${plusN(d.act1)}, Act 2 ${plusN(d.act2)}) and <b>${d.boss_share_pct.toFixed(0)}%</b> at the Final Boss.${noisy}</li>`;
+    }
+    return `<li class="fooled"><span class="bl-k">Where runs die:</span>Spread across the whole run — ${d.acts12_share_pct.toFixed(0)}% of the extra deaths in Acts 1–2 (${plusN(d.act1 + d.act2)}), ${d.boss_share_pct.toFixed(0)}% at the Final Boss F${fbFrom}+ (${plusN(d.final_boss)}).${noisy}</li>`;
+  }
+
   function augmentMythSpecs(specs) {
     specs.forEach((m) => {
       const c = MYTH_COPY[m.rank] || {};
@@ -1964,6 +2028,7 @@
       const viperRules = m.viper && m.viper.rules_human;
       m.when = (viperRules && viperRules.length ? viperRules : c.when || m.contextRules || []).slice(0, 3);
       m.scenario = STATE.cfv ? BTS.TwinReplay.matchScenario(STATE.cfv.scenarios || [], m) : null;
+      m.cliff = BTS.TwinReplay.matchDeathCliff(STATE.cliffs, m.rank, m.scenario && m.scenario.id);
       m.hasTwin = !!(m.scenario || (m.highlights && m.highlights.length));
     });
   }
@@ -2132,27 +2197,32 @@
     hydrateAccordions(root);
   }
 
-  window._startGauntlet = () => { STATE.gauntletScreen = "round"; STATE.roundIdx = 0; setHash("gauntlet/1"); renderGauntlet(); };
+  // Keep the current attempt across reloads in this tab.
+  try { STATE.answers = JSON.parse(sessionStorage.getItem("bts-v3-answers")) || {}; } catch (_) {}
+  function saveAttempt() {
+    try { sessionStorage.setItem("bts-v3-answers", JSON.stringify(STATE.answers)); } catch (_) {}
+  }
+  window._startGauntlet = () => { STATE.gauntletScreen = "round"; STATE.roundIdx = 0; pushRoute("/gauntlet/1"); renderGauntlet(); window.scrollTo({ top: 0, behavior: "instant" }); };
   window._jumpRound = (idx) => {
     STATE.gauntletScreen = "round"; STATE.roundIdx = Math.max(0, Math.min(9, idx));
-    if (STATE.mode !== "gauntlet") window._setMode("gauntlet");
-    setHash(`gauntlet/${STATE.roundIdx + 1}`);
+    if (STATE.mode !== "gauntlet") showMode("gauntlet");
+    pushRoute(`/gauntlet/${STATE.roundIdx + 1}`);
     renderGauntlet();
   };
   window._pickGauntlet = (choiceId) => {
     const m = STATE._mythSpecs[STATE.roundIdx];
     if (!m || STATE.answers[m.rank]) return;
     const correct = choiceId === m.gBotAnswer;
-    STATE.answers[m.rank] = { choiceId, correct };
+    STATE.answers[m.rank] = { choiceId, correct }; saveAttempt();
     STATE.justShook = !correct;
     renderGauntlet();
   };
   window._nextRound = () => {
-    if (STATE.roundIdx < 9) { STATE.roundIdx++; setHash(`gauntlet/${STATE.roundIdx + 1}`); renderGauntlet(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    if (STATE.roundIdx < 9) { STATE.roundIdx++; pushRoute(`/gauntlet/${STATE.roundIdx + 1}`); renderGauntlet(); window.scrollTo({ top: 0, behavior: "smooth" }); }
     else window._finishGauntlet();
   };
-  window._finishGauntlet = () => { STATE.gauntletScreen = "final"; setHash("gauntlet/final"); renderGauntlet(); window.scrollTo({ top: 0, behavior: "smooth" }); };
-  window._replayGauntlet = () => { STATE.answers = {}; STATE.roundIdx = 0; STATE.gauntletScreen = "round"; setHash("gauntlet/1"); renderGauntlet(); };
+  window._finishGauntlet = () => { STATE.gauntletScreen = "final"; pushRoute("/gauntlet/score"); renderGauntlet(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  window._replayGauntlet = () => { STATE.answers = {}; saveAttempt(); STATE.roundIdx = 0; STATE.gauntletScreen = "round"; pushRoute("/gauntlet/1"); renderGauntlet(); };
   window._copyScoreGrid = async () => {
     const txt = STATE._lastShareText || "";
     try { await navigator.clipboard.writeText(txt); showToast("Copied Wordle score grid!"); }
@@ -2292,6 +2362,7 @@
     return `
       <ul class="bullets">
         <li><span class="bl-k">Why?</span>${esc(m.why || m.takeaway || "")}</li>
+        ${fooledHtml(m)}
         ${m.when && m.when.length ? `<li><span class="bl-k">When? Decision tree:</span>${renderWhen(m.when)}</li>` : ""}
         <li class="bottom"><span class="bl-k">Bottom line:</span><strong>${esc(m.bottom || m.takeaway || "")}</strong></li>
       </ul>
@@ -2321,7 +2392,7 @@
       fallbackFrames: highlightFrames(m),
       fallbackOutcome: st ? { a: st.world_a_wr, b: st.world_b_wr, d: st.wr_delta_pp, n: st.n_paired, p: st.mcnemar_p } : null,
       aMove: m.scenario ? null : m.waLabel, bMove: m.scenario ? null : m.wbLabel,
-      character: m.scope,
+      character: m.scope, deathCliff: m.cliff,
     });
   }
 
@@ -2386,24 +2457,24 @@
     });
   }
   window._jumpMyth = (rank) => {
-    if (STATE.mode !== "myths") window._setMode("myths");
+    if (STATE.mode !== "myths") showMode("myths");
     STATE.mythFilter = "ALL";
     document.querySelectorAll("#myth-filter-seg button").forEach((b) => b.classList.toggle("active", b.dataset.filter === "ALL"));
-    applyMythFilter(); setHash(`myth/${rank}`);
+    applyMythFilter(); pushRoute(`/myths/${rank}`);
     setTimeout(() => {
       const el = $(`myth-${rank}`);
-      if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); }
+      if (el && curPath() === `/myths/${rank}`) { el.scrollIntoView({ behavior: "instant", block: "start" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); }
     }, 60);
   };
   window._copyMythLink = async (rank) => {
-    const url = `${location.origin}${location.pathname}#myth/${rank}`;
-    try { await navigator.clipboard.writeText(url); showToast(`Copied #myth/${rank} link!`); }
-    catch (_) { showToast(`Link: #myth/${rank}`); }
+    const url = `${location.origin}${location.pathname}#/myths/${rank}`;
+    try { await navigator.clipboard.writeText(url); showToast(`Copied #/myths/${rank} link!`); }
+    catch (_) { showToast(`Link: #/myths/${rank}`); }
   };
   window._inspectMyth = (rank) => {
     const m = (STATE._mythSpecs || []).find((x) => x.rank === rank);
     if (!m || !m.inspect) return;
-    window._setMode("explorer");
+    showMode("explorer");
     const ins = m.inspect;
     if (ins.type === "card") window._goCard(ins.slice, ins.card, ins.focus || "reward");
     else if (ins.type === "slice") window._goSlice(ins.slice, ins.subTab || "cards");
@@ -2463,23 +2534,43 @@
     });
   }
 
-  window._goOverview = () => { STATE.view = "OVERVIEW"; setHash("explorer"); renderNavPills(); renderOverview(); };
+  function explorerRoute() {
+    if (STATE.view === "OVERVIEW") return "/explorer";
+    const base = `/explorer/${slugify(STATE.view)}`;
+    if (STATE.subTab === "ancients" && STATE.selectedAncient) return `${base}/ancient/${slugify(STATE.selectedAncient)}`;
+    if (STATE.subTab && STATE.subTab !== "cards") return `${base}/tab/${STATE.subTab}`;
+    return STATE._cardExplicit && STATE.selectedCard ? `${base}/${slugify(STATE.selectedCard)}` : base;
+  }
+  const resolveSlice = (x) => Object.keys((STATE.overview && STATE.overview.slices) || {}).find((k) => k === x || slugify(k) === slugify(x)) || null;
+  const resolveKey = (obj, x) => (obj && (obj[x] ? x : Object.keys(obj).find((k) => slugify(k) === slugify(x)))) || x;
+  window._goOverview = () => { STATE.view = "OVERVIEW"; pushRoute("/explorer"); renderNavPills(); renderOverview(); };
   window._goSlice = async (sl, subTab = "cards") => {
-    STATE.view = sl; STATE.subTab = subTab; STATE.selectedCard = null; STATE.selectedAncient = null; STATE.cardSearch = "";
-    setHash(`${sl}/${subTab}`); renderNavPills();
+    STATE.view = sl; STATE.subTab = subTab; STATE.selectedCard = null; STATE.selectedAncient = null; STATE.cardSearch = ""; STATE._cardExplicit = false;
+    pushRoute(explorerRoute()); renderNavPills();
     $("app-root").innerHTML = `<div class="loading-box">Loading ${esc(sl)} dossier…</div>`;
-    const sd = await loadSlice(sl); pickDefaultCard(sd); renderSliceView(sd);
+    const sd = await loadSlice(sl); if (STATE.view !== sl || STATE._cardExplicit) return; pickDefaultCard(sd); renderSliceView(sd);
   };
-  window._goCard = async (sl, cardId, focus = "reward") => {
-    STATE.view = sl; STATE.subTab = "cards"; STATE.selectedCard = cardId; STATE.dossierFocus = focus; STATE.snapMode = focus === "removal" ? "removal" : "reward"; STATE.snapIdx = 0;
-    setHash(`${sl}/card/${cardId}/${focus}`); renderNavPills();
+  window._goCard = async (sl, cardId, focus) => {
+    STATE.view = sl; STATE.subTab = "cards"; STATE.selectedCard = cardId; STATE.dossierFocus = focus || "reward"; STATE.snapMode = focus === "removal" ? "removal" : "reward"; STATE.snapIdx = 0; STATE._cardExplicit = true;
+    pushRoute(`/explorer/${slugify(sl)}/${slugify(cardId)}`); renderNavPills();
     $("app-root").innerHTML = `<div class="loading-box">Loading ${esc(sl)} → ${esc(cardId)}…</div>`;
-    const sd = await loadSlice(sl); if (!sd.cards[cardId]) pickDefaultCard(sd); renderSliceView(sd);
+    const sd = await loadSlice(sl);
+    if (STATE.view !== sl || STATE.selectedCard !== cardId) return;
+    const cid = resolveKey(sd.cards, cardId);
+    if (sd.cards[cid]) {
+      STATE.selectedCard = cid;
+      if (!focus) { const c = sd.cards[cid]; STATE.dossierFocus = c.offered === 0 && c.removal ? "removal" : "reward"; STATE.snapMode = STATE.dossierFocus; }
+    } else pickDefaultCard(sd);
+    renderSliceView(sd);
   };
   window._goAncient = async (sl, relicId) => {
     STATE.view = sl; STATE.subTab = "ancients"; STATE.selectedAncient = relicId; STATE.snapIdx = 0;
-    setHash(`${sl}/ancient/${relicId}`); renderNavPills();
-    const sd = await loadSlice(sl); renderSliceView(sd);
+    pushRoute(`/explorer/${slugify(sl)}/ancient/${slugify(relicId)}`); renderNavPills();
+    const sd = await loadSlice(sl);
+    if (STATE.view !== sl) return;
+    const hit = (sd.ancients || []).find((a) => a.id === relicId || slugify(a.id) === slugify(relicId));
+    if (hit) STATE.selectedAncient = hit.id;
+    renderSliceView(sd);
   };
 
   function pickDefaultCard(sd) {
@@ -2678,7 +2769,7 @@
         </div>
       </section>${bodyHtml}`;
   }
-  window._setSubTab = (t) => { STATE.subTab = t; STATE.snapIdx = 0; setHash(`${STATE.view}/${t}`); if (STATE.sliceCache[STATE.view]) renderSliceView(STATE.sliceCache[STATE.view]); };
+  window._setSubTab = (t) => { STATE.subTab = t; STATE.snapIdx = 0; replaceRoute(explorerRoute()); if (STATE.sliceCache[STATE.view]) renderSliceView(STATE.sliceCache[STATE.view]); };
 
   function renderCardInspector(sd) {
     const q = STATE.cardSearch.trim().toLowerCase(), minOff = sd.n >= 500 ? 40 : 10;
@@ -2695,7 +2786,7 @@
     const card = sd.cards[STATE.selectedCard] || list[0];
     return `<div class="explorer-grid"><div class="left-pane"><div class="left-filters"><input type="text" class="gsearch" style="padding:7px 10px" placeholder="Filter ${esc(sd.meta.label)} cards…" value="${esc(STATE.cardSearch)}" oninput="window._setCardSearch(this.value)"><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between"><div class="seg">${[["ALL","All"],["TOP","🔥 Top"],["SKIPS","❄️ Skips"],["REMOVED","✂️ Rem"]].map(([k,l])=>`<button class="${STATE.cardFilter===k?"active":""}" onclick="window._setCardFilter('${k}')">${l}</button>`).join("")}</div><select class="ctrl" style="font-size:11.5px;padding:4px 7px" onchange="window._setCardSort(this.value)"><option value="pick_rate" ${STATE.cardSort==="pick_rate"?"selected":""}>Pick%</option><option value="skip_rate" ${STATE.cardSort==="skip_rate"?"selected":""}>Lowest%</option><option value="win_lift" ${STATE.cardSort==="win_lift"?"selected":""}>Win Lift</option><option value="removals" ${STATE.cardSort==="removals"?"selected":""}>Removals</option></select></div></div><div class="left-list">${rowsHtml}</div></div><div class="dossier">${card ? renderCardDossier(sd, card) : ""}</div></div>`;
   }
-  window._selectCard = (cid) => { STATE.selectedCard = cid; const sd = STATE.sliceCache[STATE.view], c = sd.cards[cid]; STATE.dossierFocus = (c && c.offered === 0 && c.removal) ? "removal" : "reward"; STATE.snapMode = STATE.dossierFocus; STATE.snapIdx = 0; setHash(`${STATE.view}/card/${cid}/${STATE.dossierFocus}`); renderSliceView(sd); };
+  window._selectCard = (cid) => { STATE.selectedCard = cid; const sd = STATE.sliceCache[STATE.view], c = sd.cards[cid]; STATE.dossierFocus = (c && c.offered === 0 && c.removal) ? "removal" : "reward"; STATE.snapMode = STATE.dossierFocus; STATE.snapIdx = 0; STATE._cardExplicit = true; pushRoute(`/explorer/${slugify(STATE.view)}/${slugify(cid)}`); renderSliceView(sd); };
   window._setCardSearch = (v) => { STATE.cardSearch = v; renderSliceView(STATE.sliceCache[STATE.view]); };
   window._setCardFilter = (v) => { STATE.cardFilter = v; renderSliceView(STATE.sliceCache[STATE.view]); };
   window._setCardSort = (v) => { STATE.cardSort = v; renderSliceView(STATE.sliceCache[STATE.view]); };
@@ -2745,7 +2836,7 @@
     const rows = ancs.map((a) => `<tr class="clickable ${sel && a.id===sel.id?"selected":""}" onclick="window._pickAncient('${a.id}')"><td><strong>${esc(a.title)}</strong></td><td class="num mono">${(a.pick_rate*100).toFixed(1)}%</td><td class="num mono">${fmtNum(a.picked)}/${fmtNum(a.offered)}</td></tr>`).join("");
     return `<div class="grid-2"><div class="card-box"><h2>🏺 Ancient Relics</h2><div class="tbl-wrap"><table class="dt"><thead><tr><th>Relic</th><th class="num">Pick%</th><th class="num">P/O</th></tr></thead><tbody>${rows}</tbody></table></div></div><div class="card-box">${sel ? `<h2>🏺 ${esc(sel.title)}</h2><p class="muted">${esc(sel.desc)}</p>${renderSnapshotStepper(sel.snapshots)}` : ""}</div></div>`;
   }
-  window._pickAncient = (id) => { STATE.selectedAncient = id; STATE.snapIdx = 0; renderSliceView(STATE.sliceCache[STATE.view]); };
+  window._pickAncient = (id) => { STATE.selectedAncient = id; STATE.snapIdx = 0; replaceRoute(explorerRoute()); renderSliceView(STATE.sliceCache[STATE.view]); };
   function renderCampfireTab(sd, ov) {
     return `<div class="grid-2"><div class="card-box"><h2>🔥 ${esc(ov.label)} Campfire Curve</h2><div class="svg-box">${svgCampfireCurve(ov, "all")}</div></div><div class="card-box"><h2>🧬 Campfire Snapshots</h2>${renderSnapshotStepper(sd.campfire_snapshots)}</div></div>`;
   }
@@ -2765,10 +2856,10 @@
         <h1>How a 91% Ascension 10 bot thinks, trains and ships</h1>
         <p class="lede">Four short chapters: what the network actually represents, the architecture it’s built on (and whose shoulders it stands on), how we trained and evaluated it across 100,000 blind games, and how the Steam mod runs it safely on your machine.</p>
         <nav class="chap-jumps" aria-label="Chapters">
-          <a href="#ch-sees" data-chap="ch-sees">① What the bot sees</a>
-          <a href="#ch-arch" data-chap="ch-arch">② Architecture &amp; prior art</a>
-          <a href="#ch-train" data-chap="ch-train">③ Training &amp; the 100K rig</a>
-          <a href="#ch-mod" data-chap="ch-mod">④ Mod &amp; formal proofs</a>
+          <a href="#/brain/sae" data-chap="sae">① What the bot sees</a>
+          <a href="#/brain/architecture" data-chap="architecture">② Architecture &amp; prior art</a>
+          <a href="#/brain/training" data-chap="training">③ Training &amp; the 100K rig</a>
+          <a href="#/brain/mod" data-chap="mod">④ Mod &amp; formal proofs</a>
         </nav>
 
         <section class="chap" id="ch-sees">
@@ -2788,6 +2879,7 @@
             <li style="--sc:#34d399"><b>Boss Readiness</b> — elite, relic and upgrade pace for the Act boss.</li>
           </ul>
           <p>Scaling + Defense alone carry <strong>46.8%</strong> of active same-floor variance on <em>both</em> classes (Floors 1–48). The six public spokes keep <strong>93.4%</strong> (Defect) / <strong>90.6%</strong> (Ironclad) of it additively, or 98.7% / 98.2% with fitted weights — the two buckets we dropped for readability are the Floor-49 victory lock and a mixed “holistic” bucket.</p>
+          <ul class="callout"><li><strong>Why smooth hands can fool you.</strong> Flow improves even as runs fail at the Act 3 Double Boss (Floors 48–49). F48+ accounts for 92% of net extra deaths with Thin Decks, 75% with Silent Shivs, 62% with Regent Blade and 100% with Claw (just 3 deaths). Fool splits the loss between early floors and the boss. Never Rest and Dualcast show the reverse pattern. All their additional losses came in Acts 1–2, with no increase at the boss.</li></ul>
           <h3>4 causal “alien” features</h3>
           <p>Each was verified causally: knock the feature out, push the edited state through the frozen value head, and measure the mean change in P(win) over its top 300 states on held-out games. None correlates above |r| = 0.35 with any of 162 human-readable game stats — the bot noticed them before we did.</p>
           <ul>
@@ -2906,8 +2998,8 @@
       </article>`;
     $("brain-root").querySelectorAll("a[data-chap]").forEach((a) => a.addEventListener("click", (e) => {
       e.preventDefault();
-      const t = $(a.dataset.chap);
-      if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+      pushRoute(`/brain/${a.dataset.chap}`);
+      scrollToChapter(a.dataset.chap, "smooth");
     }));
   }
 
@@ -2928,25 +3020,92 @@
       <div class="dbg-pills">${scs.map((s, i) => `<button class="bts-pill ${i === STATE.dbgScen ? "active" : ""}" onclick="window._dbgScen(${i})">${esc(s.short_title || s.id)}</button>`).join("")}</div>
       <p class="mono muted" style="font-size:11px">id=${esc(sc.id)} · keys: ${esc(keys)}</p>
       <div id="dbg-twin"></div>`;
-    BTS.TwinReplay.mount($("dbg-twin"), { scenario: sc, root: STATE.cfv });
+    BTS.TwinReplay.mount($("dbg-twin"), { scenario: sc, root: STATE.cfv, deathCliff: BTS.TwinReplay.matchDeathCliff(STATE.cliffs, sc.myth_rank, sc.id) });
   }
   window._dbgScen = (i) => { STATE.dbgScen = i; renderDebugCfv(); };
 
+  function scrollToChapter(chap, behavior) {
+    const t = $(BRAIN_CHAPTERS[chap] || "");
+    if (t) t.scrollIntoView({ behavior: behavior || "instant", block: "start" });
+  }
+
+  /** Map any hash (canonical or legacy v2/v3 like #myth/5, #DEFECT/card/X/reward) to a canonical route. */
+  function canonicalRoute(raw) {
+    const parts = String(raw || "").replace(/^#?\/?/, "").split("/").filter(Boolean);
+    const [a, b, c, d] = parts;
+    const n10 = (x) => { const k = Number(x); return Number.isInteger(k) && k >= 1 && k <= 10 ? k : null; };
+    if (!a) return "/gauntlet";
+    if (a === "gauntlet") {
+      if (b === "score" || b === "final") return "/gauntlet/score";
+      return n10(b) ? `/gauntlet/${n10(b)}` : "/gauntlet";
+    }
+    if (a === "myths" || a === "myth") return n10(b) ? `/myths/${n10(b)}` : "/myths";
+    if (a === "brain") return BRAIN_CHAPTERS[b] ? `/brain/${b}` : "/brain";
+    if (a === "cfv" && DEBUG_CFV) return "/cfv";
+    if (a === "explorer" || a === "overview") {
+      const sl = b && resolveSlice(b);
+      if (!sl) return "/explorer";
+      const base = `/explorer/${slugify(sl)}`;
+      if (c === "tab" && d) return d === "cards" ? base : `${base}/tab/${d}`;
+      if (c === "ancient" && d) return `${base}/ancient/${slugify(d)}`;
+      return c ? `${base}/${slugify(c)}` : base;
+    }
+    const sl = resolveSlice(a);
+    if (sl) { // legacy v2 explorer hashes
+      const base = `/explorer/${slugify(sl)}`;
+      if (b === "card" && c) return `${base}/${slugify(c)}`;
+      if (b === "ancient" && c) return `${base}/ancient/${slugify(c)}`;
+      return b && b !== "cards" ? `${base}/tab/${b}` : base;
+    }
+    return "/gauntlet";
+  }
+
+  function applyRoute(path) {
+    ROUTER.applying = true;
+    try {
+      const [, a, b, c, d] = path.split("/");
+      if (a === "gauntlet") {
+        if (b === "score") STATE.gauntletScreen = "final";
+        else if (b) { STATE.gauntletScreen = "round"; STATE.roundIdx = Number(b) - 1; }
+        else STATE.gauntletScreen = "entry";
+        showMode("gauntlet");
+      } else if (a === "myths") {
+        if (b) window._jumpMyth(Number(b));
+        else { showMode("myths"); }
+      } else if (a === "brain") {
+        showMode("brain");
+        if (b) setTimeout(() => scrollToChapter(b, "instant"), 0);
+      } else if (a === "cfv") {
+        showMode("cfv");
+      } else if (a === "explorer") {
+        showMode("explorer");
+        const sl = b && resolveSlice(b);
+        if (!sl) window._goOverview();
+        else if (c === "tab" && d) window._goSlice(sl, d);
+        else if (c === "ancient" && d) window._goAncient(sl, d);
+        else if (c) window._goCard(sl, c);
+        else window._goSlice(sl, "cards");
+        ROUTER.explorer = path;
+      } else {
+        STATE.gauntletScreen = "entry"; showMode("gauntlet");
+      }
+    } finally {
+      ROUTER.applying = false;
+    }
+    ROUTER.last = path;
+    if (curPath() !== path) { try { history.replaceState(null, "", `${location.pathname}${location.search}#${path}`); } catch (_) {} }
+  }
+  function onHistoryNav() {
+    if (!STATE.overview) return;
+    const path = canonicalRoute(location.hash);
+    if (path === ROUTER.last && curPath() === path) return;
+    applyRoute(path);
+  }
   function applyHashOrDefault() {
-    const h = (location.hash || "").replace(/^#/, "");
-    const parts = h.split("/").filter(Boolean);
-    const ov = STATE.overview;
-    if (parts[0] === "cfv" && DEBUG_CFV) window._setMode("cfv");
-    else if (parts[0] === "brain") window._setMode("brain");
-    else if (parts[0] === "myth" && parts[1]) window._jumpMyth(Number(parts[1]));
-    else if (parts[0] === "myths") window._setMode("myths");
-    else if (parts[0] === "explorer" || parts[0] === "overview") window._setMode("explorer");
-    else if (parts[0] === "gauntlet" && parts[1] === "final") { STATE.gauntletScreen = "final"; window._setMode("gauntlet"); }
-    else if (parts[0] === "gauntlet" && parts[1]) window._jumpRound(Number(parts[1]) - 1);
-    else if (parts.length >= 3 && parts[1] === "card" && ov.slices[parts[0]]) { window._setMode("explorer"); window._goCard(parts[0], parts[2], parts[3] || "reward"); }
-    else if (parts.length >= 3 && parts[1] === "ancient" && ov.slices[parts[0]]) { window._setMode("explorer"); window._goAncient(parts[0], parts[2]); }
-    else if (parts.length >= 1 && ov.slices[parts[0]]) { window._setMode("explorer"); window._goSlice(parts[0], parts[1] || "cards"); }
-    else { STATE.gauntletScreen = "entry"; renderGauntlet(); }
+    try { history.scrollRestoration = "manual"; } catch (_) {}
+    applyRoute(canonicalRoute(location.hash));
+    window.addEventListener("popstate", onHistoryNav);
+    window.addEventListener("hashchange", onHistoryNav);
   }
 
   setupSidebar();
