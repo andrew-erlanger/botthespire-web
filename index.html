@@ -1142,7 +1142,7 @@
   .dbg-wrap h2 { font-family: var(--mono); font-size: 16px; color: #7dd3fc; }
   .dbg-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
 </style>
-<link rel="stylesheet" href="./shared/fieldnotes.css?v=3.3">
+<link rel="stylesheet" href="./shared/fieldnotes.css?v=3.4">
 </head>
 <body>
 
@@ -1215,7 +1215,7 @@
       <ul>
         <li><b>Watch where the run breaks.</b> Some mistakes drain HP through Acts 1–2. Silent Shivs feel strong until the Floor 48–49 double boss. Blade Dance exhausts, and the damage dries up in a long fight.</li>
         <li><b>Bread-and-butter decks win most often.</b> Roughly 85–90% of solo winners finished with 26–39 cards. The bot also won with <a href="#/explorer/builds">seven copies of Gather Light</a> when the offers lined up.</li>
-        <li><b>Human mistakes follow a strategy.</b> Players repeatedly bet on Accuracy. Even a highly randomized bot passed every time in our <a href="#/explorer/humans">calibration test</a>.</li>
+        <li><b>Human mistakes follow a strategy.</b> Players repeatedly bet on Accuracy. Even a highly randomized bot took it just once in <a href="#/explorer/humans">46 offers</a>.</li>
       </ul>
     </aside>
     <div class="myth-jump-strip" id="myth-jump-strip"></div>
@@ -1289,7 +1289,7 @@
 
 <script src="./shared/hand-view.js"></script>
 <script src="./shared/winning-decks.js"></script>
-<script src="./shared/fieldnotes.js?v=3.3"></script>
+<script src="./shared/fieldnotes.js?v=3.4"></script>
 <script src="./shared/twin-replay.js"></script>
 <script>
 (() => {
@@ -2960,7 +2960,8 @@
           <div id="calibration">
           <h3>Can a less consistent bot play like a human?</h3>
           <p>We tested 36 ways to add randomness against <a class="fieldlink" href="#/explorer/humans">1,522 vanilla A10 runs from Spire Codex</a>. On fresh seeds, the closest fit for average players won 12.3% after class weighting. Just 31.1% of its deaths came in Act 1, compared with 47.3% for humans.</p>
-          <p>Even at high temperature, the bot passed Accuracy on all 31 eligible offers. Humans took 45 of 92. That points to different beliefs about what makes a winning deck. We compared separate runs, so we can’t tell how either side would play the same hand.</p>
+          <h3>What if the bot fights with a human draft?</h3>
+          <p>From 996 verified Spire Codex A10 replays, we used 450 runs to train a lightweight model to imitate human drafting. We kept 19 players entirely out of training. For those players, the model predicted 84.4% of shop removals and 77.9% of campfire choices correctly. We played each of 288 blind SpireHost starts twice with the same superhuman bot fighting every battle. On the second run, the model chose only card rewards, Rest or Smith at campfires, and which cards to remove at shops and events. The <a class="fieldlink" href="#/explorer/humans">win rate fell from 84.7% to 31.6%</a> (−53.1 pp).</p>
           <h3>Can we steer the bot toward an archetype?</h3>
           <p>We froze the network and trained a simple classifier to read deck archetypes from its shared layers, the <strong>trunk</strong>. Across 1,200 runs, Act 3 predictions from the trunk scored 0.581 AUROC against 0.469 for the six spokes. Chance is 0.5. The signal is modest, and the network can already see the deck.</p>
           <p>On 64 paired Defect seeds, favoring Frost and Focus in rewards, shops and removals raised the number of decks meeting the package threshold from <strong>24 to 46</strong>. Wins moved from 57 to 59 (p = 0.625). We could steer the draft. A win-rate benefit remains unproven.</p>

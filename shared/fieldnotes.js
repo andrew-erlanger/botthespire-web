@@ -180,7 +180,30 @@
         <tr><td>Pick Charge · Regent</td><td>58.3%</td><td>0.0%</td></tr>
       </tbody></table>
       <small>Removal shares use 388 human and 26,469 bot removals. Pick rates use offers of each card. Humans took Accuracy 61/114 times and Charge 42/72 times.</small>
-      <p><strong>Random noise misses the pattern.</strong> With stricter offer filters, humans took Accuracy <strong>45/92</strong> times. Even at T=2.50 with 20% random actions, the bot took it <strong>0/31</strong> times. Making the bot less consistent lowered its win rate without reproducing the human preference for Shivs.</p>
+      <div class="draft-study">
+        <h3>Humans lose from strategic errors, not small mistakes</h3>
+        <p>What happens if a real human drafts the deck (card rewards, campfires, shop removals) and our 91% bot plays every combat turn?</p>
+        <figure aria-label="A10 win rates by drafting strategy">
+          <div style="--rate:84.7%;--ink:var(--emerald)">
+            <span>Superhuman draft + Superhuman fights<small>244 / 288 blind A10 starts won</small></span>
+            <i aria-hidden="true"></i><b>84.7%</b>
+          </div>
+          <div style="--rate:31.6%;--ink:#ff997e">
+            <span>Human draft + Superhuman fights<small>91 / 288 wins · Human choices simulated</small></span>
+            <i aria-hidden="true"></i><b>31.6%</b>
+          </div>
+          <div style="--rate:19.5%;--ink:var(--gold-bright)">
+            <span>Real humans (Spire Codex replays)<small>194 / 996 wins · Reference only</small></span>
+            <i aria-hidden="true"></i><b>19.5%</b>
+          </div>
+          <figcaption><strong>−53.1 pp</strong> from changing just three kinds of decisions outside combat.</figcaption>
+        </figure>
+        <ul>
+          <li><strong>Chasing Silent Shivs (Accuracy).</strong> In replays with a clear choice, humans took Accuracy <strong>52%</strong> of the time (45/87). Our 90% bot took it 0/70 times, and even a heavily randomized bot took it only 1/46 times. An old STS1 habit can backfire here. Blade Dance Exhausts in STS2, so a Shiv deck can run out of steam at the Act 3 Double Boss.</li>
+          <li><strong>Protecting Dualcast &amp; cutting Defend.</strong> Across 388 Defect removals, humans cut Defend <strong>5× more often</strong> than Dualcast (10.8% vs. 2.1%). Our 91% bot flipped that priority, cutting Dualcast 16.6% of the time and Defend just 1.4%.</li>
+          <li><strong>Forcing Claw &amp; Regent Charge.</strong> Humans took Claw <strong>28%</strong> of the time (54/193) and Charge <strong>58%</strong> (42/72). Our bots took Claw less than 1% of the time and never took Charge (0%). Across all the simulated human drafts, even our 91% combat bot lost about two runs in three.</li>
+        </ul>
+      </div>
       <p class="note">Source · <a href="https://spire-codex.com/">peter / spire-codex.com</a>. Vanilla screening retained 1,522 solo A10 uploads, including 996 turn-by-turn replays for calibration. We identified 124 player tokens. Counting only completed runs raises the human win rate to 22.7%. Repeat players, self-selection, patch differences and different game states limit comparisons. We can’t independently verify human control or attribute losses to a single choice.</p>
       <a href="#/brain/training">Inside the Brain · How we tested strategy →</a>
     </section>
