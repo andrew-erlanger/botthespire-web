@@ -1639,13 +1639,13 @@
         verdict: "🔥 BUSTED", verdictCls: "v-busted", shortNav: "#4 Silent Shivs",
         title: "“Silent Shivs (Blade Dance + Accuracy) Dominate A10”",
         belief: "Reddit threads still rate Blade Dance + Accuracy as Silent’s go-to A10 damage engine.",
-        takeaway: "Stop forcing solo Shivs: draft Footwork, Afterimage, Noxious Fumes, Calculated Gamble, and Well-Laid Plans (plot twist: in 4P Co-op, Infinite Blades jumps to ~94%!).",
+        takeaway: "Stop forcing solo Shivs: draft Footwork, Afterimage, Noxious Fumes, Calculated Gamble, and Well-Laid Plans.",
         waLabel: "Bot Free (Poison/Block)", wbLabel: "Force Blade Dance + Acc",
         bars,
         contextRules: [
           "IF playing Solo A10 Silent → Skip Blade Dance (~1% pick) & Accuracy (~0.2% pick)",
-          "IF offered Footwork / Afterimage / Noxious Fumes / Well-Laid Plans → Snap-pick (>80%)",
-          "4P CO-OP TWIST: Infinite Blades jumps from 9% solo → ~94% in 4-player squads!",
+          "IF offered Footwork / Afterimage / Noxious Fumes / Well-Laid Plans → Always pick (>80%)",
+          "ELSE (need Act 1 damage) → Draft Poison or clean Attacks/Block — skip Accuracy even if you own Blade Dance",
         ],
         statsObj: st,
         inspect: { type: "card", slice: "SILENT", card: "ACCURACY", focus: "reward" },
@@ -1800,7 +1800,7 @@
         waLabel: "Bot Free (Frost + Utility)", wbLabel: "Force-Draft Claw (up to 3×)",
         bars,
         contextRules: [
-          "IF offered All for One / FTL / Go for the Eyes → Snap-pick (~72%–75%)",
+          "IF offered All for One / FTL / Go for the Eyes → Always pick (~72%–75%)",
           "IF offered Claw (even WITH All for One!) → Skip (<1% pick)",
           "WIN ENGINE: Frost + Focus (Echo Form, Defragment, Glacier, Chill) makes Defect #1 overall!",
         ],
@@ -1840,7 +1840,7 @@
         bars,
         contextRules: [
           "IF offered Nock / Heavy Shot / Punch of Joy → Skip (0.0% pick across thousands of offers)",
-          "IF offered Cho Limbs / Mythic Form / Hobbling Shot / Serrated Arrows → Snap-pick (~78%–88%)",
+          "IF offered Cho Limbs / Mythic Form / Hobbling Shot / Serrated Arrows → Always pick (~78%–88%)",
           "ACT 3 WALL: Over half of Fool losses happen in Act 3 — prioritize clean scaling early!",
         ],
         statsObj: st,
@@ -1875,7 +1875,7 @@
         verdict: "⚡ META INVERSION", verdictCls: "v-shock", shortNav: "#10 4P Mend",
         title: "“4P Co-op Is Just Solo With Bigger HP Bars — Rest Yourself & Draft Solo S-Tiers”",
         belief: "Co-op players routinely Self-Rest or greedily Smith while a teammate sits at half HP, and import solo tier lists without realizing how 4P flips card value.",
-        takeaway: "Mend your lowest-HP teammate so they stay alive and Smith, run leaner ~27-card decks, and snap-pick squad debuffs (Debilitate 100%, Piercing Wail 94%, Infinite Blades 94%).",
+        takeaway: "Mend your lowest-HP teammate so they stay alive and Smith, run leaner ~27-card decks, and prioritize squad debuffs (Debilitate 100%, Piercing Wail 94%, Infinite Blades 94%).",
         waLabel: "Bot Free 4P (Mend + Smith)", wbLabel: "Ban Mend (Self-Rest/Smith)",
         bars, viper: vp.coop_mend, statsObj: st,
         extraReceipts: [
@@ -1925,8 +1925,8 @@
       why: "Blade Dance now Exhausts, so a Shiv engine runs out of fuel in long A10 fights. Poison, Block and Retain win far more consistently.",
       when: [
         "IF solo A10 and offered Blade Dance or Accuracy → SKIP (~1% / ~0.2% pick)",
-        "ELSE IF offered Footwork, Afterimage, Noxious Fumes or Well-Laid Plans → SNAP-PICK (>80%)",
-        "ELSE (4P Co-op) → Infinite Blades flips from 9% solo to ~94% pick",
+        "ELSE IF offered Footwork, Afterimage, Noxious Fumes or Well-Laid Plans → ALWAYS PICK (>80%)",
+        "ELSE (need Act 1 damage) → take Poison or clean Attacks/Block — skip Accuracy even if you own Blade Dance",
       ],
       bottom: "Solo Silent: skip Blade Dance and Accuracy; build Poison, Block and Retain.",
       cfvHints: ["shiv", "blade-dance", "accuracy"],
@@ -1968,7 +1968,7 @@
       gVerdict: "TAKE GO FOR THE EYES. CLAW IS NOT LAW.",
       why: "Claw needs many copies to scale and clogs your draws until then. All for One is better as an engine for 0-cost utility like Go for the Eyes and FTL, while Frost and Focus carry your defense.",
       when: [
-        "IF offered All for One, FTL or Go for the Eyes → SNAP-PICK (~72–75%)",
+        "IF offered All for One, FTL or Go for the Eyes → ALWAYS PICK (~72–75%)",
         "ELSE IF offered Claw — even with All for One → SKIP (<1% pick)",
         "ELSE → build Frost + Focus (Echo Form, Defragment, Glacier, Chill)",
       ],
@@ -1980,7 +1980,7 @@
       why: "Nock → Heavy Shot and Sadness → Punch of Joy need multiple setup turns, and over half of Fool losses happen at the Act 3 wall. Cho, Ki and Arrows scale without setup turns.",
       when: [
         "IF offered Nock, Heavy Shot or Punch of Joy → SKIP (0.0% pick)",
-        "ELSE IF offered Cho Limbs, Mythic Form, Hobbling Shot or Serrated Arrows → SNAP-PICK (~78–88%)",
+        "ELSE IF offered Cho Limbs, Mythic Form, Hobbling Shot or Serrated Arrows → ALWAYS PICK (~78–88%)",
         "ELSE → prioritize clean early scaling — over half of Fool losses happen in Act 3",
       ],
       bottom: "Skip Nock, Heavy Shot and Punch of Joy; build around Cho Limbs, Mythic Form and Serrated Arrows.",
