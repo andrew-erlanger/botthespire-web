@@ -1142,7 +1142,7 @@
   .dbg-wrap h2 { font-family: var(--mono); font-size: 16px; color: #7dd3fc; }
   .dbg-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 16px; }
 </style>
-<link rel="stylesheet" href="./shared/fieldnotes.css">
+<link rel="stylesheet" href="./shared/fieldnotes.css?v=3.3">
 </head>
 <body>
 
@@ -1289,7 +1289,7 @@
 
 <script src="./shared/hand-view.js"></script>
 <script src="./shared/winning-decks.js"></script>
-<script src="./shared/fieldnotes.js"></script>
+<script src="./shared/fieldnotes.js?v=3.3"></script>
 <script src="./shared/twin-replay.js"></script>
 <script>
 (() => {
@@ -2609,7 +2609,7 @@
     }).join("");
 
     $("app-root").innerHTML = `
-      <nav class="fieldlinks" aria-label="Research highlights"><a href="#/explorer/builds">Wild builds ↓</a><a href="#/explorer/inversion">1P → 4P picks ↓</a><a href="#/explorer/humans">Humans vs. bots ↓</a></nav>
+      <nav class="fieldlinks" aria-label="Research highlights"><a href="#/explorer/builds">Wild builds ↓</a><a href="#/explorer/inversion">1P → 4P picks ↓</a><a href="#/explorer/humans">Humans vs. bots ↓</a><a href="#/explorer/records">Records &amp; streaks ↓</a></nav>
       <section class="section card-box">
         <div class="card-head">
           <div><h2>📊 Master A10 Class Scorecard (${fmtNum(ov.total_games)} Blind-Seed Games · ${(ov.total_wins/ov.total_games*100).toFixed(2)}% Overall)</h2><p>Click any class row to inspect every card, removal, upgrade, Ancient relic &amp; real decision snapshot.</p></div>
@@ -3053,7 +3053,7 @@
   }
 
   /** Map any hash (canonical or legacy v2/v3 like #myth/5, #DEFECT/card/X/reward) to a canonical route. */
-  const fieldRoutes = new Set(["builds","inversion","humans"]);
+  const fieldRoutes = new Set(["builds","inversion","humans","records"]);
   function canonicalRoute(raw) {
     const parts = String(raw || "").replace(/^#?\/?/, "").split("/").filter(Boolean);
     const [a, b, c, d] = parts;

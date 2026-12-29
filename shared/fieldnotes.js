@@ -75,9 +75,72 @@
   }
   const resize=new ResizeObserver(entries=>entries.forEach(e=>draw(e.target)));
   BTS.mountFindings=()=>{
+    // Re-selecting the current highlight doesn't fire hashchange.
+    document.querySelectorAll('.fieldlinks a').forEach(link => {
+      link.addEventListener('click', event => {
+        if (link.hash !== location.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        document.getElementById(link.hash.split('/').pop()).scrollIntoView({behavior:'instant'});
+      });
+    });
     resize.disconnect();
     resize.observe(document.getElementById('slopes'));
   };
+  // The lineup is a separate ordering of a subset of the pooled games.
+  const records = [
+    ['4P Ironclad × 4','1,000','95.50',100,null,'94.7','0.352','Expected','~10⁻¹⁷','100 quadrillion'],
+    ['Defect','16,000','90.83',75,14,'81.3','0.660','Slightly below','1.1 × 10⁻¹¹','90 billion'],
+    ['Silent','16,000','89.92',74,10,'74.4','0.462','On target','1.8 × 10⁻¹¹','56 billion'],
+    ['4P Co-op · pooled','4,000','90.83',74,5,'66.9','0.254','Expected','4.4 × 10⁻¹²','230 billion'],
+    ['Ironclad','16,000','87.48',63,3,'60.6','0.354','Expected','2.5 × 10⁻⁹','400 million'],
+    ['Regent','16,000','86.40',56,1,'56.0','0.454','On target','5.9 × 10⁻⁸','17 million'],
+    ['Necrobinder','16,000','82.00',45,0,'42.5','0.317','Expected','8.5 × 10⁻⁶','117 thousand'],
+    ['Fool','16,000','72.22',34,0,'27.1','0.067','Mildly hot','1.2 × 10⁻³','810']
+  ];
+  const headings = ['Class / squad','Model & sample','Win rate','Best streak','50+ streaks','Expected max','p · own rate','p · top five (63.6%)'];
+  function recordRow([name,n,rate,best,count,expected,prob,reading,human,odds]) {
+    const coop = name.startsWith('4P');
+    const cells = [
+      name + (coop ? '' : ' · Solo'),
+      (coop ? 'BotTheSpire' : 'YuuLuo') + '<small>' + (coop ? 'exp3-v869' : 'spirenet v2.1') + ' · N=' + n + '</small>',
+      rate + '%', '<strong>' + best + '</strong>', count ?? '—', expected,
+      prob + '<small>' + reading + '</small>', human + '<small>≈ 1 in ' + odds + '</small>'
+    ];
+    return '<tr>' + cells.map((cell,i)=>`<td data-label="${headings[i]}">${cell}</td>`).join('') + '</tr>';
+  }
+
+  const streaks = ()=>`
+    <section class="field" id="records">
+      <div class="eyeline">04 / Records &amp; streaks</div>
+      <h2>Model Records &amp; Streaks</h2>
+      <p>Four Ironclads won <strong>100 games in a row</strong> on blind Ascension 10 seeds. How long a streak would you expect from a squad that wins 95.5% of its games?</p>
+      <div class="rates">
+        <div>Longest undefeated streak<b>100</b><small>4P Ironclad × 4 · 95.50% of 1,000 games<br>BotTheSpire · exp3-v869</small></div>
+        <div>Longest solo streaks<b>75 &amp; 74</b><small>Defect 90.83% · Silent 89.92%<br>YuuLuo · spirenet v2.1 · 16,000 each</small></div>
+        <div>Separate streaks of 50+ wins<b>33</b><small>14 Defect · 10 Silent · 5 pooled 4P<br>3 Ironclad · 1 Regent across 100K games</small></div>
+      </div>
+      <figure>
+        <figcaption><span>Best streak</span><span>Expected max · E[Lmax]</span></figcaption>
+        ${records.map(([name,,,best,,expected])=>`
+          <div class="streak-line"><span>${name}</span><i style="--best:${best}%;--mean:${expected}%" aria-hidden="true"></i><b>${best}</b><span>${expected}</span></div>`).join('')}
+      </figure>
+      <small>Each bar covers up to 100 wins. The gold tick marks the average longest streak if we repeated that many games at the same win rate.</small>
+      <h3>Was our best streak just luck?</h3>
+      <p><strong>A hundred wins fits this squad’s record.</strong> At 95.50%, we’d expect a longest streak of about 95 wins. In 1,000 games, the chance of reaching 100 at least once is <strong>35.2%</strong>. That’s what p = 0.352 means.</p>
+      <p>Seven of eight records have p between 0.25 and 0.66 at their own measured win rates. Defect’s 75 even fell short of its expected 81.3. Only Fool ran mildly hot, with a 6.7% chance of reaching 34. None requires extraordinary luck.</p>
+      <table aria-label="Streaks and chances of matching or beating each record over the same number of games">
+        <thead><tr>${headings.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>
+        <tbody>${records.map(recordRow).join('')}</tbody>
+      </table>
+      <small>Both p columns give the chance of matching or beating the record in the same number of games. The last column uses the top five players’ combined solo rate (70/110) as a hypothetical benchmark, even for co-op. Probabilities and odds are approximate display values.</small>
+      <h3>Why 27 percentage points matter</h3>
+      <p>The top five lost roughly one game in three. Defect lost one in eleven. For a particular stretch of 75 games, the win rate multiplies by itself 75 times. Even a small edge compounds with each win.</p>
+      <p>Across 16,000 games, the chance of a 75-win streak rises from <strong>about 1 in 90 billion</strong> at 63.6% to <strong>66% at Defect’s rate</strong>. Defect recorded 14 separate streaks of 50 or more.</p>
+      <p class="benchmark"><strong>Even at an 80% win rate</strong>, 100 straight wins in 1,000 games would be a 1 in 27 million event (3.7 × 10⁻⁸). For 75 in 16,000, the chance is 1.7 × 10⁻⁴.</p>
+      <p class="note"><strong>How we counted.</strong> BotTheSpire’s IRONCLAD-COOP-exp3-v869 played all four lineups in COOP_4P_episodes.jsonl. Keeping only the 1,000 Ironclad × 4 games in order gives 100 straight wins. With all 4,000 games in their original order, the longest run is 74. Only pooled streaks count toward 33. Each uninterrupted run counts once.</p>
+      <p class="note">All six solo records come from YuuLuo’s MIT-licensed spirenet v2.1 weights on our 100K blind-seed test. Exact Markov-chain dynamic programming computes P(Lmax ≥ k) over N independent Bernoulli trials with a constant win rate. We estimate each model’s rate from those same games. Seed dependence or differences between lineups could change the odds.</p>
+    </section>`;
+
   BTS.findings=()=>`
     <section class="field" id="builds">
       <div class="eyeline">01 / Winning decks</div>
@@ -120,5 +183,6 @@
       <p><strong>Random noise misses the pattern.</strong> With stricter offer filters, humans took Accuracy <strong>45/92</strong> times. Even at T=2.50 with 20% random actions, the bot took it <strong>0/31</strong> times. Making the bot less consistent lowered its win rate without reproducing the human preference for Shivs.</p>
       <p class="note">Source · <a href="https://spire-codex.com/">peter / spire-codex.com</a>. Vanilla screening retained 1,522 solo A10 uploads, including 996 turn-by-turn replays for calibration. We identified 124 player tokens. Counting only completed runs raises the human win rate to 22.7%. Repeat players, self-selection, patch differences and different game states limit comparisons. We can’t independently verify human control or attribute losses to a single choice.</p>
       <a href="#/brain/training">Inside the Brain · How we tested strategy →</a>
-    </section>`;
+    </section>
+    ${streaks()}`;
 })();
